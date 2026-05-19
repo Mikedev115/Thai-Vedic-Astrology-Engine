@@ -21,5 +21,6 @@ class BirthData(BaseModel):
     house_system: Optional[str] = "Whole Sign"
     aspect_orb: Optional[float] = 5.0
     planet_corrections: Optional[dict] = None
+    show_outer_planets: Optional[bool] = False
 
 

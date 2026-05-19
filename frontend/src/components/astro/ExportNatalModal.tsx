@@ -27,6 +27,8 @@ export interface ExportConfig {
     d9: boolean;
     nakshatra: boolean;
   };
+  includeNeptune?: boolean;
+  includePluto?: boolean;
 }
 
 export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalModalProps) {
@@ -47,6 +49,8 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
     d9: true,
     nakshatra: true
   });
+  const [includeNeptune, setIncludeNeptune] = useState(false);
+  const [includePluto, setIncludePluto] = useState(false);
 
   const isTransit = source === 'transit';
   // Transit only supports MD/JSON (not PDF — no full report renderer for transit)
@@ -61,7 +65,7 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
   };
 
   const handleExport = () => {
-    onExport({ source, format, sections, tableColumns: columns });
+    onExport({ source, format, sections, tableColumns: columns, includeNeptune, includePluto });
   };
 
   const formatMeta: Record<string, { icon: React.ReactNode; label: string; sub: string }> = {
@@ -205,6 +209,31 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
                   </div>
                 </div>
               )}
+
+              {/* Optional Outer Planets Checkbox */}
+              <div className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border mt-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">ดาวเคราะห์วงนอกเพิ่มเติม (Optional Planets)</label>
+                <div className="grid grid-cols-2 gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      checked={includeNeptune}
+                      onChange={() => setIncludeNeptune(!includeNeptune)}
+                      className="h-3.5 w-3.5 rounded border-border bg-card accent-primary"
+                    />
+                    <span className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">เนปจูน (Neptune)</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer group">
+                    <input
+                      type="checkbox"
+                      checked={includePluto}
+                      onChange={() => setIncludePluto(!includePluto)}
+                      className="h-3.5 w-3.5 rounded border-border bg-card accent-primary"
+                    />
+                    <span className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">พลูโต (Pluto)</span>
+                  </label>
+                </div>
+              </div>
             </>
           )}
         </div>

@@ -27,7 +27,8 @@ def calculate_transit_endpoint(data: TransitRequest):
             ayanamsa_mode=data.birth_data.ayanamsa_mode,
             node_type=data.birth_data.node_type,
             ketu_mode=data.birth_data.ketu_mode,
-            planet_corrections=data.birth_data.planet_corrections
+            planet_corrections=data.birth_data.planet_corrections,
+            show_outer_planets=data.birth_data.show_outer_planets
         )
         
         # 3. Calculate Transit Chart

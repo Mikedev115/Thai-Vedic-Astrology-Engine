@@ -47,6 +47,10 @@ def calculate_birth_chart(data: BirthData):
         planet_corrections=data.planet_corrections
     )
     
+    # Filter out outer planets if not requested
+    if not data.show_outer_planets:
+        planets = {k: v for k, v in planets.items() if k not in ["Neptune", "Pluto"]}
+    
     # 4. Calculate Houses based on selected system
     if data.house_system == "Whole Sign":
         houses = calculate_whole_sign_houses(lagna_sign)

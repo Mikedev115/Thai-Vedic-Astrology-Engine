@@ -35,6 +35,8 @@ def add_yoga(detected, name, planet, house, description, score=0, category="gene
 # --- Detection Logic ---
 
 def detect_yogas(planets, lagna_sign, house_lords):
+    # Filter out Neptune and Pluto for classical Vedic/Thai Yogas
+    planets = {k: v for k, v in planets.items() if k not in ["Neptune", "Pluto"]}
     detected = []
 
     # 1. องค์เกณฑ์ (Ong-Kane)

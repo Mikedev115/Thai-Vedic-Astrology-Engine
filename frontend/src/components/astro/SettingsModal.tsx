@@ -59,6 +59,13 @@ export function SettingsModal({ onClose, settings, onUpdate }: SettingsModalProp
             active={aspectOrb} 
             onChange={(val) => onUpdate({ aspect_orb: parseInt(val) })}
           />
+          <Section 
+            title="ดาวเนปจูน / พลูโต (Neptune / Pluto)" 
+            options={["yes", "no"]} 
+            active={settings.show_outer_planets ? "yes" : "no"} 
+            onChange={(val) => onUpdate({ show_outer_planets: val === "yes" })}
+            labels={{ "yes": "แสดงในดวงชะตา", "no": "ซ่อนดาวเนปจูน/พลูโต (แนะนำ)" }}
+          />
 
           <div className="pt-4 border-t border-border/40">
             <h3 className="text-[10px] font-bold text-primary uppercase tracking-widest mb-4">ปรับจูนองศาดาว (Manual Tuning)</h3>

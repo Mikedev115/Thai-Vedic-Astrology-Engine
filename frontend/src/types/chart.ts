@@ -88,6 +88,7 @@ export interface BirthFormData {
   house_system?: string;
   aspect_orb?: number;
   planet_corrections?: { [key: string]: number };
+  show_outer_planets?: boolean;
 }
 
 export interface CompareResponse {

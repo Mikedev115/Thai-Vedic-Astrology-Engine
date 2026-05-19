@@ -41,6 +41,7 @@ export default function Home() {
     ketu_mode: "vedic",
     house_system: "Whole Sign",
     aspect_orb: 5,
+    show_outer_planets: false,
     planet_corrections: {
       "Sun": 0.0, "Moon": 0.0, "Mars": 0.0, "Mercury": 0.0,
       "Jupiter": 0.0, "Venus": 0.0, "Saturn": 0.0, "Rahu": 0.0, "Ketu": 0.0
@@ -166,7 +167,7 @@ export default function Home() {
     if (currentBirthData.current) {
       calculateChart(currentBirthData.current);
     }
-  }, [globalSettings.ayanamsa_mode, globalSettings.node_type, globalSettings.ketu_mode, globalSettings.house_system, globalSettings.planet_corrections]);
+  }, [globalSettings.ayanamsa_mode, globalSettings.node_type, globalSettings.ketu_mode, globalSettings.house_system, globalSettings.planet_corrections, globalSettings.show_outer_planets]);
 
   // Auto-sync to current time when entering Transit mode
   useEffect(() => {
@@ -255,7 +256,8 @@ export default function Home() {
         ketu_mode: globalSettings.ketu_mode,
         house_system: globalSettings.house_system,
         aspect_orb: globalSettings.aspect_orb,
-        planet_corrections: globalSettings.planet_corrections
+        planet_corrections: globalSettings.planet_corrections,
+        show_outer_planets: globalSettings.show_outer_planets
       };
 
       const response = await fetch(API_ENDPOINTS.CALCULATE_CHART, {
@@ -311,7 +313,8 @@ export default function Home() {
         ketu_mode: globalSettings.ketu_mode,
         house_system: globalSettings.house_system,
         aspect_orb: globalSettings.aspect_orb,
-        planet_corrections: globalSettings.planet_corrections
+        planet_corrections: globalSettings.planet_corrections,
+        show_outer_planets: globalSettings.show_outer_planets
       };
       const payloadB = {
         ...dataB,
@@ -320,7 +323,8 @@ export default function Home() {
         ketu_mode: globalSettings.ketu_mode,
         house_system: globalSettings.house_system,
         aspect_orb: globalSettings.aspect_orb,
-        planet_corrections: globalSettings.planet_corrections
+        planet_corrections: globalSettings.planet_corrections,
+        show_outer_planets: globalSettings.show_outer_planets
       };
       
       const response = await fetch(API_ENDPOINTS.CALCULATE_COMPARE, {
@@ -365,7 +369,7 @@ export default function Home() {
     }
   };
 
-  const handleExportNatal = (config: ExportConfig) => {
+  const handleExportNatal = async (config: ExportConfig) => {
     const name = currentBirthData.current?.name || "ไม่ระบุชื่อ";
     const firstName = name.split(" ")[0];
     const ts = new Date().getTime();
@@ -392,8 +396,67 @@ export default function Home() {
     // ── Natal source ─────────────────────────────────────────────
     if (!chartData) return;
 
+    let exportChartData = chartData;
+    
+    // Check if Neptune or Pluto are selected but missing from the current chart state
+    const neptuneMissing = config.includeNeptune && !chartData.planets.Neptune;
+    const plutoMissing = config.includePluto && !chartData.planets.Pluto;
+    
+    if ((neptuneMissing || plutoMissing) && currentBirthData.current) {
+      setLoading(true);
+      try {
+        const payload = {
+          ...currentBirthData.current,
+          ayanamsa_mode: globalSettings.ayanamsa_mode,
+          node_type: globalSettings.node_type,
+          ketu_mode: globalSettings.ketu_mode,
+          house_system: globalSettings.house_system,
+          aspect_orb: globalSettings.aspect_orb,
+          planet_corrections: globalSettings.planet_corrections,
+          show_outer_planets: true
+        };
+        const response = await fetch(API_ENDPOINTS.CALCULATE_CHART, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (response.ok) {
+          exportChartData = await response.json();
+        }
+      } catch (e) {
+        console.error("Failed to fetch full chart for export", e);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Filter planets in exported data to match checkboxes
+    if (exportChartData) {
+      const planets = { ...exportChartData.planets };
+      const d3 = exportChartData.d3 ? { ...exportChartData.d3 } : null;
+      const d9 = exportChartData.d9 ? { ...exportChartData.d9 } : null;
+      
+      if (!config.includeNeptune) {
+        delete planets.Neptune;
+        if (d3) delete d3.Neptune;
+        if (d9) delete d9.Neptune;
+      }
+      if (!config.includePluto) {
+        delete planets.Pluto;
+        if (d3) delete d3.Pluto;
+        if (d9) delete d9.Pluto;
+      }
+      
+      exportChartData = {
+        ...exportChartData,
+        planets,
+        ...(d3 ? { d3 } : {}),
+        ...(d9 ? { d9 } : {})
+      };
+    }
+
     if (config.format === 'JSON') {
-      const exportData = { type: "NATAL_REPORT", name, birth_data: currentBirthData.current, chart_data: chartData, config, exported_at: new Date().toISOString() };
+      const exportData = { type: "NATAL_REPORT", name, birth_data: currentBirthData.current, chart_data: exportChartData, config, exported_at: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -403,7 +466,7 @@ export default function Home() {
       setNatalExportModal(false);
     } else if (config.format === 'MD') {
       const birth = currentBirthData.current;
-      const mdContent = generateNatalMarkdown({ ...chartData, name }, birth, config);
+      const mdContent = generateNatalMarkdown({ ...exportChartData, name }, birth, config);
       downloadMarkdown(mdContent, `Natal_${firstName}_${ts}.md`);
       setNatalExportModal(false);
     } else {
@@ -411,7 +474,7 @@ export default function Home() {
       const birth = currentBirthData.current;
       const formattedDate = birth ? `${birth.day}/${birth.month}/${birth.year + 543} เวลา ${String(birth.hour).padStart(2, '0')}:${String(birth.minute).padStart(2, '0')} น.` : "-";
       const formattedLoc = birth ? (birth.location || `${birth.lat.toFixed(4)}, ${birth.lon.toFixed(4)}`) : "-";
-      setReportData({ natal_chart: { ...chartData, name, birth_date: formattedDate, location: formattedLoc } });
+      setReportData({ natal_chart: { ...exportChartData, name, birth_date: formattedDate, location: formattedLoc } });
       setExportConfig(config);
       setShowReport(true);
       setNatalExportModal(false);
