@@ -40,6 +40,8 @@ export function TransitScannerModal({ onClose, history, currentNatalData, onGene
     { id: "Rahu", name: "ราหู (๘)" },
     { id: "Ketu", name: "เกตุ (๙)" },
     { id: "Uranus", name: "มฤตยู (๐)" },
+    { id: "Neptune", name: "เนปจูน (น)" },
+    { id: "Pluto", name: "พลูโต (พ)" },
   ];
 
   const handleTogglePlanet = (id: string) => {

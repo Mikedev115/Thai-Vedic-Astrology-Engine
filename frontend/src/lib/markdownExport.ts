@@ -15,7 +15,7 @@ const PLANET_TH: Record<string, string> = {
 const PLANET_NUM: Record<string, string> = {
   Sun: "๑", Moon: "๒", Mars: "๓", Mercury: "๔",
   Jupiter: "๕", Venus: "๖", Saturn: "๗", Rahu: "๘",
-  Ketu: "๙", Uranus: "๐",
+  Ketu: "๙", Uranus: "๐", Neptune: "น", Pluto: "พ",
 };
 
 const SIGN_TH = [

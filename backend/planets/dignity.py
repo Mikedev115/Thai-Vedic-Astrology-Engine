@@ -186,6 +186,36 @@ THAI_TRADITIONAL_DIGNITIES = {
         'มิตร': [4,6],
         'ศัตรู': [0,1,3],
         'สม': [2,5,7,8,9,10]
+    },
+
+    # ♅ Uranus (มฤตยู)
+    9: {
+        'เกษตร': [10],    # Aquarius (กุมภ์)
+        'ประ': [4],      # Leo (สิงห์)
+        'อุจจ์': [7],     # Scorpio (พิจิก)
+        'นิจ': [1],      # Taurus (พฤษภ)
+        'มหาจักร': [8],   # Sagittarius (ธนู)
+        'ราชาโชค': [0],  # Aries (เมษ)
+    },
+
+    # ♆ Neptune (เนปจูน)
+    10: {
+        'เกษตร': [11],   # Pisces (มีน)
+        'ประ': [5],      # Virgo (กันย์)
+        'อุจจ์': [9],     # Capricorn (มังกร)
+        'นิจ': [3],      # Cancer (กรกฎ)
+        'มหาจักร': [1],   # Taurus (พฤษภ)
+        'ราชาโชค': [6],  # Libra (ตุลย์)
+    },
+
+    # ♇ Pluto (พลูโต)
+    11: {
+        'เกษตร': [7],    # Scorpio (พิจิก)
+        'ประ': [1],      # Taurus (พฤษภ)
+        'อุจจ์': [4],     # Leo (สิงห์)
+        'นิจ': [10],     # Aquarius (กุมภ์)
+        'มหาจักร': [3],   # Cancer (กรกฎ)
+        'ราชาโชค': [10], # Aquarius (กุมภ์)
     }
 }
 
@@ -239,5 +269,9 @@ def get_dignity(planet_id, longitude):
 
     if not status_list:
         return ["ปกติ"]
+
+    # Suffix for Evolutionary Layer planets (Uranus, Neptune, Pluto)
+    if planet_id in [9, 10, 11]:
+        return [f"{status} (Modern)" for status in status_list]
 
     return status_list

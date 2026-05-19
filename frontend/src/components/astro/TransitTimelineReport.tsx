@@ -361,7 +361,8 @@ export function TransitTimelineReport({ data, onClose }: TransitTimelineReportPr
                         const planetNameTh: { [key: string]: string } = {
                           "Sun": "อาทิตย์ (๑)", "Moon": "จันทร์ (๒)", "Mars": "อังคาร (๓)", 
                           "Mercury": "พุธ (๔)", "Jupiter": "พฤหัสบดี (๕)", "Venus": "ศุกร์ (๖)", 
-                          "Saturn": "เสาร์ (๗)", "Rahu": "ราหู (๘)", "Ketu": "เกตุ (๙)", "Uranus": "มฤตยู (๐)"
+                          "Saturn": "เสาร์ (๗)", "Rahu": "ราหู (๘)", "Ketu": "เกตุ (๙)", "Uranus": "มฤตยู (๐)",
+                          "Neptune": "เนปจูน (น)", "Pluto": "พลูโต (พ)"
                         };
 
                         const aspectNameTh: { [key: string]: string } = {

@@ -36,7 +36,7 @@ const TransitReport: React.FC<TransitReportProps> = ({ data, onClose, config }) 
     const names: { [key: string]: string } = {
       "Sun": "อาทิตย์", "Moon": "จันทร์", "Mars": "อังคาร", "Mercury": "พุธ",
       "Jupiter": "พฤหัสบดี", "Venus": "ศุกร์", "Saturn": "เสาร์", "Rahu": "ราหู",
-      "Ketu": "เกตุ", "Uranus": "มฤตยู"
+      "Ketu": "เกตุ", "Uranus": "มฤตยู", "Neptune": "เนปจูน", "Pluto": "พลูโต"
     };
     return names[name] || name;
   };
@@ -189,7 +189,7 @@ const TransitReport: React.FC<TransitReportProps> = ({ data, onClose, config }) 
                     <td className="px-1 py-3 border-r border-slate-200 text-center">
                       <div className="flex flex-col items-center">
                         <span className="font-bold text-[16px] leading-none">
-                          {Object.entries({Sun:"๑",Moon:"๒",Mars:"๓",Mercury:"๔",Jupiter:"๕",Venus:"๖",Saturn:"๗",Rahu:"๘",Ketu:"๙",Uranus:"๐"}).find(([k])=>k===name)?.[1]}
+                          {Object.entries({Sun:"๑",Moon:"๒",Mars:"๓",Mercury:"๔",Jupiter:"๕",Venus:"๖",Saturn:"๗",Rahu:"๘",Ketu:"๙",Uranus:"๐",Neptune:"น",Pluto:"พ"}).find(([k])=>k===name)?.[1]}
                         </span>
                         <div className="flex items-center gap-0.5">
                           <span className="text-[11px] font-medium">{getThaiPlanetName(name)}</span>

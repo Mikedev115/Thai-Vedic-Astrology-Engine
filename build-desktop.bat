@@ -11,9 +11,8 @@ timeout /t 2 /nobreak >nul
 :: 1. Build Backend with PyInstaller
 echo [1/4] Building Backend...
 cd backend
-call venv\Scripts\activate
-pip install pyinstaller
-pyinstaller -y backend.spec
+venv\Scripts\python.exe -m pip install pyinstaller
+venv\Scripts\python.exe -m PyInstaller -y backend.spec
 if %ERRORLEVEL% neq 0 (
     echo Backend build failed!
     exit /b %ERRORLEVEL%
