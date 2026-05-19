@@ -370,8 +370,8 @@ export function generateSynastryMarkdown(
   if (!sec || sec.planetTable) {
     lines.push(`## 2. ตารางเปรียบเทียบองศาดาวคู่ (Planets Comparison)`);
     lines.push("");
-    lines.push(`| ดาว | 🔵 คนที่ 1: ${nameA} (องศา / ราศี / ภพ / มาตรฐาน) | 💗 คนที่ 2: ${nameB} (องศา / ราศี / ภพ / มาตรฐาน) |`);
-    lines.push(`|-----|----------------------------------------------------|----------------------------------------------------|`);
+    lines.push(`| ดาว | รายการ | 🔵 คนที่ 1: ${nameA} | 💗 คนที่ 2: ${nameB} |`);
+    lines.push(`|-----|--------|---------------------|---------------------|`);
     
     const planetsA = natalA?.planets ?? {};
     const planetsB = natalB?.planets ?? {};
@@ -380,113 +380,136 @@ export function generateSynastryMarkdown(
     const allKeys = order.filter(k => planetsA[k] || planetsB[k] || (k === "Lagna" && (natalA?.lagna || natalB?.lagna)));
     
     for (const k of allKeys) {
-      let cellA = "-";
-      let cellB = "-";
-      let pName = "";
-      let symbol = "";
+      const rowsForPlanet: { label: string; valA: string; valB: string }[] = [];
       
       if (k === "Lagna") {
-        pName = "ลัคนา";
-        symbol = "ลั";
-        if (natalA?.lagna) {
-          const parts: string[] = [];
-          if (!col || col.degrees) parts.push(fmtDeg(natalA.lagna.longitude));
-          if (!col || col.house) parts.push("ภพ 1 (ตนุ)");
-          if (!col || col.lordship) {
-            const lord = natalA?.house_lords?.[1]?.planet ? thPlanet(natalA.house_lords[1].planet) : "-";
-            parts.push(`ตนุลัคน์: ${lord}`);
-          }
-          if (!col || col.d1) parts.push(`D1: ${thSign(natalA.lagna.sign)}`);
-          if (!col || col.d3) parts.push(natalA?.d3_lagna ? `D3: ${thSign(natalA.d3_lagna.sign)}` : "D3: -");
-          if (!col || col.d9) parts.push(natalA?.d9_lagna ? `D9: ${thSign(natalA.d9_lagna.sign)}` : "D9: -");
-          if (!col || col.nakshatra) {
-            const nk = natalA?.lunar_data?.lagna_nakshatra;
-            if (nk) parts.push(`นักษัตร: ${thNakshatra(nk.name)} บาท ${nk.pada}`);
-          }
-          cellA = parts.join(" | ") || "-";
+        if (!col || col.degrees) {
+          rowsForPlanet.push({
+            label: "องศา",
+            valA: natalA?.lagna ? fmtDeg(natalA.lagna.longitude) : "-",
+            valB: natalB?.lagna ? fmtDeg(natalB.lagna.longitude) : "-",
+          });
         }
-        if (natalB?.lagna) {
-          const parts: string[] = [];
-          if (!col || col.degrees) parts.push(fmtDeg(natalB.lagna.longitude));
-          if (!col || col.house) parts.push("ภพ 1 (ตนุ)");
-          if (!col || col.lordship) {
-            const lord = natalB?.house_lords?.[1]?.planet ? thPlanet(natalB.house_lords[1].planet) : "-";
-            parts.push(`ตนุลัคน์: ${lord}`);
-          }
-          if (!col || col.d1) parts.push(`D1: ${thSign(natalB.lagna.sign)}`);
-          if (!col || col.d3) parts.push(natalB?.d3_lagna ? `D3: ${thSign(natalB.d3_lagna.sign)}` : "D3: -");
-          if (!col || col.d9) parts.push(natalB?.d9_lagna ? `D9: ${thSign(natalB.d9_lagna.sign)}` : "D9: -");
-          if (!col || col.nakshatra) {
-            const nk = natalB?.lunar_data?.lagna_nakshatra;
-            if (nk) parts.push(`นักษัตร: ${thNakshatra(nk.name)} บาท ${nk.pada}`);
-          }
-          cellB = parts.join(" | ") || "-";
+        if (!col || col.house) {
+          rowsForPlanet.push({
+            label: "ภพสถิต",
+            valA: natalA?.lagna ? "ภพ 1 (ตนุ)" : "-",
+            valB: natalB?.lagna ? "ภพ 1 (ตนุ)" : "-",
+          });
+        }
+        if (!col || col.lordship) {
+          const lordA = natalA?.house_lords?.[1]?.planet ? thPlanet(natalA.house_lords[1].planet) : "-";
+          const lordB = natalB?.house_lords?.[1]?.planet ? thPlanet(natalB.house_lords[1].planet) : "-";
+          rowsForPlanet.push({
+            label: "ตนุลัคน์",
+            valA: lordA,
+            valB: lordB,
+          });
+        }
+        if (!col || col.d1) {
+          rowsForPlanet.push({
+            label: "D1 ราศีจักร",
+            valA: natalA?.lagna ? thSign(natalA.lagna.sign) : "-",
+            valB: natalB?.lagna ? thSign(natalB.lagna.sign) : "-",
+          });
+        }
+        if (!col || col.d3) {
+          rowsForPlanet.push({
+            label: "D3 ตรียางศ์",
+            valA: natalA?.d3_lagna ? thSign(natalA.d3_lagna.sign) : "-",
+            valB: natalB?.d3_lagna ? thSign(natalB.d3_lagna.sign) : "-",
+          });
+        }
+        if (!col || col.d9) {
+          rowsForPlanet.push({
+            label: "D9 นวางศ์",
+            valA: natalA?.d9_lagna ? thSign(natalA.d9_lagna.sign) : "-",
+            valB: natalB?.d9_lagna ? thSign(natalB.d9_lagna.sign) : "-",
+          });
+        }
+        if (!col || col.nakshatra) {
+          const nkA = natalA?.lunar_data?.lagna_nakshatra;
+          const nkB = natalB?.lunar_data?.lagna_nakshatra;
+          rowsForPlanet.push({
+            label: "นักษัตร",
+            valA: nkA ? `${thNakshatra(nkA.name)} บาทที่ ${nkA.pada}` : "-",
+            valB: nkB ? `${thNakshatra(nkB.name)} บาทที่ ${nkB.pada}` : "-",
+          });
         }
       } else {
         const pA = planetsA[k];
         const pB = planetsB[k];
-        pName = thPlanet(k);
-        symbol = PLANET_NUM[k] ?? "";
         
-        if (pA) {
-          const parts: string[] = [];
-          if (!col || col.degrees) parts.push(fmtDeg(pA.longitude));
-          if (!col || col.house) parts.push(`ภพ ${pA.house} (${thHouse(pA.house)})`);
-          if (!col || col.lordship) {
-            const lords = pA.lordships?.map((l: any) => l.name).join(",") ?? "-";
-            parts.push(`เจ้าเรือน: ${lords}`);
-          }
-          if (!col || col.d1) {
-            const digA = (pA.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ";
-            parts.push(`D1: ${thSign(pA.sign)} [${digA}]`);
-          }
-          if (!col || col.d3) {
-            const d3A = natalA?.d3?.[k];
-            const d3DigA = d3A ? ((d3A.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ") : "ปกติ";
-            parts.push(d3A ? `D3: ${thSign(d3A.sign)} [${d3DigA}]` : "D3: -");
-          }
-          if (!col || col.d9) {
-            const d9A = natalA?.d9?.[k];
-            const d9DigA = d9A ? ((d9A.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ") : "ปกติ";
-            parts.push(d9A ? `D9: ${thSign(d9A.sign)} [${d9DigA}]` : "D9: -");
-          }
-          if (!col || col.nakshatra) {
-            const nkA = natalA?.lunar_data?.planet_nakshatras?.[k];
-            if (nkA) parts.push(`นักษัตร: ${thNakshatra(nkA.name)} บาท ${nkA.pada}`);
-          }
-          cellA = parts.join(" | ") || "-";
+        if (!col || col.degrees) {
+          rowsForPlanet.push({
+            label: "องศา",
+            valA: pA ? fmtDeg(pA.longitude) : "-",
+            valB: pB ? fmtDeg(pB.longitude) : "-",
+          });
         }
-        if (pB) {
-          const parts: string[] = [];
-          if (!col || col.degrees) parts.push(fmtDeg(pB.longitude));
-          if (!col || col.house) parts.push(`ภพ ${pB.house} (${thHouse(pB.house)})`);
-          if (!col || col.lordship) {
-            const lords = pB.lordships?.map((l: any) => l.name).join(",") ?? "-";
-            parts.push(`เจ้าเรือน: ${lords}`);
-          }
-          if (!col || col.d1) {
-            const digB = (pB.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ";
-            parts.push(`D1: ${thSign(pB.sign)} [${digB}]`);
-          }
-          if (!col || col.d3) {
-            const d3B = natalB?.d3?.[k];
-            const d3DigB = d3B ? ((d3B.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ") : "ปกติ";
-            parts.push(d3B ? `D3: ${thSign(d3B.sign)} [${d3DigB}]` : "D3: -");
-          }
-          if (!col || col.d9) {
-            const d9B = natalB?.d9?.[k];
-            const d9DigB = d9B ? ((d9B.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ") : "ปกติ";
-            parts.push(d9B ? `D9: ${thSign(d9B.sign)} [${d9DigB}]` : "D9: -");
-          }
-          if (!col || col.nakshatra) {
-            const nkB = natalB?.lunar_data?.planet_nakshatras?.[k];
-            if (nkB) parts.push(`นักษัตร: ${thNakshatra(nkB.name)} บาท ${nkB.pada}`);
-          }
-          cellB = parts.join(" | ") || "-";
+        if (!col || col.house) {
+          rowsForPlanet.push({
+            label: "ภพสถิต",
+            valA: pA ? `ภพ ${pA.house} (${thHouse(pA.house)})` : "-",
+            valB: pB ? `ภพ ${pB.house} (${thHouse(pB.house)})` : "-",
+          });
+        }
+        if (!col || col.lordship) {
+          rowsForPlanet.push({
+            label: "เจ้าเรือน",
+            valA: pA?.lordships?.map((l: any) => l.name).join(", ") || "-",
+            valB: pB?.lordships?.map((l: any) => l.name).join(", ") || "-",
+          });
+        }
+        if (!col || col.d1) {
+          const digA = pA ? ((pA.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          const digB = pB ? ((pB.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          rowsForPlanet.push({
+            label: "D1 ราศีจักร",
+            valA: pA ? `${thSign(pA.sign)} (${digA})` : "-",
+            valB: pB ? `${thSign(pB.sign)} (${digB})` : "-",
+          });
+        }
+        if (!col || col.d3) {
+          const d3A = natalA?.d3?.[k];
+          const d3B = natalB?.d3?.[k];
+          const digA = d3A ? ((d3A.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          const digB = d3B ? ((d3B.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          rowsForPlanet.push({
+            label: "D3 ตรียางศ์",
+            valA: d3A ? `${thSign(d3A.sign)} (${digA})` : "-",
+            valB: d3B ? `${thSign(d3B.sign)} (${digB})` : "-",
+          });
+        }
+        if (!col || col.d9) {
+          const d9A = natalA?.d9?.[k];
+          const d9B = natalB?.d9?.[k];
+          const digA = d9A ? ((d9A.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          const digB = d9B ? ((d9B.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(", ") || "ปกติ") : "-";
+          rowsForPlanet.push({
+            label: "D9 นวางศ์",
+            valA: d9A ? `${thSign(d9A.sign)} (${digA})` : "-",
+            valB: d9B ? `${thSign(d9B.sign)} (${digB})` : "-",
+          });
+        }
+        if (!col || col.nakshatra) {
+          const nkA = natalA?.lunar_data?.planet_nakshatras?.[k];
+          const nkB = natalB?.lunar_data?.planet_nakshatras?.[k];
+          rowsForPlanet.push({
+            label: "นักษัตร",
+            valA: nkA ? `${thNakshatra(nkA.name)} บาทที่ ${nkA.pada}` : "-",
+            valB: nkB ? `${thNakshatra(nkB.name)} บาทที่ ${nkB.pada}` : "-",
+          });
         }
       }
       
-      lines.push(`| ${symbol} ${pName} | ${cellA} | ${cellB} |`);
+      const pName = k === "Lagna" ? "ลัคนา" : thPlanet(k);
+      const symbol = k === "Lagna" ? "ลั" : (PLANET_NUM[k] ?? "");
+      
+      rowsForPlanet.forEach((r, idx) => {
+        const showPlanetName = idx === 0 ? `**${symbol} ${pName}**` : "";
+        lines.push(`| ${showPlanetName} | ${r.label} | ${r.valA} | ${r.valB} |`);
+      });
     }
     lines.push("");
   }
