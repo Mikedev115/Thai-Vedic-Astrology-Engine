@@ -43,16 +43,32 @@ def get_preset_correction(mode, planet_name, speed=0.0):
         return 0.0
 
     # การคำนวณแปรผันตามอัตราการโคจรจริงดาราศาสตร์เทียบสุริยาตร์ไทย (เป็นหลักเป็นแหล่งและเสถียรที่สุด)
-    if planet_name == "Mercury" and preset != 0.0:
-        if speed < 0:  # สถานะ พักร (Retrograde - เดินถอยหลัง)
-            # ในช่วงพุธพักร ค่าเยื้องโบราณกับ Lahiri จะห่างกันสูงสุดถึงประมาณ -27.3 องศา
-            # เราใช้ความเร็วในการปรับแก้เชิงคณิตศาสตร์อย่างเป็นระบบเพื่อให้ตรงกับมายโหรรา (สุริยยาตร์ไทย)
-            return preset + (speed * 28.0)
-        elif speed < 0.25:  # สถานะ มนทร์ / หยุด (Slow / Stationary - เดินช้าหรือเกือบหยุด)
-            # ค่อยๆ ดึงมุมดาวแบบลาดเอียง (Linear interpolation) เพื่อความสมูท
-            return preset + (speed - 0.25) * 10.0
-        else:  # สถานะปกติ หรือ เสริด (Fast - เดินเร็ว)
-            return preset
+    if preset != 0.0:
+        if planet_name == "Mercury":
+            if speed < 0:  # สถานะ พักร (Retrograde)
+                return preset + (speed * 28.0)
+            elif speed < 0.25:  # สถานะ มนทร์ / หยุด
+                return preset + (speed - 0.25) * 10.0
+        elif planet_name == "Venus":
+            if speed < 0:  # สถานะ พักร
+                return preset + (speed * 20.0)
+            elif speed < 0.25:  # สถานะ มนทร์ / หยุด
+                return preset + (speed - 0.25) * 8.0
+        elif planet_name == "Mars":
+            if speed < 0:  # สถานะ พักร
+                return preset + (speed * 15.0)
+            elif speed < 0.10:  # สถานะ มนทร์ / หยุด
+                return preset + (speed - 0.10) * 5.0
+        elif planet_name == "Jupiter":
+            if speed < 0:  # สถานะ พักร
+                return preset + (speed * 80.0)
+            elif speed < 0.02:  # สถานะ มนทร์ / หยุด
+                return preset + (speed - 0.02) * 20.0
+        elif planet_name == "Saturn":
+            if speed < 0:  # สถานะ พักร
+                return preset + (speed * 150.0)
+            elif speed < 0.01:  # สถานะ มนทร์ / หยุด
+                return preset + (speed - 0.01) * 40.0
 
     return preset
 
