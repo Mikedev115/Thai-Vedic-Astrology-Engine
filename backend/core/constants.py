@@ -18,7 +18,10 @@ PLANETS = {
     7: {"name": "Rahu", "thai_name": "ราหู", "symbol": "๘"},
     8: {"name": "Ketu", "thai_name": "เกตุ", "symbol": "๙"},
     9: {"name": "Uranus", "thai_name": "มฤตยู", "symbol": "๐"},
+    10: {"name": "Neptune", "thai_name": "เนปจูน", "symbol": "น"},
+    11: {"name": "Pluto", "thai_name": "พลูโต", "symbol": "พ"},
 }
+
 
 # Ayanamsa — default mode (must match keys in core/ayanamsa.py AYANAMSA_MODES)
 DEFAULT_AYANAMSA = "HYBRID"
@@ -46,6 +49,8 @@ PLANET_MEAN_SPEEDS = {
     5: 1.2000,    # Venus
     6: 0.0335,    # Saturn
     7: 0.0529,    # Rahu/Ketu (Mean)
+    10: 0.0060,   # Neptune
+    11: 0.0040,   # Pluto
 }
 
 # Combustion Orbs (degrees) - Traditional Vedic

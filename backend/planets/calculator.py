@@ -17,6 +17,8 @@ PLANET_IDS = {
     "Saturn": swe.SATURN,
     "Rahu": swe.MEAN_NODE,
     "Uranus": swe.URANUS,
+    "Neptune": swe.NEPTUNE,
+    "Pluto": swe.PLUTO,
 }
 
 def calculate_planet_position(jd, planet_id, is_sidereal=True, planet_name=None):
@@ -66,8 +68,8 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
     # Set Rahu ID based on node_type
     rahu_id = swe.MEAN_NODE if node_type.upper() == "MEAN" else swe.TRUE_NODE
     
-    # Calculate Sun to Saturn
-    standard_planets = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Uranus"]
+    # Calculate Sun to Saturn + Outer Planets
+    standard_planets = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Uranus", "Neptune", "Pluto"]
     for name in standard_planets:
         p_id = PLANET_IDS[name]
         raw_pos = calculate_planet_position(jd, p_id, is_sidereal=is_sidereal)
@@ -132,7 +134,7 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
     
     # 1. Dignity & Speed Status + Thai Names
     for name, data in results.items():
-        name_to_id = {"Sun": 0, "Moon": 1, "Mars": 2, "Mercury": 3, "Jupiter": 4, "Venus": 5, "Saturn": 6, "Rahu": 7, "Ketu": 8, "Uranus": 9}
+        name_to_id = {"Sun": 0, "Moon": 1, "Mars": 2, "Mercury": 3, "Jupiter": 4, "Venus": 5, "Saturn": 6, "Rahu": 7, "Ketu": 8, "Uranus": 9, "Neptune": 10, "Pluto": 11}
         p_id = name_to_id.get(name)
         
         # Dignity only applies to Sidereal zodiac in this engine

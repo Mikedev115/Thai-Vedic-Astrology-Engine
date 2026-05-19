@@ -44,13 +44,15 @@ const ASPECT_LABELS: { [key: number]: { label: string; color: string; desc: stri
 
 const planetThaiNames: { [key: string]: string } = {
     Sun: "อาทิตย์", Moon: "จันทร์", Mars: "อังคาร", Mercury: "พุธ",
-    Jupiter: "พฤหัสบดี", Venus: "ศุกร์", Saturn: "เสาร์", Rahu: "ราหู", Ketu: "เกตุ", Uranus: "มฤตยู"
+    Jupiter: "พฤหัสบดี", Venus: "ศุกร์", Saturn: "เสาร์", Rahu: "ราหู", Ketu: "เกตุ", Uranus: "มฤตยู",
+    Neptune: "เนปจูน", Pluto: "พลูโต"
 };
 
 const planetColors: { [key: string]: string } = {
     Sun: "var(--warning)", Moon: "#cfd6e4", Mars: "var(--destructive)",
     Jupiter: "var(--primary)", Venus: "#f5b8e0", Mercury: "var(--info)",
-    Saturn: "#94a3b8", Rahu: "#f59e0b", Ketu: "#fbbf24", Uranus: "#a78bfa"
+    Saturn: "#94a3b8", Rahu: "#f59e0b", Ketu: "#fbbf24", Uranus: "#a78bfa",
+    Neptune: "#22d3ee", Pluto: "#f43f5e"
 };
 
 const getThaiNak = (index: number) => {
@@ -110,7 +112,14 @@ function processChartPlanets(cData: any, ownerTag: string | null = null, ownerCo
         if (p.is_retrograde && !allStatuses.includes("พักร์")) allStatuses.push("พักร์");
         if (p.is_combust && !allStatuses.includes("ดับ")) allStatuses.push("ดับ");
         if (p.speed_status && p.speed_status !== "Normal" && !allStatuses.includes(p.speed_status)) {
-            const thaiSpeed: any = { "Slow (ช้า)": "มนทร์", "Fast (เร็ว)": "เสริด", "Stationary (หยุด)": "เสริด" };
+            const thaiSpeed: any = { 
+                "Slow (ช้า)": "มนทร์", 
+                "Slow (มนทร์)": "มนทร์", 
+                "Fast (เร็ว)": "เสริด", 
+                "Fast (เสริด)": "เสริด", 
+                "Stationary (หยุด)": "เสริด",
+                "Retrograde (พักร์)": "พักร์" 
+            };
             if (thaiSpeed[p.speed_status]) allStatuses.push(thaiSpeed[p.speed_status]);
         }
         const isNormal = (s: string) => s.trim() === "ปกติ" || s.includes("ปกติ");
@@ -354,7 +363,14 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                         if (p.is_retrograde && !allStatuses.includes("พักร์")) allStatuses.push("พักร์");
                         if (p.is_combust && !allStatuses.includes("ดับ")) allStatuses.push("ดับ");
                         if (p.speed_status && p.speed_status !== "Normal" && !allStatuses.includes(p.speed_status)) {
-                            const thaiSpeed: any = { "Slow (ช้า)": "มนทร์", "Fast (เร็ว)": "เสริด", "Stationary (หยุด)": "เสริด" };
+                            const thaiSpeed: any = { 
+                                "Slow (ช้า)": "มนทร์", 
+                                "Slow (มนทร์)": "มนทร์", 
+                                "Fast (เร็ว)": "เสริด", 
+                                "Fast (เสริด)": "เสริด", 
+                                "Stationary (หยุด)": "เสริด",
+                                "Retrograde (พักร์)": "พักร์" 
+                            };
                             if (thaiSpeed[p.speed_status]) allStatuses.push(thaiSpeed[p.speed_status]);
                         }
                         const isNormal = (s: string) => s.trim() === "ปกติ" || s.includes("ปกติ");

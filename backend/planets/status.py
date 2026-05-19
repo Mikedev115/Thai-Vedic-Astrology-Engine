@@ -64,8 +64,9 @@ def calculate_planetary_war(planets_data):
 def get_speed_status(planet_name, speed):
     """
     Compares current speed with mean speed.
+    Returns: "Normal", "Retrograde (พักร์)", "Stationary (หยุด)", "Fast (เสริด)", "Slow (มนทร์)"
     """
-    name_to_id = {"Sun": 0, "Moon": 1, "Mars": 2, "Mercury": 3, "Jupiter": 4, "Venus": 5, "Saturn": 6, "Rahu": 7, "Ketu": 7}
+    name_to_id = {"Sun": 0, "Moon": 1, "Mars": 2, "Mercury": 3, "Jupiter": 4, "Venus": 5, "Saturn": 6, "Rahu": 7, "Ketu": 7, "Neptune": 10, "Pluto": 11}
     p_id = name_to_id.get(planet_name)
     
     if p_id is None:
@@ -75,12 +76,22 @@ def get_speed_status(planet_name, speed):
     if mean_speed is None:
         return "Normal"
         
+    # Check Rahu/Ketu - they normally run backward (so speed is negative) but it is normal for them
+    if planet_name in ["Rahu", "Ketu"]:
+        return "Normal"
+        
+    if speed < 0:
+        return "Retrograde (พักร์)"
+        
     abs_speed = abs(speed)
     if abs_speed < 0.0001:
         return "Stationary (หยุด)"
-    if abs_speed > mean_speed * 1.1:
-        return "Fast (เร็ว)"
-    if abs_speed < mean_speed * 0.9:
-        return "Slow (ช้า)"
+        
+    if speed > mean_speed * 1.1:
+        return "Fast (เสริด)"
+        
+    if speed < mean_speed * 0.9:
+        return "Slow (มนทร์)"
         
     return "Normal"
+

@@ -48,6 +48,8 @@ const getPlanetColor = (name: string) => {
   if (name === "Rahu") return "#f59e0b"; // Rahu Amber
   if (name === "Ketu") return "#fbbf24"; // Ketu Gold
   if (name === "Uranus") return "#a78bfa"; // Uranus Violet
+  if (name === "Neptune") return "#22d3ee"; // Neptune Cyan/Sky Blue
+  if (name === "Pluto") return "#f43f5e"; // Pluto Magenta/Pink
   return "#818cf8"; // Default Indigo
 };
 
