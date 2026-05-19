@@ -232,7 +232,7 @@ export function ZodiacWheel({
   }, [natalList, compareList, transitList]);
 
   const aspectLines = useMemo(() => {
-    const lines: { a: any; b: any; type: string; color: string }[] = [];
+    const lines: { a: any; b: any; type: string; color: string; isInter?: boolean }[] = [];
     
     const calculateFor = (list1: any[], list2?: any[]) => {
         const targetList = list2 || list1;
@@ -250,7 +250,7 @@ export function ZodiacWheel({
                 
                 for (const a of ASPECTS) {
                     if (Math.abs(d - a.angle) <= 5 && enabledAspects.includes(a.type)) {
-                        lines.push({ a: aPlanet, b: bPlanet, type: a.type, color: a.color });
+                        lines.push({ a: aPlanet, b: bPlanet, type: a.type, color: a.color, isInter: !isSelf });
                     }
                 }
             }
@@ -374,17 +374,61 @@ export function ZodiacWheel({
           const isSelected = selectedPlanet === l.a.name || selectedPlanet === l.b.name;
           const a = dynamicPolar(l.a.lon, rInner);
           const b = dynamicPolar(l.b.lon, rInner);
+          
+          // If we are in synastry mode and viewing both, dim the individual internal aspects (isInter is false)
+          // so they don't clutter the view, but make the inter-chart aspects (isInter is true) highly visible!
+          let strokeOpacity = 0.45;
+          let strokeWidth = 1.2;
+          let strokeDash = "none";
+          
+          if (isSynastry && synastryFocus === "Both") {
+            if (l.isInter) {
+              strokeOpacity = isSelected ? 1.0 : 0.75;
+              strokeWidth = isSelected ? 2.5 : 1.8;
+            } else {
+              // Internal aspect of Person A or B: make very faint
+              strokeOpacity = isSelected ? 0.3 : 0.06;
+              strokeWidth = 0.8;
+              strokeDash = "2 3";
+            }
+          } else {
+            strokeOpacity = isSelected ? 1 : selectedPlanet ? 0.05 : 0.45;
+            strokeWidth = isSelected ? 2 : 1.2;
+          }
+          
           return (
             <line 
                 key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} 
                 stroke={l.color} 
-                strokeOpacity={isSelected ? 1 : selectedPlanet ? 0.05 : 0.45} 
-                strokeWidth={isSelected ? 2 : 1.2} 
+                strokeOpacity={strokeOpacity} 
+                strokeWidth={strokeWidth} 
+                strokeDasharray={strokeDash}
                 className="transition-all duration-300"
             />
           );
         })}
       </g>
+
+      {/* Synastry Concentric Track Circles (Concentric Rings) */}
+      {isSynastry && (
+        <g>
+          {/* Person 2 (Compare / วงนอก) Track - Pink */}
+          <circle cx={currentCENTER} cy={currentCENTER} r={180} fill="none" stroke="#f472b6" strokeWidth="1" strokeDasharray="3 4" opacity="0.15" />
+          
+          {/* Person 1 (Natal / วงใน) Track - Blue */}
+          <circle cx={currentCENTER} cy={currentCENTER} r={110} fill="none" stroke="#3b82f6" strokeWidth="1" strokeDasharray="3 4" opacity="0.15" />
+
+          {/* Sleek, tiny modern legend inside the innermost empty circle */}
+          <g transform={`translate(${currentCENTER - 95}, ${currentCENTER - 12})`} opacity={0.9}>
+            <rect x="0" y="0" width="190" height="24" rx="12" fill="oklch(0.12 0.01 260 / 0.9)" stroke="var(--border)" strokeWidth="0.5" />
+            <circle cx="15" cy="12" r="3.5" fill="#3b82f6" />
+            <text x="24" y="15" fontSize="8.5" fontWeight="bold" fill="#3b82f6" fontFamily="var(--font-sarabun)">วงใน: คนที่ 1 (ลัฯ ฟ้า)</text>
+            
+            <circle cx="110" cy="12" r="3.5" fill="#f472b6" />
+            <text x="119" y="15" fontSize="8.5" fontWeight="bold" fill="#f472b6" fontFamily="var(--font-sarabun)">วงนอก: คนที่ 2 (ลัฯ ชมพู)</text>
+          </g>
+        </g>
+      )}
 
       {/* Outer transit ring for reference */}
       <circle cx={currentCENTER} cy={currentCENTER} r={rTransits} fill="none" stroke="var(--primary)" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.2" />
@@ -417,13 +461,26 @@ export function ZodiacWheel({
                 if (!p.isLagna) onSelectPlanet(p.name); 
              }}>
               <g>
-                {/* No background circles for maximum clarity */}
-                
+                {/* Visual circle frame ring to instantly distinguish Person 1 and Person 2 in Synastry mode */}
+                {isSynastry && !p.isTransit && (
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r={isSelected ? "15" : "12"}
+                    fill="oklch(0.14 0.02 260 / 0.4)"
+                    stroke={p.isCompare ? "#f472b6" : "#3b82f6"}
+                    strokeWidth={isSelected ? "1.8" : "1.2"}
+                    strokeDasharray={p.isCompare ? "3 2" : "none"}
+                    opacity="0.8"
+                    style={{ filter: `drop-shadow(0 0 3px ${p.isCompare ? "#f472b6" : "#3b82f6"})` }}
+                  />
+                )}
+
                 {/* Planet Symbol - Conditionally styled for Transit planets (ปัจจุบัน) */}
                 <text
                   textAnchor="middle"
-                  dy={p.isTransit ? "5" : "7"}
-                  fontSize={p.isTransit ? (isSelected ? "17" : "14") : (isSelected ? "22" : "19")}
+                  dy={p.isTransit ? "5" : (isSynastry ? "4.5" : "7")}
+                  fontSize={p.isTransit ? (isSelected ? "17" : "14") : (isSelected ? "19" : "16")}
                   fill={p.color}
                   fontWeight={p.isTransit ? "700" : "900"}
                   className="select-none transition-all duration-300"
@@ -439,10 +496,8 @@ export function ZodiacWheel({
 
                 {/* Retrograde indicator (Thai Style) */}
                 {p.retro && (
-                  <text x="12" y="-12" fontSize="10" fill="var(--destructive)" fontWeight="bold" style={{ filter: "drop-shadow(0 0 2px black)" }}>พ</text>
+                  <text x={isSynastry ? "9" : "12"} y={isSynastry ? "-9" : "-12"} fontSize={isSynastry ? "8" : "10"} fill="var(--destructive)" fontWeight="bold" style={{ filter: "drop-shadow(0 0 2px black)" }}>พ</text>
                 )}
-
-
               </g>
           </motion.g>
         );

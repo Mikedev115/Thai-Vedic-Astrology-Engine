@@ -545,51 +545,139 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
 
             {tab === "ตารางดาว" && (
               <div className="p-4 overflow-x-auto">
-                <table className="w-full text-[12px] border-collapse">
-                  <thead>
-                    <tr className="border-b border-border text-muted-foreground/60">
-                      <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">ดาว</th>
-                      <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">องศา/ลิปตา</th>
-                      <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">ราศี</th>
-                      <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">มาตรฐาน/สถานะ</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/10">
-                    {(() => {
-                        const planetsList = processChartPlanets(chartData);
-                        return planetsList.map((p, idx) => {
-                            const d = degToSign(p.lon);
-                            return (
-                                <tr key={idx} className="hover:bg-white/5 transition-colors">
-                                    <td className="py-3 px-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-bold text-[14px]" style={{ color: p.color }}>{p.symbol}</span>
-                                            <span className="text-white/80 font-bold text-[11px]">{p.name}</span>
-                                            {p.isInthaphas && <span className="text-[10px]" title="อินทภาส">👑</span>}
-                                            {p.isBatchan && <span className="text-[10px]" title="บาทจันทร์">⭐</span>}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-1">
-                                        <span className="text-white font-mono font-bold">{d.deg}°{String(d.min).padStart(2, '0')}′</span>
-                                    </td>
-                                    <td className="py-3 px-1">
-                                        <span className="text-muted-foreground font-bold">{d.sign.name_th}</span>
-                                    </td>
-                                    <td className="py-3 px-1">
-                                        <div className="flex flex-wrap gap-1">
-                                            {p.dignityList.map((s: string) => (
-                                                <span key={s} className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${getDignityStyle(s)}`}>
-                                                    {s}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </td>
-                                </tr>
-                            );
-                        });
-                    })()}
-                  </tbody>
-                </table>
+                {mode === "Synastry" && personFocus === "Both" ? (
+                  <table className="w-full text-[12px] border-collapse">
+                    <thead>
+                      <tr className="border-b border-border text-muted-foreground/60">
+                        <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">ดาว</th>
+                        <th className="py-2 px-1.5 text-left font-black uppercase tracking-wider text-[10px] text-blue-400">คนที่ 1 (ใน)</th>
+                        <th className="py-2 px-1.5 text-left font-black uppercase tracking-wider text-[10px] text-pink-400">คนที่ 2 (นอก)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/10">
+                      {(() => {
+                          const dataA = processChartPlanets(natalData);
+                          const dataB = processChartPlanets(displayCompareDataB);
+                          
+                          const order = ["Lagna", "Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu", "Uranus", "Neptune", "Pluto"];
+                          const planetKeys = order.filter(k => dataA.some(x => x.nameInEng === k) || dataB.some(x => x.nameInEng === k));
+                          
+                          return planetKeys.map((pName, idx) => {
+                              const pA = dataA.find(x => x.nameInEng === pName);
+                              const pB = dataB.find(x => x.nameInEng === pName);
+                              const p = pA || pB;
+                              if (!p) return null;
+                              
+                              const dA = pA ? degToSign(pA.lon) : null;
+                              const dB = pB ? degToSign(pB.lon) : null;
+                              
+                              return (
+                                  <tr key={idx} className="hover:bg-white/5 transition-colors">
+                                      <td className="py-3 px-1">
+                                          <div className="flex items-center gap-1.5">
+                                              <span className="font-bold text-[14px]" style={{ color: p.color }}>{p.symbol}</span>
+                                              <span className="text-white/80 font-bold text-[11px]">{p.name}</span>
+                                          </div>
+                                      </td>
+                                      
+                                      {/* Person 1 */}
+                                      <td className="py-3 px-1.5">
+                                          {pA && dA ? (
+                                              <div className="flex flex-col gap-0.5">
+                                                  <div className="flex items-center gap-1">
+                                                      <span className="text-white font-mono font-bold text-[11px]">{dA.deg}°{String(dA.min).padStart(2, '0')}′</span>
+                                                      <span className="text-blue-300/80 font-bold text-[10px]">{dA.sign.name_th}</span>
+                                                  </div>
+                                                  <div className="flex flex-wrap gap-0.5 mt-0.5">
+                                                      <span className="bg-blue-500/10 text-blue-400 text-[8px] font-bold px-1 rounded-sm border border-blue-500/20">ภพ {HOUSE_NAMES_TH[pA.house - 1]}</span>
+                                                      {pA.dignityList.map((s: string) => (
+                                                          <span key={s} className={`px-1 py-0.2 rounded-sm text-[8px] font-bold ${getDignityStyle(s)}`}>
+                                                              {s}
+                                                          </span>
+                                                      ))}
+                                                      {pA.retro && <span className="text-rose-500 font-bold text-[8px] bg-rose-500/10 px-1 rounded-sm border border-rose-500/20">พักร์</span>}
+                                                  </div>
+                                              </div>
+                                          ) : (
+                                              <span className="text-muted-foreground/30 font-bold text-[11px]">—</span>
+                                          )}
+                                      </td>
+
+                                      {/* Person 2 */}
+                                      <td className="py-3 px-1.5">
+                                          {pB && dB ? (
+                                              <div className="flex flex-col gap-0.5">
+                                                  <div className="flex items-center gap-1">
+                                                      <span className="text-white font-mono font-bold text-[11px]">{dB.deg}°{String(dB.min).padStart(2, '0')}′</span>
+                                                      <span className="text-pink-300/80 font-bold text-[10px]">{dB.sign.name_th}</span>
+                                                  </div>
+                                                  <div className="flex flex-wrap gap-0.5 mt-0.5">
+                                                      <span className="bg-pink-500/10 text-pink-400 text-[8px] font-bold px-1 rounded-sm border border-pink-500/20">ภพ {HOUSE_NAMES_TH[pB.house - 1]}</span>
+                                                      {pB.dignityList.map((s: string) => (
+                                                          <span key={s} className={`px-1 py-0.2 rounded-sm text-[8px] font-bold ${getDignityStyle(s)}`}>
+                                                              {s}
+                                                          </span>
+                                                      ))}
+                                                      {pB.retro && <span className="text-rose-500 font-bold text-[8px] bg-rose-500/10 px-1 rounded-sm border border-rose-500/20">พักร์</span>}
+                                                  </div>
+                                              </div>
+                                          ) : (
+                                              <span className="text-muted-foreground/30 font-bold text-[11px]">—</span>
+                                          )}
+                                      </td>
+                                  </tr>
+                              );
+                          });
+                      })()}
+                    </tbody>
+                  </table>
+                ) : (
+                  <table className="w-full text-[12px] border-collapse">
+                    <thead>
+                      <tr className="border-b border-border text-muted-foreground/60">
+                        <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">ดาว</th>
+                        <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">องศา/ลิปตา</th>
+                        <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">ราศี</th>
+                        <th className="py-2 px-1 text-left font-black uppercase tracking-wider text-[10px]">มาตรฐาน/สถานะ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/10">
+                      {(() => {
+                          const planetsList = processChartPlanets(chartData);
+                          return planetsList.map((p, idx) => {
+                              const d = degToSign(p.lon);
+                              return (
+                                  <tr key={idx} className="hover:bg-white/5 transition-colors">
+                                      <td className="py-3 px-1">
+                                          <div className="flex items-center gap-2">
+                                              <span className="font-bold text-[14px]" style={{ color: p.color }}>{p.symbol}</span>
+                                              <span className="text-white/80 font-bold text-[11px]">{p.name}</span>
+                                              {p.isInthaphas && <span className="text-[10px]" title="อินทภาส">👑</span>}
+                                              {p.isBatchan && <span className="text-[10px]" title="บาทจันทร์">⭐</span>}
+                                          </div>
+                                      </td>
+                                      <td className="py-3 px-1">
+                                          <span className="text-white font-mono font-bold">{d.deg}°{String(d.min).padStart(2, '0')}′</span>
+                                      </td>
+                                      <td className="py-3 px-1">
+                                          <span className="text-muted-foreground font-bold">{d.sign.name_th}</span>
+                                      </td>
+                                      <td className="py-3 px-1">
+                                          <div className="flex flex-wrap gap-1">
+                                              {p.dignityList.map((s: string) => (
+                                                  <span key={s} className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${getDignityStyle(s)}`}>
+                                                      {s}
+                                                  </span>
+                                              ))}
+                                          </div>
+                                      </td>
+                                  </tr>
+                              );
+                          });
+                      })()}
+                    </tbody>
+                  </table>
+                )}
               </div>
             )}
 
