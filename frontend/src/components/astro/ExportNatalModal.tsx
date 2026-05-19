@@ -1,16 +1,17 @@
 "use client";
 
 import React, { useState } from 'react';
-import { X, FileJson, FileText, FileCode2, Check, Download, Star, Orbit } from 'lucide-react';
+import { X, FileJson, FileText, FileCode2, Check, Download, Star, Orbit, Heart } from 'lucide-react';
 
 interface ExportNatalModalProps {
   onClose: () => void;
   onExport: (config: ExportConfig) => void;
   chartName: string;
+  mode?: "Natal" | "Synastry" | "Transit";
 }
 
 export interface ExportConfig {
-  source: 'natal' | 'transit';
+  source: 'natal' | 'transit' | 'synastry';
   format: 'JSON' | 'PDF' | 'MD';
   sections: {
     basicInfo: boolean;
@@ -31,9 +32,13 @@ export interface ExportConfig {
   includePluto?: boolean;
 }
 
-export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalModalProps) {
-  const [source, setSource] = useState<'natal' | 'transit'>('natal');
-  const [format, setFormat] = useState<'JSON' | 'PDF' | 'MD'>('PDF');
+export function ExportNatalModal({ onClose, onExport, chartName, mode }: ExportNatalModalProps) {
+  const [source, setSource] = useState<'natal' | 'transit' | 'synastry'>(
+    mode === 'Synastry' ? 'synastry' : 'natal'
+  );
+  const [format, setFormat] = useState<'JSON' | 'PDF' | 'MD'>(
+    mode === 'Synastry' ? 'MD' : 'PDF'
+  );
   const [sections, setSections] = useState({
     basicInfo: true,
     planetTable: true,
@@ -53,15 +58,17 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
   const [includePluto, setIncludePluto] = useState(false);
 
   const isTransit = source === 'transit';
-  // Transit only supports MD/JSON (not PDF — no full report renderer for transit)
-  const availableFormats = isTransit
+  const isSynastry = source === 'synastry';
+  
+  // Transit & Synastry only support MD/JSON (not PDF — no full report renderer for transit/synastry yet)
+  const availableFormats = (isTransit || isSynastry)
     ? (['MD', 'JSON'] as const)
     : (['PDF', 'MD', 'JSON'] as const);
 
   // Auto-correct format when switching sources
-  const handleSourceChange = (s: 'natal' | 'transit') => {
+  const handleSourceChange = (s: 'natal' | 'transit' | 'synastry') => {
     setSource(s);
-    if (s === 'transit' && format === 'PDF') setFormat('MD');
+    if ((s === 'transit' || s === 'synastry') && format === 'PDF') setFormat('MD');
   };
 
   const handleExport = () => {
@@ -94,14 +101,15 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
           {/* Source Toggle */}
           <div className="space-y-2">
             <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">แหล่งข้อมูล (Source)</label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-black/30 rounded-xl border border-white/5">
+            <div className={`grid ${mode === 'Synastry' ? 'grid-cols-3' : 'grid-cols-2'} gap-2 p-1 bg-black/30 rounded-xl border border-white/5`}>
               {([
                 { id: 'natal',   icon: <Star className="h-4 w-4" />,  label: 'ดวงกำเนิด' },
                 { id: 'transit', icon: <Orbit className="h-4 w-4" />, label: 'ดาวจร' },
+                ...(mode === 'Synastry' ? [{ id: 'synastry', icon: <Heart className="h-4 w-4 text-pink-400" />, label: 'ดวงสมพงศ์' }] : [])
               ] as const).map(({ id, icon, label }) => (
                 <button
                   key={id}
-                  onClick={() => handleSourceChange(id)}
+                  onClick={() => handleSourceChange(id as 'natal' | 'transit' | 'synastry')}
                   className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-bold transition-all duration-200 ${
                     source === id
                       ? 'bg-primary/10 text-primary shadow-sm ring-1 ring-primary/40'
@@ -116,6 +124,11 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
             {isTransit && (
               <p className="text-[10px] text-amber-400/70 font-medium px-1">
                 * ดาวจร: ส่งออกได้ Markdown และ JSON เท่านั้น
+              </p>
+            )}
+            {isSynastry && (
+              <p className="text-[10px] text-amber-400/70 font-medium px-1">
+                * ดวงสมพงศ์: เปรียบเทียบองศาคู่และมุมสัมพันธ์ข้ามดวงชะตา (Markdown และ JSON เท่านั้น)
               </p>
             )}
           </div>
@@ -150,7 +163,7 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
           </div>
 
           {/* Natal-only options */}
-          {!isTransit && (
+          {!isTransit && !isSynastry && (
             <>
               {/* Content Sections */}
               <div className="space-y-3">
@@ -244,7 +257,7 @@ export function ExportNatalModal({ onClose, onExport, chartName }: ExportNatalMo
             onClick={handleExport}
             className="w-full rounded-xl bg-(image:--gradient-gold) py-3 text-sm font-black text-primary-foreground shadow-(--shadow-glow) hover:opacity-90 active:scale-[0.98] transition-all"
           >
-            ส่งออก {source === 'transit' ? 'ดาวจร' : 'ดวงกำเนิด'} ({format === 'MD' ? 'Markdown .md' : format})
+            ส่งออก {source === 'transit' ? 'ดาวจร' : source === 'synastry' ? 'ดวงสมพงศ์' : 'ดวงกำเนิด'} ({format === 'MD' ? 'Markdown .md' : format})
           </button>
         </div>
       </div>

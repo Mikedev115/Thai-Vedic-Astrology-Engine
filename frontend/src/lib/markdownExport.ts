@@ -317,6 +317,121 @@ export function generateTransitMarkdown(
   return lines.join("\n");
 }
 
+const ASPECT_TH: Record<number, string> = {
+  0: "กุม (Conjunction)",
+  30: "กึ่งมิตร (Semi-sextile)",
+  60: "โยค (Sextile)",
+  90: "ฉาก (Square)",
+  120: "ตรีโกณ (Trine)",
+  150: "กึ่งศัตรู (Quincunx)",
+  180: "เล็ง (Opposition)"
+};
+
+// ─── Synastry Compatibility Markdown ──────────────────────────────
+export function generateSynastryMarkdown(
+  compareData: any
+): string {
+  const lines: string[] = [];
+  const natalA = compareData?.person_a_chart;
+  const natalB = compareData?.person_b_chart;
+  
+  const nameA = natalA?.name || compareData?.compatibility_summary?.name_a || "คนที่ 1";
+  const nameB = natalB?.name || compareData?.compatibility_summary?.name_b || "คนที่ 2";
+  
+  lines.push(`# 🪐 รายงานดวงสมพงศ์ (Compatibility Report)`);
+  lines.push("");
+  lines.push(`> **AETOX ASTRO ENGINE** | เปรียบเทียบสองดวงชะตาเพื่อหาคู่ครอง/มิตรภาพ`);
+  lines.push("");
+  lines.push(`สร้างเมื่อ: ${new Date().toLocaleString("th-TH")}`);
+  lines.push("");
+  
+  // ── Basic Info Comparison
+  lines.push(`## 1. ข้อมูลพื้นฐานบุคคล`);
+  lines.push("");
+  lines.push(`| รายการ | 🔵 คนที่ 1 (วงใน): ${nameA} | 💗 คนที่ 2 (วงนอก): ${nameB} |`);
+  lines.push(`|--------|----------------------------|----------------------------|`);
+  lines.push(`| **ชื่อ** | ${nameA} | ${nameB} |`);
+  if (natalA?.lagna && natalB?.lagna) {
+    lines.push(`| **ลัคนา (D1)** | ${thSign(natalA.lagna.sign)} ${fmtDeg(natalA.lagna.longitude)} | ${thSign(natalB.lagna.sign)} ${fmtDeg(natalB.lagna.longitude)} |`);
+  }
+  if (natalA?.advanced_analysis && natalB?.advanced_analysis) {
+    lines.push(`| 👑 **ดาวอินทภาส (วาสนา)** | ดาว${thPlanet(natalA.advanced_analysis.inthaphas?.planet)} | ดาว${thPlanet(natalB.advanced_analysis.inthaphas?.planet)} |`);
+    lines.push(`| ⭐ **ดาวบาทจันทร์ (โชคลาภ)** | ดาว${thPlanet(natalA.advanced_analysis.batchan?.planet)} | ดาว${thPlanet(natalB.advanced_analysis.batchan?.planet)} |`);
+  }
+  lines.push("");
+  
+  // ── Planets Comparison Table
+  lines.push(`## 2. ตารางเปรียบเทียบองศาดาวคู่ (Planets Comparison)`);
+  lines.push("");
+  lines.push(`| ดาว | 🔵 คนที่ 1: ${nameA} (องศา / ราศี / ภพ / มาตรฐาน) | 💗 คนที่ 2: ${nameB} (องศา / ราศี / ภพ / มาตรฐาน) |`);
+  lines.push(`|-----|----------------------------------------------------|----------------------------------------------------|`);
+  
+  const planetsA = natalA?.planets ?? {};
+  const planetsB = natalB?.planets ?? {};
+  
+  const order = ["Lagna", "Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu", "Uranus", "Neptune", "Pluto"];
+  const allKeys = order.filter(k => planetsA[k] || planetsB[k] || (k === "Lagna" && (natalA?.lagna || natalB?.lagna)));
+  
+  for (const k of allKeys) {
+    let cellA = "-";
+    let cellB = "-";
+    let pName = "";
+    let symbol = "";
+    
+    if (k === "Lagna") {
+      pName = "ลัคนา";
+      symbol = "ลั";
+      if (natalA?.lagna) {
+        cellA = `${fmtDeg(natalA.lagna.longitude)} ${thSign(natalA.lagna.sign)} (ภพ 1)`;
+      }
+      if (natalB?.lagna) {
+        cellB = `${fmtDeg(natalB.lagna.longitude)} ${thSign(natalB.lagna.sign)} (ภพ 1)`;
+      }
+    } else {
+      const pA = planetsA[k];
+      const pB = planetsB[k];
+      pName = thPlanet(k);
+      symbol = PLANET_NUM[k] ?? "";
+      
+      if (pA) {
+        const digA = (pA.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ";
+        cellA = `${fmtDeg(pA.longitude)} ${thSign(pA.sign)} (ภพ ${pA.house}) [${digA}]`;
+      }
+      if (pB) {
+        const digB = (pB.dignity_list ?? []).filter((d: string) => d !== "ปกติ").join(",") || "ปกติ";
+        cellB = `${fmtDeg(pB.longitude)} ${thSign(pB.sign)} (ภพ ${pB.house}) [${digB}]`;
+      }
+    }
+    
+    lines.push(`| ${symbol} ${pName} | ${cellA} | ${cellB} |`);
+  }
+  lines.push("");
+  
+  // ── Inter-Chart Aspects
+  lines.push(`## 3. มุมสัมพันธ์ข้ามดวงชะตา (Inter-Chart Aspects)`);
+  lines.push("");
+  lines.push(`| คนที่ 1: ${nameA} | ชนิดมุมสัมพันธ์ | คนที่ 2: ${nameB} | ระยะเอื้อมองศาจริง |`);
+  lines.push(`|-------------------|----------------|-------------------|-------------------|`);
+  
+  const aspects = compareData?.synastry_aspects ?? [];
+  if (aspects.length > 0) {
+    for (const a of aspects) {
+      const p1Str = PLANET_NUM[a.p1] ? `${PLANET_NUM[a.p1]} ดาว${thPlanet(a.p1)}` : a.p1;
+      const p2Str = PLANET_NUM[a.p2] ? `${PLANET_NUM[a.p2]} ดาว${thPlanet(a.p2)}` : a.p2;
+      const aspectName = ASPECT_TH[a.angle] || `${a.angle}°`;
+      lines.push(`| ${p1Str} | **${aspectName}** | ${p2Str} | ${a.actual_diff.toFixed(1)}° |`);
+    }
+  } else {
+    lines.push(`| - | ไม่พบการทำมุมที่เด่นชัดระหว่างกัน | - | - |`);
+  }
+  lines.push("");
+  
+  lines.push(hr());
+  lines.push(`*รายงานดวงสมพงศ์จาก AETOX ASTRO ENGINE v1.0 | สร้างเมื่อ ${new Date().toLocaleString("th-TH")}*`);
+  
+  return lines.join("\n");
+}
+
 // ─── Download helper ──────────────────────────────────────────────
 export function downloadMarkdown(content: string, filename: string) {
   const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });

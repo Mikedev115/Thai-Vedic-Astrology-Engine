@@ -14,7 +14,7 @@ import TransitReport from "@/components/astro/TransitReport";
 import { ChartData, BirthFormData, CompareResponse } from "@/types/chart";
 import { TransitTimelineReport } from "@/components/astro/TransitTimelineReport";
 import { API_ENDPOINTS } from "@/config/api";
-import { generateNatalMarkdown, generateTransitMarkdown, downloadMarkdown } from "@/lib/markdownExport";
+import { generateNatalMarkdown, generateTransitMarkdown, generateSynastryMarkdown, downloadMarkdown } from "@/lib/markdownExport";
 
 
 export default function Home() {
@@ -393,6 +393,28 @@ export default function Home() {
       return;
     }
 
+    // ── Synastry source ──────────────────────────────────────────
+    if (config.source === 'synastry') {
+      if (!compareData) return;
+      const nameA = (compareData.person_a_chart as any)?.name || compareData.compatibility_summary?.name_a || "คนที่ 1";
+      const nameB = (compareData.person_b_chart as any)?.name || compareData.compatibility_summary?.name_b || "คนที่ 2";
+      
+      if (config.format === 'JSON') {
+        const blob = new Blob([JSON.stringify({ type: "SYNASTRY_REPORT", compare_data: compareData, exported_at: new Date().toISOString() }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `Synastry_${nameA}_${nameB}_${ts}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      } else {
+        // MD format
+        const mdContent = generateSynastryMarkdown(compareData);
+        downloadMarkdown(mdContent, `Synastry_${nameA}_${nameB}_${ts}.md`);
+      }
+      setNatalExportModal(false);
+      return;
+    }
+
     // ── Natal source ─────────────────────────────────────────────
     if (!chartData) return;
 
@@ -611,6 +633,7 @@ export default function Home() {
         <ExportNatalModal 
           onClose={() => setNatalExportModal(false)}
           chartName={currentBirthData.current?.name || "ดวงชะตา"}
+          mode={mode}
           onExport={handleExportNatal}
         />
       )}
