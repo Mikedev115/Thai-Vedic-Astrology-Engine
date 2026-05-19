@@ -408,7 +408,7 @@ export default function Home() {
         URL.revokeObjectURL(url);
       } else {
         // MD format
-        const mdContent = generateSynastryMarkdown(compareData);
+        const mdContent = generateSynastryMarkdown(compareData, config);
         downloadMarkdown(mdContent, `Synastry_${nameA}_${nameB}_${ts}.md`);
       }
       setNatalExportModal(false);

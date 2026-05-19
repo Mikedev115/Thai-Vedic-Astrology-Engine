@@ -162,8 +162,8 @@ export function ExportNatalModal({ onClose, onExport, chartName, mode }: ExportN
             </div>
           </div>
 
-          {/* Natal-only options */}
-          {!isTransit && !isSynastry && (
+          {/* Natal & Synastry options */}
+          {!isTransit && (
             <>
               {/* Content Sections */}
               <div className="space-y-3">
@@ -209,15 +209,19 @@ export function ExportNatalModal({ onClose, onExport, chartName, mode }: ExportN
                       { k: 'd9',        l: 'นวางศ์ (D9)' },
                       { k: 'nakshatra', l: 'นักษัตร' },
                     ].map((col) => (
-                      <label key={col.k} className="flex items-center gap-2 cursor-pointer group">
-                        <input
-                          type="checkbox"
-                          checked={columns[col.k as keyof typeof columns]}
-                          onChange={() => setColumns(prev => ({ ...prev, [col.k]: !prev[col.k as keyof typeof columns] }))}
-                          className="h-3.5 w-3.5 rounded border-border bg-card accent-primary"
-                        />
+                      <button
+                        key={col.k}
+                        type="button"
+                        onClick={() => setColumns(prev => ({ ...prev, [col.k]: !prev[col.k as keyof typeof columns] }))}
+                        className="flex items-center gap-2 cursor-pointer group text-left"
+                      >
+                        <div className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
+                          columns[col.k as keyof typeof columns] ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card group-hover:border-primary/40'
+                        }`}>
+                          {columns[col.k as keyof typeof columns] && <Check className="h-3 w-3" />}
+                        </div>
                         <span className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">{col.l}</span>
-                      </label>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -227,24 +231,30 @@ export function ExportNatalModal({ onClose, onExport, chartName, mode }: ExportN
               <div className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border mt-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">ดาวเคราะห์วงนอกเพิ่มเติม (Optional Planets)</label>
                 <div className="grid grid-cols-2 gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={includeNeptune}
-                      onChange={() => setIncludeNeptune(!includeNeptune)}
-                      className="h-3.5 w-3.5 rounded border-border bg-card accent-primary"
-                    />
+                  <button
+                    type="button"
+                    onClick={() => setIncludeNeptune(!includeNeptune)}
+                    className="flex items-center gap-2 cursor-pointer group text-left"
+                  >
+                    <div className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
+                      includeNeptune ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card group-hover:border-primary/40'
+                    }`}>
+                      {includeNeptune && <Check className="h-3 w-3" />}
+                    </div>
                     <span className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">เนปจูน (Neptune)</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={includePluto}
-                      onChange={() => setIncludePluto(!includePluto)}
-                      className="h-3.5 w-3.5 rounded border-border bg-card accent-primary"
-                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIncludePluto(!includePluto)}
+                    className="flex items-center gap-2 cursor-pointer group text-left"
+                  >
+                    <div className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ${
+                      includePluto ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card group-hover:border-primary/40'
+                    }`}>
+                      {includePluto && <Check className="h-3 w-3" />}
+                    </div>
                     <span className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">พลูโต (Pluto)</span>
-                  </label>
+                  </button>
                 </div>
               </div>
             </>
