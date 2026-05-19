@@ -54,9 +54,9 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
     is_sidereal = (ayanamsa_mode.upper() != "TROPICAL")
     
     # Use corrections from Presets AND Manual Overrides from API
-    def get_corrected_lon(name, raw_lon):
+    def get_corrected_lon(name, raw_lon, speed=0.0):
         # Base offset from the selected calendar mode (Preset)
-        preset_offset = get_preset_correction(ayanamsa_mode, name)
+        preset_offset = get_preset_correction(ayanamsa_mode, name, speed)
         
         # Manual offset from the UI (Override)
         manual_offset = 0.0
@@ -73,7 +73,7 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
     for name in standard_planets:
         p_id = PLANET_IDS[name]
         raw_pos = calculate_planet_position(jd, p_id, is_sidereal=is_sidereal)
-        raw_pos["longitude"] = get_corrected_lon(name, raw_pos["longitude"])
+        raw_pos["longitude"] = get_corrected_lon(name, raw_pos["longitude"], raw_pos["speed"])
         # Re-calculate sign/degree after correction
         raw_pos["sign"] = int(raw_pos["longitude"] / 30) + 1
         raw_pos["degree_in_sign"] = raw_pos["longitude"] % 30
@@ -81,7 +81,7 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
         
     # Calculate Rahu
     raw_rahu = calculate_planet_position(jd, rahu_id, is_sidereal=is_sidereal)
-    raw_rahu["longitude"] = get_corrected_lon("Rahu", raw_rahu["longitude"])
+    raw_rahu["longitude"] = get_corrected_lon("Rahu", raw_rahu["longitude"], raw_rahu["speed"])
     raw_rahu["sign"] = int(raw_rahu["longitude"] / 30) + 1
     raw_rahu["degree_in_sign"] = raw_rahu["longitude"] % 30
     results["Rahu"] = raw_rahu
@@ -93,7 +93,7 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
         # Vedic Ketu is exactly 180 degrees from Rahu
         rahu_lon = results["Rahu"]["longitude"]
         ketu_lon = (rahu_lon + 180) % 360
-        ketu_lon = get_corrected_lon("Ketu", ketu_lon)
+        ketu_lon = get_corrected_lon("Ketu", ketu_lon, results["Rahu"]["speed"])
         
         results["Ketu"] = {
             "longitude": ketu_lon,
@@ -114,7 +114,7 @@ def get_all_planets(jd, node_type="MEAN", ketu_mode="vedic", ayanamsa_mode=DEFAU
         jd_epoch = 2415020.5
         days_since_epoch = jd - jd_epoch
         ketu_lon = (288.0 + (days_since_epoch * 40.0 / 60.0)) % 360
-        ketu_lon = get_corrected_lon("Ketu", ketu_lon)
+        ketu_lon = get_corrected_lon("Ketu", ketu_lon, 40.0 / 60.0)
         
         results["Ketu"] = {
             "longitude": ketu_lon,

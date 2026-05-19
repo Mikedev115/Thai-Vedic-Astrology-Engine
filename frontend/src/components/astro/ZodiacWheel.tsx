@@ -419,19 +419,19 @@ export function ZodiacWheel({
               <g>
                 {/* No background circles for maximum clarity */}
                 
-                {/* Planet Symbol - Large & Colored */}
+                {/* Planet Symbol - Conditionally styled for Transit planets (ปัจจุบัน) */}
                 <text
                   textAnchor="middle"
-                  dy="7"
-                  fontSize={isSelected ? "22" : "19"}
+                  dy={p.isTransit ? "5" : "7"}
+                  fontSize={p.isTransit ? (isSelected ? "17" : "14") : (isSelected ? "22" : "19")}
                   fill={p.color}
-                  fontWeight="900"
+                  fontWeight={p.isTransit ? "700" : "900"}
                   className="select-none transition-all duration-300"
                   style={{ 
-                    filter: "drop-shadow(0 2px 2px black) drop-shadow(0 0 1px black)",
+                    filter: p.isTransit ? "drop-shadow(0 1px 1.5px black)" : "drop-shadow(0 2px 2px black) drop-shadow(0 0 1px black)",
                     paintOrder: "stroke",
                     stroke: "black",
-                    strokeWidth: isSelected ? "0.8px" : "0.5px"
+                    strokeWidth: p.isTransit ? (isSelected ? "0.5px" : "0.3px") : (isSelected ? "0.8px" : "0.5px")
                   }}
                 >
                   {p.symbol}
