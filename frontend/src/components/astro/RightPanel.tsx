@@ -109,19 +109,28 @@ function processChartPlanets(cData: any, ownerTag: string | null = null, ownerCo
             rawList = [rawList.join('')];
         }
         let allStatuses = [...rawList];
-        if (p.is_retrograde && !allStatuses.includes("พักร์")) allStatuses.push("พักร์");
-        if (p.is_combust && !allStatuses.includes("ดับ")) allStatuses.push("ดับ");
-        if (p.speed_status && p.speed_status !== "Normal" && !allStatuses.includes(p.speed_status)) {
-            const thaiSpeed: any = { 
-                "Slow (ช้า)": "มนทร์", 
-                "Slow (มนทร์)": "มนทร์", 
-                "Fast (เร็ว)": "เสริด", 
-                "Fast (เสริด)": "เสริด", 
-                "Stationary (หยุด)": "เสริด",
-                "Retrograde (พักร์)": "พักร์" 
-            };
-            if (thaiSpeed[p.speed_status]) allStatuses.push(thaiSpeed[p.speed_status]);
+        
+        const thaiSpeed: any = { 
+            "Slow (ช้า)": "มนทร์", 
+            "Slow (มนทร์)": "มนทร์", 
+            "Fast (เร็ว)": "เสริด", 
+            "Fast (เสริด)": "เสริด", 
+            "Stationary (หยุด)": "เสริด",
+            "Retrograde (พักร์)": "พักร์" 
+        };
+        const speedTh = p.speed_status ? thaiSpeed[p.speed_status] : null;
+
+        if ((p.is_retrograde || speedTh === "พักร์") && !allStatuses.includes("พักร์")) {
+            allStatuses.push("พักร์");
         }
+        if (p.is_combust && !allStatuses.includes("ดับ")) {
+            allStatuses.push("ดับ");
+        }
+        if (speedTh && speedTh !== "พักร์" && !allStatuses.includes(speedTh)) {
+            allStatuses.push(speedTh);
+        }
+
+        allStatuses = Array.from(new Set(allStatuses));
         const isNormal = (s: string) => s.trim() === "ปกติ" || s.includes("ปกติ");
         if (allStatuses.length > 1 && allStatuses.some(isNormal)) {
             allStatuses = allStatuses.filter(s => !isNormal(s));
@@ -310,7 +319,6 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                                                   {pA.dignityList.map((s: string) => (
                                                       <span key={s} className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold shadow-sm ${getDignityStyle(s)}`}>{s}</span>
                                                   ))}
-                                                  {pA.retro && <span className="text-rose-500 font-bold text-[9px] bg-rose-500/10 px-1.5 py-0.5 rounded-md border border-rose-500/20">พักร์</span>}
                                               </div>
                                               
                                               <div className="text-[10px] border-t border-blue-500/20 pt-2 mt-2">
@@ -335,7 +343,6 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                                                   {pB.dignityList.map((s: string) => (
                                                       <span key={s} className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold shadow-sm ${getDignityStyle(s)}`}>{s}</span>
                                                   ))}
-                                                  {pB.retro && <span className="text-rose-500 font-bold text-[9px] bg-rose-500/10 px-1.5 py-0.5 rounded-md border border-rose-500/20">พักร์</span>}
                                               </div>
                                               
                                               <div className="text-[10px] border-t border-pink-500/20 pt-2 mt-2">
@@ -360,19 +367,28 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                             rawList = [rawList.join('')];
                         }
                         let allStatuses = [...rawList];
-                        if (p.is_retrograde && !allStatuses.includes("พักร์")) allStatuses.push("พักร์");
-                        if (p.is_combust && !allStatuses.includes("ดับ")) allStatuses.push("ดับ");
-                        if (p.speed_status && p.speed_status !== "Normal" && !allStatuses.includes(p.speed_status)) {
-                            const thaiSpeed: any = { 
-                                "Slow (ช้า)": "มนทร์", 
-                                "Slow (มนทร์)": "มนทร์", 
-                                "Fast (เร็ว)": "เสริด", 
-                                "Fast (เสริด)": "เสริด", 
-                                "Stationary (หยุด)": "เสริด",
-                                "Retrograde (พักร์)": "พักร์" 
-                            };
-                            if (thaiSpeed[p.speed_status]) allStatuses.push(thaiSpeed[p.speed_status]);
+                        
+                        const thaiSpeed: any = { 
+                            "Slow (ช้า)": "มนทร์", 
+                            "Slow (มนทร์)": "มนทร์", 
+                            "Fast (เร็ว)": "เสริด", 
+                            "Fast (เสริด)": "เสริด", 
+                            "Stationary (หยุด)": "เสริด",
+                            "Retrograde (พักร์)": "พักร์" 
+                        };
+                        const speedTh = p.speed_status ? thaiSpeed[p.speed_status] : null;
+
+                        if ((p.is_retrograde || speedTh === "พักร์") && !allStatuses.includes("พักร์")) {
+                            allStatuses.push("พักร์");
                         }
+                        if (p.is_combust && !allStatuses.includes("ดับ")) {
+                            allStatuses.push("ดับ");
+                        }
+                        if (speedTh && speedTh !== "พักร์" && !allStatuses.includes(speedTh)) {
+                            allStatuses.push(speedTh);
+                        }
+
+                        allStatuses = Array.from(new Set(allStatuses));
                         const isNormal = (s: string) => s.trim() === "ปกติ" || s.includes("ปกติ");
                         if (allStatuses.length > 1 && allStatuses.some(isNormal)) {
                             allStatuses = allStatuses.filter(s => !isNormal(s));
@@ -595,7 +611,6 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                                                               {s}
                                                           </span>
                                                       ))}
-                                                      {pA.retro && <span className="text-rose-500 font-bold text-[8px] bg-rose-500/10 px-1 rounded-sm border border-rose-500/20">พักร์</span>}
                                                   </div>
                                               </div>
                                           ) : (
@@ -618,7 +633,6 @@ export function RightPanel({ chartData: natalData, transitData, compareData, dis
                                                               {s}
                                                           </span>
                                                       ))}
-                                                      {pB.retro && <span className="text-rose-500 font-bold text-[8px] bg-rose-500/10 px-1 rounded-sm border border-rose-500/20">พักร์</span>}
                                                   </div>
                                               </div>
                                           ) : (
