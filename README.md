@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 
 ## สิทธิ์การใช้งาน
 
-© 2026 Chayaphon Phromsawana สงวนลิขสิทธิ์ ข้อความเต็มอยู่ใน [LICENSE](LICENSE)
+© 2026 Chayapol Promsavana สงวนลิขสิทธิ์ ข้อความเต็มอยู่ใน [LICENSE](LICENSE)
 
 | ทำได้เลย | ต้องขออนุญาตก่อน |
 | --- | --- |
@@ -139,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 ขออนุญาตได้โดย[เปิด issue](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/issues) เมื่อได้รับอนุญาตแล้วต้องแสดงเครดิตนี้ในที่ที่เห็นได้ง่าย
 
 ```text
-Astro โดย Chayaphon Phromsawana
+Astro โดย Chayapol Promsavana
 https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 ```
 
@@ -158,4 +158,4 @@ Astro is a Thai astrology program for Windows: one `.exe`, no installer. The int
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
 - **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
-- **License:** the code can be read but is not open source. The program is free for personal use. Copying, changing, redistributing or commercial use of the code needs written permission and credit to Chayaphon Phromsawana. See [LICENSE](LICENSE). Third-party parts keep their own licenses.
+- **License:** the code can be read but is not open source. The program is free for personal use. Copying, changing, redistributing or commercial use of the code needs written permission and credit to Chayapol Promsavana. See [LICENSE](LICENSE). Third-party parts keep their own licenses.
