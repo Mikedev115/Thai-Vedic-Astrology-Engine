@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<title>Aetox Astro</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.6 "Leelawadee UI", sans-serif; }
+  body { display: grid; place-content: center; min-height: 100vh; margin: 0; text-align: center; }
+</style>
+<h1>Aetox Astro</h1>
+<p id="state">ยังไม่ได้สร้างหน้าจอของโปรแกรม</p>
+<script>
+  // Shown only when frontend/dist has no build. It calls Go once, so that the
+  // shell can be checked without the UI.
+  window.go?.main.App.Names().then(
+    (n) => { document.getElementById("state").textContent = "ส่วนคำนวณพร้อม: " + n.signs.join(" "); },
+    (e) => { document.getElementById("state").textContent = e; });
+</script>
+</html>

@@ -1,93 +1,136 @@
-# Thai Vedic Astrology Engine (Aetox Astro)
+# Aetox Astro
 
-A professional-grade Thai Vedic Astrology engine built with a modern full-stack architecture. This system provides astronomical precision using Swiss Ephemeris and offers a rich, interactive visualization of celestial positions, divisional charts, and life timelines.
+โปรแกรมโหราศาสตร์ไทยสำหรับ Windows คำนวณดาวตามคัมภีร์สุริยยาตร์ เป็นไฟล์ `.exe` ไฟล์เดียว ไม่ต้องติดตั้ง หน้าจอเป็นภาษาไทยทั้งหมด
 
-![Aetox Astro Dashboard](docs/assets/dashboard_preview.png) *(Preview placeholder)*
+[ดาวน์โหลด](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) · [คู่มือการใช้งาน](docs/guide.md) · [วิธีคำนวณ](docs/calculation.md) · [English](#english)
 
-## 🌟 Key Features
+![หน้าดวงกำเนิด จักรราศีวิภาค ราศีจักร นวางค์จักร และตรียางค์จักร](docs/images/natal.png)
 
-- **Astronomical Precision**: Powered by `pyswisseph` (Swiss Ephemeris) for high-accuracy planetary positions (Layer 1A).
-- **Thai-Vedic Integration**: Supports custom Ayanamsa, localized Thai Nakshatra classification, and the traditional Thai zodiac system.
-- **Divisional Charts (Varga)**: Real-time calculation and visualization of D1 (Rasi), D3 (Drekkana), and D9 (Navamsa) charts with full data parity (House Lords, Yogas, Aspects).
-- **Advanced Synastry (Comparison)**:
-    - **Adaptive Triple-Layer View**: Simultaneously visualize Person A, Person B, and Real-time Transits in a single zodiac wheel without overlaps.
-    - **Side-by-Side Analysis**: Compare planetary positions and dignities of two people in a dual-column layout.
-    - **Dual Dasha Timelines**: Stacked Vimshottari timelines for direct life-period comparison.
-    - **Comparison Aspect Matrix**: Cross-chart aspect detection between two natal charts.
-- **Dynamic Transit System**:
-    - Real-time transit tracking with an interactive **Age Scrubber** (0-120 years).
-    - **Adaptive Dynamic Layout**: The UI automatically expands from a compact 560px single-view to a 650px triple-view when entering Synastry mode.
-- **Vimshottari Dasha**: Comprehensive dasha timeline (Mahadasha to Pratyantardasha) with active period highlighting.
-- **Aspect Analysis**: Automated detection of conjunctions, oppositions, trines, squares, and sextiles with visual markers.
-- **AI-Ready Architecture**: Structured data output designed for integration with LLMs for astrological interpretation.
+![หน้าดาวจร ผลการค้นหาวันที่ดาวย้ายราศีหรือพักร](docs/images/scan.png)
 
-## 🛠 Technology Stack
+![หน้าทักษา โหมดมืด](docs/images/taksa.png)
 
-### Backend
-- **FastAPI**: High-performance Python web framework.
-- **Swiss Ephemeris (pyswisseph)**: The gold standard for astronomical calculations.
-- **SQLite + SQLAlchemy**: Persistent storage for birth history and chart data.
-- **Pytest**: Comprehensive test suite for calculation integrity.
+คนในภาพเป็นคนสมมติ
 
-### Frontend
-- **Next.js 15 (App Router)**: Modern React framework.
-- **Framer Motion**: Smooth, spring-based animations for planetary movements.
-- **Tailwind CSS 4**: Next-generation utility-first styling.
-- **Lucide React**: Premium iconography.
+## ทำอะไรได้
 
-## 🚀 Getting Started
+- **ดวงกำเนิด** ราศีจักร นวางค์จักร ตรียางค์จักร ตำแหน่งดาว นักษัตร ฤกษ์ เรือน มาตรฐานดาว ตนุเศษ มุมสัมพันธ์ โยค และมหาทศา
+- **ดวงสมพงษ์** เทียบสองดวง คะแนนเต็ม 36 และมุมระหว่างดาวของสองคน
+- **ดาวจร** ดูดาวจรของวันเวลาใดก็ได้บนเรือนของดวงกำเนิด หรือค้นหาวันที่ดาวย้ายราศี เริ่มพักร และเลิกพักร
+- **ทักษา** ทักษาเดิม ทักษาจรตามอายุ ทักษาเสวยอายุ และตรวจอักษรในชื่อ
+- **คลังดวง** บันทึก ค้นหา แก้ไข ลบ และนำเข้ารายชื่อจากโปรแกรมเดิม
+- **ส่งออก** PDF, Markdown และ JSON ส่วนผลการค้นหาดาวจรส่งออกเป็นไฟล์ปฏิทิน (ICS) ได้ด้วย
+- โหมดสว่างและโหมดมืด
 
-### Prerequisites
-- Python 3.10+
-- Node.js 20+
+## ดาวน์โหลดและเปิดครั้งแรก
 
-### Quick Start (Unified)
-The easiest way to start both the backend and frontend is using the root `start.bat`:
+1. เปิด[หน้า Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) แล้วดาวน์โหลด `AetoxAstro.exe`
+2. วางไฟล์ไว้ในโฟลเดอร์ที่คุณเขียนไฟล์ได้ เช่น โฟลเดอร์ใน Documents ถ้าวางใน Program Files โปรแกรมจะอัปเดตตัวเองไม่ได้
+3. ดับเบิลคลิกเพื่อเปิด
 
-1.  Clone the repository.
-2.  Run `setup.bat` (if first time) to install dependencies and set up the Python virtual environment.
-3.  Double-click `start.bat`.
+**Windows อาจเตือน** ไฟล์นี้ไม่ได้ลงลายเซ็นดิจิทัล (code signing) Windows SmartScreen จึงอาจขึ้นหน้าต่างเตือนตอนเปิดครั้งแรก ถ้าดาวน์โหลดจากหน้า Releases ข้างต้นและต้องการเปิด ให้กด More info (ข้อมูลเพิ่มเติม) แล้วกด Run anyway ก่อนเปิดจะตรวจไฟล์ก็ได้ โดยเทียบค่า SHA-256 กับค่าที่ GitHub แสดงข้างไฟล์ในหน้า Releases
 
-### Manual Setup
-
-#### Backend
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # venv\Scripts\activate on Windows
-pip install -r requirements.txt
-uvicorn api.main:app --reload
+```powershell
+Get-FileHash .\AetoxAstro.exe -Algorithm SHA256
 ```
 
-#### Frontend
-```bash
-cd frontend
-npm install
-npm run dev
+**สิ่งที่ต้องมี**
+
+| สิ่งที่ต้องมี | ใช้ทำอะไร |
+| --- | --- |
+| Windows 10 ขึ้นไป แบบ 64 บิต (x64) | เปิดโปรแกรม |
+| Microsoft WebView2 | แสดงหน้าจอ Windows 11 มีมาให้แล้ว ถ้าไม่มี โปรแกรมจะถามก่อนดาวน์โหลดจาก Microsoft |
+| Microsoft Edge หรือ Google Chrome | สร้าง PDF เท่านั้น ถ้าไม่มี ยังส่งออกแบบอื่นได้ |
+
+## อัปเดต
+
+โปรแกรมตรวจหารุ่นใหม่เองตอนเปิด ไม่เกินหนึ่งครั้งใน 24 ชั่วโมง กดเลขรุ่นข้างชื่อโปรแกรมเพื่อตรวจเองได้ โปรแกรมดาวน์โหลดรุ่นใหม่เมื่อคุณกด**อัปเดต**เท่านั้น จากนั้นตรวจค่า SHA-256 แทนที่ไฟล์เดิม แล้วเปิดใหม่ ถ้าเขียนไฟล์ในโฟลเดอร์ของโปรแกรมไม่ได้ โปรแกรมจะให้เปิดหน้าดาวน์โหลดแทน รายละเอียดอยู่ใน [docs/updating.md](docs/updating.md)
+
+## ข้อมูลของคุณอยู่ที่ไหน
+
+ดวงที่บันทึกอยู่ในไฟล์ `charts.db` ในโฟลเดอร์ `%APPDATA%\Aetox Astro` บนเครื่องของคุณ โปรแกรมไม่ส่งชื่อ วันเกิด หรือดวงไปที่ใด และบันทึกเมื่อคุณกดบันทึกหรือนำเข้าเท่านั้น ไฟล์นี้ไม่ได้เข้ารหัส
+
+โปรแกรมใช้อินเทอร์เน็ตเฉพาะเรื่องต่อไปนี้
+
+| เมื่อไร | ติดต่อกับ | ส่งอะไร |
+| --- | --- | --- |
+| กดค้นหาสถานที่ทางอินเทอร์เน็ต | OpenStreetMap (Nominatim) | คำที่พิมพ์ในช่องสถานที่ |
+| ตรวจหารุ่นใหม่ ตอนเปิดโปรแกรมหรือเมื่อกดตรวจ | GitHub | เลขรุ่นของโปรแกรม |
+| กดอัปเดต | GitHub | เลขรุ่นของโปรแกรม แล้วดาวน์โหลดไฟล์รุ่นใหม่ |
+| เครื่องไม่มี WebView2 และคุณกด OK | Microsoft | ดาวน์โหลดตัวติดตั้ง WebView2 |
+
+ชื่ออำเภอและเขตในไทยค้นหาได้โดยไม่ใช้อินเทอร์เน็ต การคำนวณและการส่งออกก็ไม่ใช้
+
+## คำนวณอย่างไร
+
+- **ดาว** ใช้สุริยยาตร์อย่างเดียว รวมมฤตยูและเกตุไทย ไม่มีเนปจูนและพลูโต
+- **ลัคนา** ใช้อายนางศะลาหิรีอย่างเดียว
+- **เรือน** นับหนึ่งราศีเป็นหนึ่งเรือน (whole sign) จากราศีที่ลัคนาอยู่
+- ปรับค่าหรือเลือกวิธีอื่นไม่ได้ ข้อมูลเกิดเดียวกันจึงได้ผลเดียวกันทุกเครื่อง
+- รับปี พ.ศ. 2143 ถึง 2943
+
+ลัคนาอาจต่างจาก MyHora หรือโปรแกรมอื่นที่คำนวณลัคนาด้วยวิธีอื่น ถ้าลัคนาอยู่ใกล้รอยต่อราศี ความต่างเล็กน้อยก็ทำให้เรือนเปลี่ยนทั้งดวงได้
+
+ตำแหน่งดาวแบบสุริยยาตร์ไม่ตรงกับท้องฟ้าจริงเสมอไป เป็นผลจากค่าคงที่ของคัมภีร์ ตัวเลขเปรียบเทียบ แหล่งอ้างอิง และจุดที่ตำราไม่ตรงกันอยู่ใน [docs/calculation.md](docs/calculation.md)
+
+## สร้างจากซอร์สโค้ด
+
+ต้องมี Go 1.27 ขึ้นไป, Node.js 22.12 ขึ้นไป, Microsoft Edge สำหรับการทดสอบ และ Wails CLI รุ่นเดียวกับใน `app/go.mod`
+
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+powershell -ExecutionPolicy Bypass -File app\build.ps1
 ```
 
-#### Desktop App Build (Windows)
-The project can be packaged into a standalone `.exe` using Electron and PyInstaller.
-```bash
-.\build-desktop.bat
-```
-This will generate the installer in `electron/dist/`.
+สคริปต์ตรวจโค้ด รันการทดสอบทั้งหมด สร้าง `app\build\bin\AetoxAstro.exe` แล้วแสดงที่อยู่ ขนาด และค่า SHA-256 ของไฟล์
 
-## 📂 Project Structure
+ระหว่างพัฒนา:
 
-- `backend/`: Python API and Calculation Engine.
-- `frontend/`: Next.js Web Interface.
-- `electron/`: Electron wrapper for the standalone desktop application.
-- `docs/`: Technical documentation and build orders.
-- `temp_geography/`: Local database for high-precision coordinate search.
+| คำสั่ง | ทำอะไร |
+| --- | --- |
+| `wails dev` ใน `app` | เปิดโปรแกรมแบบพัฒนา |
+| `npm run dev` ใน `app/frontend` | เปิดเฉพาะหน้าจอในเบราว์เซอร์ ใช้ข้อมูลของคนสมมติ |
+| `go test ./...` ใน `app` | ทดสอบส่วนคำนวณ คลังดวง และการส่งออก |
+| `npm run check`, `npm test`, `npm run e2e` ใน `app/frontend` | ตรวจและทดสอบหน้าจอ |
 
-## 🗺 Roadmap
-- [x] Layer 1A-1G: Core Astronomical Engine, Dasha & Initial UI.
-- [x] Layer 2A: Advanced Synastry & Dual Timelines.
-- [x] Layer 2B: Aspect Analysis & Cross-Chart Matrix.
-- [x] Layer 2C: House Lord Mapping, Yoga Engine & Triple Chart Visualization.
-- [ ] Layer 3: Shadbala, Strength Systems & Astro Score.
-- [ ] Layer 4: AI Interpretation & Narrative Engine.
+## โครงสร้างโปรเจกต์
 
-## 📄 License
-This project is proprietary and built for the Aetox Astrology system.
+| ที่อยู่ | มีอะไร |
+| --- | --- |
+| `app/` | โปรแกรมปัจจุบัน เขียนด้วย Go, Wails v2 และ Svelte 5 |
+| `app/internal/engine` | ตำแหน่งดาวและลัคนา |
+| `app/internal/chart`, `taksa`, `scan` | กฎของดวง ทักษา และการค้นหาดาวจร |
+| `app/internal/store`, `places`, `export`, `update` | คลังดวง รายชื่อสถานที่ การส่งออก และการอัปเดต |
+| `app/frontend/` | หน้าจอ |
+| `docs/` | เอกสาร |
+| `backend/`, `frontend/`, `electron/` | โปรแกรมเดิม (Python, Next.js, Electron) |
+
+โปรแกรมเดิมเก็บไว้อ้างอิงเท่านั้น ไม่ได้ใช้แล้วและไม่ได้อยู่ในไฟล์ `.exe` ไฟล์ `.bat` ในโฟลเดอร์หลักเป็นของโปรแกรมเดิมด้วย ผลคำนวณของโปรแกรมเดิมไม่ตรงกับโปรแกรมนี้
+
+เอกสารสำหรับนักพัฒนา: [ROADMAP](docs/ROADMAP.md), [ui-contract](docs/ui-contract.md), [export](docs/export.md)
+
+## ข้อมูลและฟอนต์จากที่อื่น
+
+- พิกัดอำเภอและเขต: [GeoNames](https://www.geonames.org/) (CC BY 4.0) รายละเอียดใน [docs/places.md](docs/places.md)
+- ผลการค้นหาสถานที่ทางอินเทอร์เน็ต: © OpenStreetMap contributors
+- ฟอนต์ Inter และ Noto Sans Thai (SIL Open Font License 1.1)
+
+## สิทธิ์การใช้งาน
+
+โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) สร้างขึ้นสำหรับระบบโหราศาสตร์ Aetox ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
+
+---
+
+## English
+
+Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
+
+- **Features:** natal chart (D1, D9, D3), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
+- **Download:** `AetoxAstro.exe` from [Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest). The file is not code-signed, so Windows SmartScreen may warn at the first start.
+- **Needs:** 64-bit Windows 10 or later with Microsoft WebView2 (part of Windows 11). PDF export needs Microsoft Edge or Google Chrome.
+- **Updates:** the program checks GitHub at start, at most once in 24 hours. It downloads a new version only when you ask, and checks its SHA-256 before replacing itself. See [docs/updating.md](docs/updating.md).
+- **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
+- **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
+- **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
+- **Old program:** `backend/`, `frontend/`, `electron/` and the `.bat` files belong to the earlier version. They are kept for reference and are no longer used.
+- **License:** proprietary, built for the Aetox Astrology system. Third-party parts keep their own licenses.

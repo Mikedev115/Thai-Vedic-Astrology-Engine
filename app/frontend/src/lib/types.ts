@@ -1,0 +1,290 @@
+// The Go types the UI sees. Source: app/internal/model and docs/ui-contract.md.
+// Go sends null for an empty list in a few places, so those are marked.
+
+export type Body =
+  | 'Lagna' | 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter'
+  | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu' | 'Uranus'
+
+/** Every body except the lagna, in Thai numeral order. */
+export const PLANETS: Body[] = [
+  'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu', 'Uranus',
+]
+
+export interface BirthData {
+  id: number
+  name: string
+  year: number // CE
+  month: number
+  day: number
+  hour: number
+  minute: number
+  lat: number
+  lon: number
+  place: string
+  timezone: string
+}
+
+export interface Placement {
+  body: Body
+  longitude: number
+  speed: number
+  retrograde: boolean
+  sign: number // 1-12
+  degreeInSign: number
+  house: number
+  nakshatra: number
+  pada: number
+  dignities: string[] | null
+  combust: boolean
+  lordships: number[] | null
+}
+
+export interface Aspect {
+  a: Body
+  b: Body
+  angle: number
+  orb: number
+}
+
+export interface Yoga {
+  name: string
+  bodies: Body[] | null
+  house: number
+  good: boolean
+  description: string
+}
+
+export interface Division {
+  name: string
+  lagnaSign: number
+  placements: Placement[]
+  aspects: Aspect[] | null
+  yogas: Yoga[] | null
+}
+
+export interface Dasha {
+  lord: Body
+  start: string
+  end: string
+  sub: Dasha[] | null
+}
+
+export interface TaksaPlace {
+  name: string
+  body: Body
+  letters: string[]
+  meaning: string
+}
+
+export interface TaksaAge {
+  age: number
+  body: Body
+  place: string
+  centre: boolean
+}
+
+export interface Taksa {
+  birthBody: Body
+  birthDayName: string
+  beforeSunrise: boolean
+  places: TaksaPlace[]
+  ages: TaksaAge[]
+}
+
+export interface Chart {
+  birth: BirthData
+  moment: string
+  d1: Division
+  d3: Division
+  d9: Division
+  dashas: Dasha[]
+  taksa: Taksa | null
+}
+
+export interface TanuSet {
+  body: Body
+  lagnaSign: number
+  lagnaLord: Body
+  lagnaLordSign: number
+  firstCount: number
+  host: Body
+  hostSign: number
+  secondCount: number
+  product: number
+  remainder: number
+}
+
+export interface Period {
+  body: Body
+  startAge: number
+  endAge: number
+  sub: Period[] | null
+}
+
+export interface Mark {
+  text: string
+  tone: string // strong, weak or plain
+}
+
+export interface PlanetRow {
+  body: Body
+  name: string
+  numeral: string
+  sign: string
+  degree: string
+  drekkana: string
+  navamsa: string
+  nakshatra: string
+  rerk: string
+  pada: number
+  house: string
+  lordships: string[] | null
+  marks: Mark[] | null
+}
+
+export interface ChartView {
+  chart: Chart
+  tanuSet: TanuSet
+  lifePeriods: Period[]
+  rows: PlanetRow[]
+}
+
+export interface Koota {
+  key: string
+  name: string
+  a: string
+  b: string
+  score: number
+  max: number
+}
+
+export interface Ashtakoota {
+  total: number
+  max: number
+  kootas: Koota[]
+}
+
+export interface CompareView {
+  a: ChartView
+  b: ChartView
+  score: Ashtakoota
+  aspects: Aspect[] | null
+}
+
+export interface Transit {
+  moment: string
+  lagnaSign: number
+  placements: Placement[]
+  aspects: Aspect[] | null
+}
+
+export interface ScanRequest {
+  natal: BirthData
+  from: string
+  to: string
+  bodies: Body[]
+}
+
+export interface TransitEvent {
+  kind: 'ingress' | 'retrograde' | 'direct'
+  time: string
+  body: Body
+  fromSign: number
+  toSign: number
+  transit: Placement
+  aspects: Aspect[] | null
+}
+
+export interface ScanResult {
+  request: ScanRequest
+  natal: Chart
+  events: TransitEvent[] | null
+}
+
+export interface NamePlace {
+  name: string
+  body: Body
+  letters: string[] | null
+  count: number
+}
+
+export interface NameCheck {
+  name: string
+  places: NamePlace[]
+  hasKalakini: boolean
+  firstConsonant: string
+  firstPlace: string
+  unknown: string[] | null
+}
+
+export interface RowNote {
+  id: number
+  name: string
+  reason: string
+}
+
+export interface ImportResult {
+  imported: number
+  present: number
+  skipped: RowNote[] | null
+  adjusted: RowNote[] | null
+}
+
+export interface Names {
+  signs: string[]
+  houses: string[]
+  nakshatras: string[]
+  rerks: string[]
+  bodies: Record<Body, string>
+  numerals: Record<Body, string>
+}
+
+export interface Place {
+  name: string
+  province: string
+  lat: number
+  lon: number
+  timezone: string
+}
+
+export interface ExportOptions {
+  sections: string[] | null // null means everything
+  columns: string[] | null
+}
+
+export type Report = 'natal' | 'compare' | 'transit' | 'scan'
+export type Format = 'pdf' | 'md' | 'json' | 'ics'
+
+export interface ExportRequest {
+  report: Report
+  format: Format
+  a: BirthData
+  b: BirthData | null
+  at: string | null
+  scan: ScanResult | null
+  options: ExportOptions
+}
+
+export interface ExportResult {
+  path: string
+  cancelled: boolean
+}
+
+export interface LibraryStatus {
+  state: 'ok' | 'damaged' | 'locked' | 'readonly' | 'newer' | 'other'
+  path: string // the chart file
+  kept: string // after ResetLibrary: where the damaged file is now
+}
+
+export interface UpdateInfo {
+  current: string
+  version: string // the newer version, '' when there is none
+  notes: string // plain text
+  size: number // bytes, 0 when not known
+  manual: string // why only the download page helps, '' when DownloadUpdate works
+}
+
+export interface ZoneOffset {
+  from: number // Unix seconds from which it holds
+  seconds: number // east of UTC
+}

@@ -1,0 +1,117 @@
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm;
+  @bottom-left { content: "Aetox Astro"; font: 9pt/1.4 "AA Inter", "AA Thai", sans-serif; color: #6a6a6f; }
+  @bottom-right { content: "หน้า " counter(page) " / " counter(pages); font: 9pt/1.4 "AA Inter", "AA Thai", sans-serif; color: #6a6a6f; }
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; background: #fff; color: #1d1d1f;
+  font: 400 10.5pt/1.55 "AA Inter", "AA Thai", "Leelawadee UI", "Segoe UI Emoji", sans-serif;
+  overflow-wrap: anywhere;
+  /* other shapes of : ( ) + and - have no character of their own in a PDF */
+  font-variant-ligatures: no-contextual;
+}
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3 { font-weight: 600; break-after: avoid; break-inside: avoid; }
+header { margin-bottom: 7mm; }
+.kind { font-size: 13pt; color: #6a6a6f; }
+h1 { font-size: 34pt; line-height: 1.25; }
+h1.long { font-size: 22pt; line-height: 1.35; }
+h1.longest { font-size: 15pt; line-height: 1.45; }
+.lead { margin-top: 1mm; font-size: 13pt; color: #6a6a6f; }
+section { margin-top: 11mm; }
+header + section { margin-top: 0; }
+h2 { margin-bottom: 3mm; font-size: 20pt; line-height: 1.35; }
+h3 { font-size: 12.5pt; }
+.note { margin-bottom: 3mm; color: #6a6a6f; break-after: avoid; }
+.block + .block { margin-top: 6mm; }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; border-top: 1px solid #d2d2d7; }
+.facts > div { display: grid; grid-template-columns: 25mm minmax(0, 1fr); column-gap: 3mm; padding: 1.4mm 0; border-bottom: 1px solid #d2d2d7; break-inside: avoid; }
+.facts > .wide { grid-column: 1 / -1; }
+.facts dt { color: #6a6a6f; }
+.facts dd { font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { padding: 1.6mm 1.2mm; text-align: left; vertical-align: top; border-bottom: 1px solid #d2d2d7; font-weight: 400; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { color: #6a6a6f; white-space: nowrap; vertical-align: bottom; border-bottom: 1.5px solid #1d1d1f; }
+tr.current > * { font-weight: 600; background: #f5f5f7; }
+.month td { padding-top: 5mm; font-size: 12.5pt; font-weight: 600; color: #1d1d1f; }
+tbody:first-of-type .month td { padding-top: 3mm; }
+.month { break-after: avoid; }
+/* never one or two rows alone on a page */
+.block > table > tbody:first-of-type > tr:nth-child(-n+2), .block > table > tbody:last-of-type > tr:nth-last-child(-n+3):not(:last-child) { break-after: avoid; }
+.nb { white-space: nowrap; }
+small { margin-left: 1mm; font-size: 9pt; color: #6a6a6f; white-space: nowrap; }
+.badge { display: inline-grid; place-items: center; width: 5.4mm; height: 5.4mm; margin-right: 1.6mm; border-radius: 50%; background: #1d1d1f; color: #fff; font-style: normal; font-weight: 600; line-height: 1; vertical-align: -0.6mm; }
+.with { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.with > .badge { margin-top: 0.1mm; }
+.badge.la { font-size: 8.5pt; }
+
+.planets td { white-space: nowrap; }
+.planets td:first-child { min-width: 24mm; font-weight: 600; }
+.planets td:first-child small { display: block; margin-left: 0; font-weight: 400; line-height: 1.3; }
+.planets td .nb + .nb { margin-left: 0; }
+.planets .list { white-space: normal; min-width: 15mm; }
+.yogas td:first-child { width: 36mm; font-weight: 600; }
+.yogas td:nth-child(2) { width: 30mm; }
+.yogas td:nth-child(3), .yogas td:nth-child(4) { white-space: nowrap; }
+.other-yogas td, .other-aspects td { padding-top: 1.1mm; padding-bottom: 1.1mm; }
+.other-yogas .month td, .other-aspects .month td { padding-top: 4mm; }
+.other-yogas td:first-child { width: 60mm; font-weight: 600; }
+.other-yogas td:nth-child(3), .other-yogas td:nth-child(4) { white-space: nowrap; }
+.other-aspects td:first-child { width: 32mm; font-weight: 600; white-space: nowrap; }
+.events td { overflow-wrap: break-word; }
+.events td:nth-child(1), .events td:nth-child(3), .events td:nth-child(4) { white-space: nowrap; }
+.events td:nth-child(2) { width: 57mm; }
+.pair { table-layout: fixed; }
+.pair th:first-child, .pair td:first-child { width: 28mm; color: #6a6a6f; }
+.pair td { font-weight: 500; }
+.pair thead th, .kootas thead th, .aspects thead th { white-space: normal; overflow-wrap: anywhere; }
+.kootas td:first-child { font-weight: 600; }
+.kootas th:last-child, .kootas td:last-child { text-align: right; white-space: nowrap; }
+.taksa-places td:nth-child(1), .taksa-places td:nth-child(2) { white-space: nowrap; }
+.taksa-places td:first-child { font-weight: 600; }
+.taksa-places td:nth-child(3) { width: 48mm; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7mm 6mm; }
+.card { break-inside: avoid; }
+.card th, .card td { padding: 1mm 0; }
+.card .badge { width: 4.8mm; height: 4.8mm; font-size: 9pt; margin-right: 1.2mm; }
+.card td:last-child, .card th:last-child { text-align: right; white-space: nowrap; }
+.card h3 { display: flex; align-items: center; margin-bottom: 1mm; }
+.card .with > .badge { margin-top: 0.5mm; }
+.card h3 .badge { width: 5.8mm; height: 5.8mm; font-size: 11pt; }
+
+.figures { display: flex; justify-content: center; gap: 6mm; break-inside: avoid; }
+figure { flex: 0 1 57mm; min-width: 0; text-align: center; break-inside: avoid; }
+.figures.two figure { flex-basis: 74mm; }
+figure.large { flex: 0 1 164mm; }
+figure.medium { flex-basis: 146mm; }
+svg { display: block; width: 100%; height: auto; }
+figcaption { margin-top: 2mm; font-weight: 600; }
+figure.large figcaption { font-weight: 400; color: #6a6a6f; }
+
+.score { display: flex; align-items: baseline; gap: 3mm; break-inside: avoid; }
+.score b { font-size: 44pt; line-height: 1.15; font-weight: 600; }
+.score span { font-size: 16pt; color: #6a6a6f; }
+.bar { height: 3mm; margin-top: 2mm; border-radius: 2mm; background: #d2d2d7; overflow: hidden; }
+.bar svg { height: 100%; }
+
+.taksa { display: grid; grid-template-columns: repeat(3, 34mm); gap: 2.5mm; justify-content: center; break-inside: avoid; }
+.taksa div { display: grid; place-content: center; height: 17mm; border-radius: 4mm; background: #f5f5f7; text-align: center; line-height: 1.35; }
+.taksa b { font-size: 17pt; font-weight: 600; line-height: 1.2; }
+.taksa .birth { background: #1d1d1f; color: #fff; }
+.taksa .bad { background: #fff; box-shadow: inset 0 0 0 1.5px #1d1d1f; }
+.taksa .centre { background: none; font-weight: 600; }
+
+@media screen {
+  html { background: #f5f5f7; }
+  body { width: 210mm; max-width: 100%; margin: 24px auto; padding: 16mm 14mm 18mm; }
+}

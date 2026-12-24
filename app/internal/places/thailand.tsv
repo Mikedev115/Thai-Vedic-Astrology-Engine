@@ -1,0 +1,940 @@
+# Places of Thailand for the offline search: all 77 provinces and 928 districts.
+#
+# One place on each line, tab separated:
+#   province, province in English, place, place in English, latitude, longitude,
+#   other names (comma separated): of the province on its first line, which is the
+#   capital district, and of the district on the other lines
+#
+# Points are the district offices or towns. Made on 24 December 2026 from GeoNames
+# (geonames.org, CC BY 4.0) with 18 points from Wikipedia. Names follow the list of
+# kongvut/thai-province-data (MIT). Every district was checked by its official code
+# in three sources, and every point against the district boundaries of
+# chingchai/OpenGISData-Thailand (CC BY 4.0). See docs/places.md.
+กรุงเทพมหานคร	Bangkok	พระนคร	Phra Nakhon	13.765	100.499	กรุงเทพ,กรุงเทพฯ,กทม,Krung Thep,BKK
+กรุงเทพมหานคร	Bangkok	ดุสิต	Dusit	13.777	100.520
+กรุงเทพมหานคร	Bangkok	หนองจอก	Nong Chok	13.856	100.862
+กรุงเทพมหานคร	Bangkok	บางรัก	Bang Rak	13.731	100.524
+กรุงเทพมหานคร	Bangkok	บางเขน	Bang Khen	13.877	100.626
+กรุงเทพมหานคร	Bangkok	บางกะปิ	Bang Kapi	13.765	100.647
+กรุงเทพมหานคร	Bangkok	ปทุมวัน	Pathum Wan	13.737	100.523
+กรุงเทพมหานคร	Bangkok	ป้อมปราบศัตรูพ่าย	Pom Prap Sattru Phai	13.758	100.513
+กรุงเทพมหานคร	Bangkok	พระโขนง	Phra Khanong	13.702	100.602
+กรุงเทพมหานคร	Bangkok	มีนบุรี	Min Buri	13.813	100.732
+กรุงเทพมหานคร	Bangkok	ลาดกระบัง	Lat Krabang	13.722	100.785
+กรุงเทพมหานคร	Bangkok	ยานนาวา	Yan Nawa	13.696	100.542
+กรุงเทพมหานคร	Bangkok	สัมพันธวงศ์	Samphanthawong	13.737	100.512
+กรุงเทพมหานคร	Bangkok	พญาไท	Phaya Thai	13.780	100.543
+กรุงเทพมหานคร	Bangkok	ธนบุรี	Thon Buri	13.725	100.485
+กรุงเทพมหานคร	Bangkok	บางกอกใหญ่	Bangkok Yai	13.723	100.476
+กรุงเทพมหานคร	Bangkok	ห้วยขวาง	Huai Khwang	13.777	100.579
+กรุงเทพมหานคร	Bangkok	คลองสาน	Khlong San	13.730	100.509
+กรุงเทพมหานคร	Bangkok	ตลิ่งชัน	Taling Chan	13.777	100.457
+กรุงเทพมหานคร	Bangkok	บางกอกน้อย	Bangkok Noi	13.763	100.478
+กรุงเทพมหานคร	Bangkok	บางขุนเทียน	Bang Khun Thian	13.663	100.434
+กรุงเทพมหานคร	Bangkok	ภาษีเจริญ	Phasi Charoen	13.715	100.437
+กรุงเทพมหานคร	Bangkok	หนองแขม	Nong Khaem	13.706	100.349
+กรุงเทพมหานคร	Bangkok	ราษฎร์บูรณะ	Rat Burana	13.682	100.506
+กรุงเทพมหานคร	Bangkok	บางพลัด	Bang Phlat	13.794	100.504
+กรุงเทพมหานคร	Bangkok	ดินแดง	Din Daeng	13.790	100.570
+กรุงเทพมหานคร	Bangkok	บึงกุ่ม	Bueng Kum	13.785	100.670
+กรุงเทพมหานคร	Bangkok	สาทร	Sathon	13.709	100.526
+กรุงเทพมหานคร	Bangkok	บางซื่อ	Bang Sue	13.811	100.531
+กรุงเทพมหานคร	Bangkok	จตุจักร	Chatuchak	13.829	100.559
+กรุงเทพมหานคร	Bangkok	บางคอแหลม	Bang Kho Laem	13.693	100.501
+กรุงเทพมหานคร	Bangkok	ประเวศ	Prawet	13.717	100.695
+กรุงเทพมหานคร	Bangkok	คลองเตย	Khlong Toei	13.710	100.582
+กรุงเทพมหานคร	Bangkok	สวนหลวง	Suan Luang	13.730	100.651
+กรุงเทพมหานคร	Bangkok	จอมทอง	Chom Thong	13.677	100.484
+กรุงเทพมหานคร	Bangkok	ดอนเมือง	Don Mueang	13.913	100.590
+กรุงเทพมหานคร	Bangkok	ราชเทวี	Ratchathewi	13.759	100.534
+กรุงเทพมหานคร	Bangkok	ลาดพร้าว	Lat Phrao	13.803	100.607
+กรุงเทพมหานคร	Bangkok	วัฒนา	Watthana	13.730	100.585
+กรุงเทพมหานคร	Bangkok	บางแค	Bang Khae	13.693	100.408
+กรุงเทพมหานคร	Bangkok	หลักสี่	Lak Si	13.887	100.579
+กรุงเทพมหานคร	Bangkok	สายไหม	Sai Mai	13.921	100.646
+กรุงเทพมหานคร	Bangkok	คันนายาว	Khan Na Yao	13.826	100.677
+กรุงเทพมหานคร	Bangkok	สะพานสูง	Saphan Sung	13.770	100.685
+กรุงเทพมหานคร	Bangkok	วังทองหลาง	Wang Thonglang	13.785	100.612
+กรุงเทพมหานคร	Bangkok	คลองสามวา	Khlong Sam Wa	13.871	100.737
+กรุงเทพมหานคร	Bangkok	บางนา	Bang Na	13.667	100.642
+กรุงเทพมหานคร	Bangkok	ทวีวัฒนา	Thawi Watthana	13.783	100.378
+กรุงเทพมหานคร	Bangkok	ทุ่งครุ	Thung Khru	13.628	100.510
+กรุงเทพมหานคร	Bangkok	บางบอน	Bang Bon	13.662	100.396
+สมุทรปราการ	Samut Prakan	เมืองสมุทรปราการ	Mueang Samut Prakan	13.598	100.597
+สมุทรปราการ	Samut Prakan	บางบ่อ	Bang Bo	13.574	100.836
+สมุทรปราการ	Samut Prakan	บางพลี	Bang Phli	13.607	100.712
+สมุทรปราการ	Samut Prakan	พระประแดง	Phra Pradaeng	13.659	100.534
+สมุทรปราการ	Samut Prakan	พระสมุทรเจดีย์	Phra Samut Chedi	13.602	100.572
+สมุทรปราการ	Samut Prakan	บางเสาธง	Bang Sao Thong	13.595	100.831
+นนทบุรี	Nonthaburi	เมืองนนทบุรี	Mueang Nonthaburi	13.861	100.515
+นนทบุรี	Nonthaburi	บางกรวย	Bang Kruai	13.805	100.473
+นนทบุรี	Nonthaburi	บางใหญ่	Bang Yai	13.877	100.404
+นนทบุรี	Nonthaburi	บางบัวทอง	Bang Bua Thong	13.918	100.424
+นนทบุรี	Nonthaburi	ไทรน้อย	Sai Noi	13.979	100.312
+นนทบุรี	Nonthaburi	ปากเกร็ด	Pak Kret	13.912	100.498
+ปทุมธานี	Pathum Thani	เมืองปทุมธานี	Mueang Pathum Thani	14.013	100.530
+ปทุมธานี	Pathum Thani	คลองหลวง	Khlong Luang	14.065	100.646
+ปทุมธานี	Pathum Thani	ธัญบุรี	Thanyaburi	14.021	100.734
+ปทุมธานี	Pathum Thani	หนองเสือ	Nong Suea	14.135	100.825	Nong Sua
+ปทุมธานี	Pathum Thani	ลาดหลุมแก้ว	Lat Lum Kaeo	14.037	100.405
+ปทุมธานี	Pathum Thani	ลำลูกกา	Lam Luk Ka	13.931	100.749
+ปทุมธานี	Pathum Thani	สามโคก	Sam Khok	14.066	100.523
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	14.352	100.577	อยุธยา,Ayutthaya
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	ท่าเรือ	Tha Ruea	14.567	100.726	Tha Rua
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	นครหลวง	Nakhon Luang	14.463	100.609	Nakhon Klang
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บางไทร	Bang Sai	14.210	100.494
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บางบาล	Bang Ban	14.374	100.485
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บางปะอิน	Bang Pa-in	14.228	100.576
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บางปะหัน	Bang Pahan	14.463	100.545
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	ผักไห่	Phak Hai	14.457	100.370
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	ภาชี	Phachi	14.450	100.729
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	ลาดบัวหลวง	Lat Bua Luang	14.165	100.308
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	วังน้อย	Wang Noi	14.227	100.716
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	เสนา	Sena	14.327	100.405
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บางซ้าย	Bang Sai	14.334	100.303
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	อุทัย	Uthai	14.363	100.672
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	มหาราช	Maha Rat	14.534	100.527
+พระนครศรีอยุธยา	Phra Nakhon Si Ayutthaya	บ้านแพรก	Ban Phraek	14.646	100.578
+อ่างทอง	Ang Thong	เมืองอ่างทอง	Mueang Ang Thong	14.588	100.453
+อ่างทอง	Ang Thong	ไชโย	Chaiyo	14.649	100.478
+อ่างทอง	Ang Thong	ป่าโมก	Pa Mok	14.490	100.448
+อ่างทอง	Ang Thong	โพธิ์ทอง	Pho Thong	14.666	100.409
+อ่างทอง	Ang Thong	แสวงหา	Sawaeng Ha	14.746	100.327
+อ่างทอง	Ang Thong	วิเศษชัยชาญ	Wiset Chai Chan	14.595	100.338
+อ่างทอง	Ang Thong	สามโก้	Samko	14.609	100.220
+ลพบุรี	Lop Buri	เมืองลพบุรี	Mueang Lop Buri	14.798	100.654	Lopburi
+ลพบุรี	Lop Buri	พัฒนานิคม	Phatthana Nikhom	14.856	100.989
+ลพบุรี	Lop Buri	โคกสำโรง	Khok Samrong	15.066	100.722
+ลพบุรี	Lop Buri	ชัยบาดาล	Chai Badan	15.206	101.137
+ลพบุรี	Lop Buri	ท่าวุ้ง	Tha Wung	14.812	100.503
+ลพบุรี	Lop Buri	บ้านหมี่	Ban Mi	15.044	100.536
+ลพบุรี	Lop Buri	ท่าหลวง	Tha Luang	15.071	101.098
+ลพบุรี	Lop Buri	สระโบสถ์	Sa Bot	15.210	100.831
+ลพบุรี	Lop Buri	โคกเจริญ	Khok Charoen	15.379	100.817
+ลพบุรี	Lop Buri	ลำสนธิ	Lam Sonthi	15.302	101.364
+ลพบุรี	Lop Buri	หนองม่วง	Nong Muang	15.246	100.652
+สิงห์บุรี	Sing Buri	เมืองสิงห์บุรี	Mueang Sing Buri	14.888	100.405
+สิงห์บุรี	Sing Buri	บางระจัน	Bang Rachan	14.892	100.317
+สิงห์บุรี	Sing Buri	ค่ายบางระจัน	Khai Bang Rachan	14.797	100.306
+สิงห์บุรี	Sing Buri	พรหมบุรี	Phrom Buri	14.791	100.453
+สิงห์บุรี	Sing Buri	ท่าช้าง	Tha Chang	14.761	100.390
+สิงห์บุรี	Sing Buri	อินทร์บุรี	In Buri	15.007	100.325
+ชัยนาท	Chai Nat	เมืองชัยนาท	Mueang Chai Nat	15.186	100.124
+ชัยนาท	Chai Nat	มโนรมย์	Manorom	15.310	100.083
+ชัยนาท	Chai Nat	วัดสิงห์	Wat Sing	15.260	100.040
+ชัยนาท	Chai Nat	สรรพยา	Sapphaya	15.146	100.242
+ชัยนาท	Chai Nat	สรรคบุรี	Sankhaburi	15.047	100.162	San Buri
+ชัยนาท	Chai Nat	หันคา	Hankha	14.981	100.015
+ชัยนาท	Chai Nat	หนองมะโมง	Nong Mamong	15.276	99.868
+ชัยนาท	Chai Nat	เนินขาม	Noen Kham	14.950	99.939
+สระบุรี	Saraburi	เมืองสระบุรี	Mueang Saraburi	14.533	100.917
+สระบุรี	Saraburi	แก่งคอย	Kaeng Khoi	14.586	100.998
+สระบุรี	Saraburi	หนองแค	Nong Khae	14.340	100.867
+สระบุรี	Saraburi	วิหารแดง	Wihan Daeng	14.342	100.994
+สระบุรี	Saraburi	หนองแซง	Nong Saeng	14.491	100.785
+สระบุรี	Saraburi	บ้านหมอ	Ban Mo	14.616	100.726
+สระบุรี	Saraburi	ดอนพุด	Don Phut	14.591	100.628
+สระบุรี	Saraburi	หนองโดน	Nong Don	14.684	100.709
+สระบุรี	Saraburi	พระพุทธบาท	Phra Phutthabat	14.726	100.796
+สระบุรี	Saraburi	เสาไห้	Sao Hai	14.550	100.844
+สระบุรี	Saraburi	มวกเหล็ก	Muak Lek	14.653	101.200
+สระบุรี	Saraburi	วังม่วง	Wang Muang	14.842	101.125
+สระบุรี	Saraburi	เฉลิมพระเกียรติ	Chaloem Phra Kiat	14.611	100.908
+ชลบุรี	Chon Buri	เมืองชลบุรี	Mueang Chon Buri	13.362	100.983	Chonburi
+ชลบุรี	Chon Buri	บ้านบึง	Ban Bueng	13.312	101.113	Ban Bung
+ชลบุรี	Chon Buri	หนองใหญ่	Nong Yai	13.154	101.372
+ชลบุรี	Chon Buri	บางละมุง	Bang Lamung	13.047	100.929	พัทยา,Pattaya
+ชลบุรี	Chon Buri	พานทอง	Phan Thong	13.470	101.093
+ชลบุรี	Chon Buri	พนัสนิคม	Phanat Nikhom	13.447	101.185
+ชลบุรี	Chon Buri	ศรีราชา	Si Racha	13.173	100.932
+ชลบุรี	Chon Buri	เกาะสีชัง	Ko Sichang	13.164	100.805
+ชลบุรี	Chon Buri	สัตหีบ	Sattahip	12.666	100.902
+ชลบุรี	Chon Buri	บ่อทอง	Bo Thong	13.279	101.442
+ชลบุรี	Chon Buri	เกาะจันทร์	Ko Chan	13.416	101.335
+ระยอง	Rayong	เมืองระยอง	Mueang Rayong	12.681	101.258
+ระยอง	Rayong	บ้านฉาง	Ban Chang	12.725	101.055
+ระยอง	Rayong	แกลง	Klaeng	12.780	101.649
+ระยอง	Rayong	วังจันทร์	Wang Chan	12.936	101.523
+ระยอง	Rayong	บ้านค่าย	Ban Khai	12.783	101.296
+ระยอง	Rayong	ปลวกแดง	Pluak Daeng	12.972	101.215
+ระยอง	Rayong	เขาชะเมา	Khao Chamao	12.976	101.685
+ระยอง	Rayong	นิคมพัฒนา	Nikhom Phatthana	12.827	101.203	Nikhom Phattana
+จันทบุรี	Chanthaburi	เมืองจันทบุรี	Mueang Chanthaburi	12.610	102.104
+จันทบุรี	Chanthaburi	ขลุง	Khlung	12.455	102.222
+จันทบุรี	Chanthaburi	ท่าใหม่	Tha Mai	12.622	102.005
+จันทบุรี	Chanthaburi	โป่งน้ำร้อน	Pong Nam Ron	12.905	102.264
+จันทบุรี	Chanthaburi	มะขาม	Makham	12.673	102.196
+จันทบุรี	Chanthaburi	แหลมสิงห์	Laem Sing	12.482	102.074
+จันทบุรี	Chanthaburi	สอยดาว	Soi Dao	13.129	102.214
+จันทบุรี	Chanthaburi	แก่งหางแมว	Kaeng Hang Maeo	13.007	101.904
+จันทบุรี	Chanthaburi	นายายอาม	Na Yai Am	12.782	101.822
+จันทบุรี	Chanthaburi	เขาคิชฌกูฏ	Khao Khitchakut	12.805	102.115	เขาคิชฌกูฎ
+ตราด	Trat	เมืองตราด	Mueang Trat	12.244	102.515
+ตราด	Trat	คลองใหญ่	Khlong Yai	11.777	102.887
+ตราด	Trat	เขาสมิง	Khao Saming	12.354	102.434
+ตราด	Trat	บ่อไร่	Bo Rai	12.573	102.537
+ตราด	Trat	แหลมงอบ	Laem Ngop	12.171	102.395
+ตราด	Trat	เกาะกูด	Ko Kut	11.658	102.542
+ตราด	Trat	เกาะช้าง	Ko Chang	12.104	102.352
+ฉะเชิงเทรา	Chachoengsao	เมืองฉะเชิงเทรา	Mueang Chachoengsao	13.688	101.072	แปดริ้ว
+ฉะเชิงเทรา	Chachoengsao	บางคล้า	Bang Khla	13.721	101.207
+ฉะเชิงเทรา	Chachoengsao	บางน้ำเปรี้ยว	Bang Nam Priao	13.848	101.054
+ฉะเชิงเทรา	Chachoengsao	บางปะกง	Bang Pakong	13.543	100.993
+ฉะเชิงเทรา	Chachoengsao	บ้านโพธิ์	Ban Pho	13.598	101.081
+ฉะเชิงเทรา	Chachoengsao	พนมสารคาม	Phanom Sarakham	13.749	101.349
+ฉะเชิงเทรา	Chachoengsao	ราชสาส์น	Ratchasan	13.783	101.282
+ฉะเชิงเทรา	Chachoengsao	สนามชัยเขต	Sanam Chai Khet	13.659	101.439	Sanam Chai
+ฉะเชิงเทรา	Chachoengsao	แปลงยาว	Plaeng Yao	13.585	101.286
+ฉะเชิงเทรา	Chachoengsao	ท่าตะเกียบ	Tha Takiap	13.445	101.610
+ฉะเชิงเทรา	Chachoengsao	คลองเขื่อน	Khlong Khuean	13.790	101.164
+ปราจีนบุรี	Prachin Buri	เมืองปราจีนบุรี	Mueang Prachin Buri	14.050	101.369	Prachinburi
+ปราจีนบุรี	Prachin Buri	กบินทร์บุรี	Kabin Buri	13.951	101.717
+ปราจีนบุรี	Prachin Buri	นาดี	Na Di	14.116	101.782
+ปราจีนบุรี	Prachin Buri	บ้านสร้าง	Ban Sang	13.996	101.221
+ปราจีนบุรี	Prachin Buri	ประจันตคาม	Prachantakham	14.064	101.516
+ปราจีนบุรี	Prachin Buri	ศรีมหาโพธิ	Si Maha Phot	13.966	101.514
+ปราจีนบุรี	Prachin Buri	ศรีมโหสถ	Si Mahosot	13.888	101.405
+นครนายก	Nakhon Nayok	เมืองนครนายก	Mueang Nakhon Nayok	14.205	101.213
+นครนายก	Nakhon Nayok	ปากพลี	Pak Phli	14.163	101.269
+นครนายก	Nakhon Nayok	บ้านนา	Ban Na	14.261	101.070
+นครนายก	Nakhon Nayok	องครักษ์	Ongkharak	14.120	101.001
+สระแก้ว	Sa Kaeo	เมืองสระแก้ว	Mueang Sa Kaeo	13.814	102.072
+สระแก้ว	Sa Kaeo	คลองหาด	Khlong Hat	13.451	102.299
+สระแก้ว	Sa Kaeo	ตาพระยา	Ta Phraya	14.005	102.805
+สระแก้ว	Sa Kaeo	วังน้ำเย็น	Wang Nam Yen	13.505	102.181
+สระแก้ว	Sa Kaeo	วัฒนานคร	Watthana Nakhon	13.743	102.318	Wattana Nakhon
+สระแก้ว	Sa Kaeo	อรัญประเทศ	Aranyaprathet	13.693	102.501
+สระแก้ว	Sa Kaeo	เขาฉกรรจ์	Khao Chakan	13.653	102.088
+สระแก้ว	Sa Kaeo	โคกสูง	Khok Sung	13.839	102.622
+สระแก้ว	Sa Kaeo	วังสมบูรณ์	Wang Sombun	13.362	102.191
+นครราชสีมา	Nakhon Ratchasima	เมืองนครราชสีมา	Mueang Nakhon Ratchasima	14.971	102.102	โคราช,Korat
+นครราชสีมา	Nakhon Ratchasima	ครบุรี	Khon Buri	14.525	102.246
+นครราชสีมา	Nakhon Ratchasima	เสิงสาง	Soeng Sang	14.426	102.461
+นครราชสีมา	Nakhon Ratchasima	คง	Khong	15.444	102.329
+นครราชสีมา	Nakhon Ratchasima	บ้านเหลื่อม	Ban Lueam	15.609	102.129
+นครราชสีมา	Nakhon Ratchasima	จักราช	Chakkarat	15.014	102.413
+นครราชสีมา	Nakhon Ratchasima	โชคชัย	Chok Chai	14.728	102.165
+นครราชสีมา	Nakhon Ratchasima	ด่านขุนทด	Dan Khun Thot	15.209	101.771
+นครราชสีมา	Nakhon Ratchasima	โนนไทย	Non Thai	15.196	102.071
+นครราชสีมา	Nakhon Ratchasima	โนนสูง	Non Sung	15.180	102.257	Ban Non Sung
+นครราชสีมา	Nakhon Ratchasima	ขามสะแกแสง	Kham Sakaesaeng	15.332	102.173
+นครราชสีมา	Nakhon Ratchasima	บัวใหญ่	Bua Yai	15.586	102.426
+นครราชสีมา	Nakhon Ratchasima	ประทาย	Prathai	15.533	102.723
+นครราชสีมา	Nakhon Ratchasima	ปักธงชัย	Pak Thong Chai	14.723	102.025
+นครราชสีมา	Nakhon Ratchasima	พิมาย	Phimai	15.223	102.495
+นครราชสีมา	Nakhon Ratchasima	ห้วยแถลง	Huai Thalaeng	14.997	102.647
+นครราชสีมา	Nakhon Ratchasima	ชุมพวง	Chum Phuang	15.349	102.742	Chumpuang
+นครราชสีมา	Nakhon Ratchasima	สูงเนิน	Sung Noen	14.899	101.821
+นครราชสีมา	Nakhon Ratchasima	ขามทะเลสอ	Kham Thale So	14.961	101.948
+นครราชสีมา	Nakhon Ratchasima	สีคิ้ว	Sikhio	14.892	101.723	Si Khiu,สี่คิ้ว
+นครราชสีมา	Nakhon Ratchasima	ปากช่อง	Pak Chong	14.708	101.416
+นครราชสีมา	Nakhon Ratchasima	หนองบุญมาก	Nong Bun Mak	14.739	102.366	Nong Bunnak,หนองบุนนาก
+นครราชสีมา	Nakhon Ratchasima	แก้งสนามนาง	Kaeng Sanam Nang	15.750	102.255
+นครราชสีมา	Nakhon Ratchasima	โนนแดง	Non Daeng	15.411	102.540
+นครราชสีมา	Nakhon Ratchasima	วังน้ำเขียว	Wang Nam Khiao	14.418	101.861
+นครราชสีมา	Nakhon Ratchasima	เทพารักษ์	Thepharak	15.309	101.550
+นครราชสีมา	Nakhon Ratchasima	เมืองยาง	Mueang Yang	15.421	102.893
+นครราชสีมา	Nakhon Ratchasima	พระทองคำ	Phra Thong Kham	15.307	101.982
+นครราชสีมา	Nakhon Ratchasima	ลำทะเมนชัย	Lam Thamenchai	15.354	102.918
+นครราชสีมา	Nakhon Ratchasima	บัวลาย	Bua Lai	15.665	102.499
+นครราชสีมา	Nakhon Ratchasima	สีดา	Sida	15.550	102.567
+นครราชสีมา	Nakhon Ratchasima	เฉลิมพระเกียรติ	Chaloem Phra Kiat	15.005	102.270
+บุรีรัมย์	Buri Ram	เมืองบุรีรัมย์	Mueang Buri Ram	14.994	103.104	Buriram
+บุรีรัมย์	Buri Ram	คูเมือง	Khu Mueang	15.272	103.002
+บุรีรัมย์	Buri Ram	กระสัง	Krasang	14.924	103.304
+บุรีรัมย์	Buri Ram	นางรอง	Nang Rong	14.638	102.791
+บุรีรัมย์	Buri Ram	หนองกี่	Nong Ki	14.687	102.538
+บุรีรัมย์	Buri Ram	ละหานทราย	Lahan Sai	14.411	102.859
+บุรีรัมย์	Buri Ram	ประโคนชัย	Prakhon Chai	14.611	103.079
+บุรีรัมย์	Buri Ram	บ้านกรวด	Ban Kruat	14.423	103.100	บ้านกรววด
+บุรีรัมย์	Buri Ram	พุทไธสง	Phutthaisong	15.548	103.025
+บุรีรัมย์	Buri Ram	ลำปลายมาศ	Lam Plai Mat	15.025	102.839
+บุรีรัมย์	Buri Ram	สตึก	Satuek	15.297	103.292	Satuk,Santuek
+บุรีรัมย์	Buri Ram	ปะคำ	Pakham	14.438	102.726
+บุรีรัมย์	Buri Ram	นาโพธิ์	Na Pho	15.641	102.955
+บุรีรัมย์	Buri Ram	หนองหงส์	Nong Hong	14.848	102.684
+บุรีรัมย์	Buri Ram	พลับพลาชัย	Phlapphla Chai	14.730	103.167
+บุรีรัมย์	Buri Ram	ห้วยราช	Huai Rat	14.960	103.189
+บุรีรัมย์	Buri Ram	โนนสุวรรณ	Non Suwan	14.580	102.597
+บุรีรัมย์	Buri Ram	ชำนิ	Chamni	14.786	102.823
+บุรีรัมย์	Buri Ram	บ้านใหม่ไชยพจน์	Ban Mai Chaiyaphot	15.574	102.833
+บุรีรัมย์	Buri Ram	โนนดินแดง	Non Din Daeng	14.314	102.748
+บุรีรัมย์	Buri Ram	บ้านด่าน	Ban Dan	15.108	103.176
+บุรีรัมย์	Buri Ram	แคนดง	Khaen Dong	15.325	103.133
+บุรีรัมย์	Buri Ram	เฉลิมพระเกียรติ	Chaloem Phra Kiat	14.558	102.925
+สุรินทร์	Surin	เมืองสุรินทร์	Mueang Surin	14.882	103.494
+สุรินทร์	Surin	ชุมพลบุรี	Chumphon Buri	15.349	103.392
+สุรินทร์	Surin	ท่าตูม	Tha Tum	15.319	103.675
+สุรินทร์	Surin	จอมพระ	Chom Phra	15.118	103.607
+สุรินทร์	Surin	ปราสาท	Prasat	14.640	103.404
+สุรินทร์	Surin	กาบเชิง	Kap Choeng	14.475	103.594
+สุรินทร์	Surin	รัตนบุรี	Rattanaburi	15.318	103.849
+สุรินทร์	Surin	สนม	Sanom	15.204	103.761
+สุรินทร์	Surin	ศีขรภูมิ	Sikhoraphum	14.944	103.797
+สุรินทร์	Surin	สังขะ	Sangkha	14.636	103.853
+สุรินทร์	Surin	ลำดวน	Lamduan	14.722	103.669
+สุรินทร์	Surin	สำโรงทาบ	Samrong Thap	15.023	103.936
+สุรินทร์	Surin	บัวเชด	Buachet	14.528	103.946
+สุรินทร์	Surin	พนมดงรัก	Phanom Dong Rak	14.446	103.305
+สุรินทร์	Surin	ศรีณรงค์	Si Narong	14.767	103.874
+สุรินทร์	Surin	เขวาสินรินทร์	Khwao Sinarin	15.002	103.592	Khwao Sin Rin
+สุรินทร์	Surin	โนนนารายณ์	Non Narai	15.238	103.913
+ศรีสะเกษ	Si Sa Ket	เมืองศรีสะเกษ	Mueang Si Sa Ket	15.115	104.329	Sisaket
+ศรีสะเกษ	Si Sa Ket	ยางชุมน้อย	Yang Chum Noi	15.265	104.398
+ศรีสะเกษ	Si Sa Ket	กันทรารมย์	Kanthararom	15.103	104.573	Kantharalom
+ศรีสะเกษ	Si Sa Ket	กันทรลักษ์	Kantharalak	14.641	104.650	กันทรลักษณ์
+ศรีสะเกษ	Si Sa Ket	ขุขันธ์	Khukhan	14.714	104.198
+ศรีสะเกษ	Si Sa Ket	ไพรบึง	Phrai Bueng	14.748	104.363
+ศรีสะเกษ	Si Sa Ket	ปรางค์กู่	Prang Ku	14.857	104.040
+ศรีสะเกษ	Si Sa Ket	ขุนหาญ	Khun Han	14.617	104.425
+ศรีสะเกษ	Si Sa Ket	ราษีไศล	Rasi Salai	15.345	104.155
+ศรีสะเกษ	Si Sa Ket	อุทุมพรพิสัย	Uthumphon Phisai	15.112	104.140
+ศรีสะเกษ	Si Sa Ket	บึงบูรพ์	Bueng Bun	15.330	104.045	บึงบูรณ์
+ศรีสะเกษ	Si Sa Ket	ห้วยทับทัน	Huai Thap Than	15.053	104.028
+ศรีสะเกษ	Si Sa Ket	โนนคูณ	Non Khun	14.917	104.725
+ศรีสะเกษ	Si Sa Ket	ศรีรัตนะ	Si Rattana	14.793	104.469
+ศรีสะเกษ	Si Sa Ket	น้ำเกลี้ยง	Nam Kliang	14.927	104.513
+ศรีสะเกษ	Si Sa Ket	วังหิน	Wang Hin	14.948	104.231
+ศรีสะเกษ	Si Sa Ket	ภูสิงห์	Phu Sing	14.547	104.132
+ศรีสะเกษ	Si Sa Ket	เมืองจันทร์	Mueang Chan	15.160	104.036
+ศรีสะเกษ	Si Sa Ket	เบญจลักษ์	Benchalak	14.796	104.670
+ศรีสะเกษ	Si Sa Ket	พยุห์	Phayu	14.909	104.391
+ศรีสะเกษ	Si Sa Ket	โพธิ์ศรีสุวรรณ	Pho Si Suwan	15.229	104.077
+ศรีสะเกษ	Si Sa Ket	ศิลาลาด	Sila Lat	15.472	104.072
+อุบลราชธานี	Ubon Ratchathani	เมืองอุบลราชธานี	Mueang Ubon Ratchathani	15.238	104.849	อุบล,Ubon
+อุบลราชธานี	Ubon Ratchathani	ศรีเมืองใหม่	Si Mueang Mai	15.493	105.276
+อุบลราชธานี	Ubon Ratchathani	โขงเจียม	Khong Chiam	15.319	105.495
+อุบลราชธานี	Ubon Ratchathani	เขื่องใน	Khueang Nai	15.390	104.551	Khuang Nai
+อุบลราชธานี	Ubon Ratchathani	เขมราฐ	Khemarat	16.043	105.218	Khemmarat
+อุบลราชธานี	Ubon Ratchathani	เดชอุดม	Det Udom	14.906	105.078
+อุบลราชธานี	Ubon Ratchathani	นาจะหลวย	Na Chaluai	14.520	105.245
+อุบลราชธานี	Ubon Ratchathani	น้ำยืน	Nam Yuen	14.489	105.001
+อุบลราชธานี	Ubon Ratchathani	บุณฑริก	Buntharik	14.756	105.411
+อุบลราชธานี	Ubon Ratchathani	ตระการพืชผล	Trakan Phuet Phon	15.612	105.021	Trakan Phut Phon
+อุบลราชธานี	Ubon Ratchathani	กุดข้าวปุ้น	Kut Khaopun	15.793	104.998
+อุบลราชธานี	Ubon Ratchathani	ม่วงสามสิบ	Muang Sam Sip	15.513	104.726
+อุบลราชธานี	Ubon Ratchathani	วารินชำราบ	Warin Chamrap	15.193	104.863
+อุบลราชธานี	Ubon Ratchathani	พิบูลมังสาหาร	Phibun Mangsahan	15.245	105.229
+อุบลราชธานี	Ubon Ratchathani	ตาลสุม	Tan Sum	15.316	105.155
+อุบลราชธานี	Ubon Ratchathani	โพธิ์ไทร	Pho Sai	15.826	105.261
+อุบลราชธานี	Ubon Ratchathani	สำโรง	Samrong	15.008	104.784
+อุบลราชธานี	Ubon Ratchathani	ดอนมดแดง	Don Mot Daeng	15.379	105.028
+อุบลราชธานี	Ubon Ratchathani	สิรินธร	Sirindhorn	15.201	105.392	Sirinthon
+อุบลราชธานี	Ubon Ratchathani	ทุ่งศรีอุดม	Thung Si Udom	14.733	104.909
+อุบลราชธานี	Ubon Ratchathani	นาเยีย	Na Yia	15.064	105.060
+อุบลราชธานี	Ubon Ratchathani	นาตาล	Na Tan	15.897	105.293
+อุบลราชธานี	Ubon Ratchathani	เหล่าเสือโก้ก	Lao Suea Kok	15.418	104.924
+อุบลราชธานี	Ubon Ratchathani	สว่างวีระวงศ์	Sawang Wirawong	15.242	105.092
+อุบลราชธานี	Ubon Ratchathani	น้ำขุ่น	Nam Khun	14.584	104.925
+ยโสธร	Yasothon	เมืองยโสธร	Mueang Yasothon	15.794	104.145
+ยโสธร	Yasothon	ทรายมูล	Sai Mun	15.945	104.208
+ยโสธร	Yasothon	กุดชุม	Kut Chum	16.033	104.339
+ยโสธร	Yasothon	คำเขื่อนแก้ว	Kham Khuean Kaeo	15.652	104.309
+ยโสธร	Yasothon	ป่าติ้ว	Pa Tio	15.833	104.387
+ยโสธร	Yasothon	มหาชนะชัย	Maha Chana Chai	15.529	104.238
+ยโสธร	Yasothon	ค้อวัง	Kho Wang	15.370	104.352
+ยโสธร	Yasothon	เลิงนกทา	Loeng Nok Tha	16.207	104.555
+ยโสธร	Yasothon	ไทยเจริญ	Thai Charoen	16.066	104.440
+ชัยภูมิ	Chaiyaphum	เมืองชัยภูมิ	Mueang Chaiyaphum	15.810	102.029
+ชัยภูมิ	Chaiyaphum	บ้านเขว้า	Ban Khwao	15.778	101.907
+ชัยภูมิ	Chaiyaphum	คอนสวรรค์	Khon Sawan	15.932	102.281
+ชัยภูมิ	Chaiyaphum	เกษตรสมบูรณ์	Kaset Sombun	16.281	101.954
+ชัยภูมิ	Chaiyaphum	หนองบัวแดง	Nong Bua Daeng	16.080	101.802
+ชัยภูมิ	Chaiyaphum	จัตุรัส	Chatturat	15.565	101.845
+ชัยภูมิ	Chaiyaphum	บำเหน็จณรงค์	Bamnet Narong	15.502	101.690
+ชัยภูมิ	Chaiyaphum	หนองบัวระเหว	Nong Bua Rawe	15.753	101.764
+ชัยภูมิ	Chaiyaphum	เทพสถิต	Thep Sathit	15.392	101.451
+ชัยภูมิ	Chaiyaphum	ภูเขียว	Phu Khiao	16.377	102.129	Phu Khieo
+ชัยภูมิ	Chaiyaphum	บ้านแท่น	Ban Thaen	16.405	102.342
+ชัยภูมิ	Chaiyaphum	แก้งคร้อ	Kaeng Khro	16.109	102.258	Kaeng Khlo,Kaeng Kro
+ชัยภูมิ	Chaiyaphum	คอนสาร	Khon San	16.613	101.919
+ชัยภูมิ	Chaiyaphum	ภักดีชุมพล	Phakdi Chumphon	15.905	101.422
+ชัยภูมิ	Chaiyaphum	เนินสง่า	Noen Sa-nga	15.564	102.001
+ชัยภูมิ	Chaiyaphum	ซับใหญ่	Sap Yai	15.637	101.617
+อำนาจเจริญ	Amnat Charoen	เมืองอำนาจเจริญ	Mueang Amnat Charoen	15.859	104.629
+อำนาจเจริญ	Amnat Charoen	ชานุมาน	Chanuman	16.234	105.001
+อำนาจเจริญ	Amnat Charoen	ปทุมราชวงศา	Pathum Ratchawongsa	15.892	104.906
+อำนาจเจริญ	Amnat Charoen	พนา	Phana	15.682	104.846
+อำนาจเจริญ	Amnat Charoen	เสนางคนิคม	Senangkhanikhom	16.040	104.669
+อำนาจเจริญ	Amnat Charoen	หัวตะพาน	Hua Taphan	15.697	104.492
+อำนาจเจริญ	Amnat Charoen	ลืออำนาจ	Lue Amnat	15.695	104.648
+บึงกาฬ	Bueng Kan	เมืองบึงกาฬ	Mueang Bueng Kan	18.363	103.652
+บึงกาฬ	Bueng Kan	พรเจริญ	Phon Charoen	18.031	103.710
+บึงกาฬ	Bueng Kan	โซ่พิสัย	So Phisai	18.077	103.443
+บึงกาฬ	Bueng Kan	เซกา	Seka	17.929	103.955
+บึงกาฬ	Bueng Kan	ปากคาด	Pak Khat	18.306	103.304
+บึงกาฬ	Bueng Kan	บึงโขงหลง	Bueng Khong Long	17.961	104.047
+บึงกาฬ	Bueng Kan	ศรีวิไล	Si Wilai	18.182	103.748
+บึงกาฬ	Bueng Kan	บุ่งคล้า	Bung Khla	18.302	103.974
+หนองบัวลำภู	Nong Bua Lam Phu	เมืองหนองบัวลำภู	Mueang Nong Bua Lam Phu	17.204	102.441
+หนองบัวลำภู	Nong Bua Lam Phu	นากลาง	Na Klang	17.307	102.189
+หนองบัวลำภู	Nong Bua Lam Phu	โนนสัง	Non Sang	16.869	102.566
+หนองบัวลำภู	Nong Bua Lam Phu	ศรีบุญเรือง	Si Bun Rueang	16.967	102.276	Si Bun Ruang
+หนองบัวลำภู	Nong Bua Lam Phu	สุวรรณคูหา	Suwannakhuha	17.563	102.280
+หนองบัวลำภู	Nong Bua Lam Phu	นาวัง	Na Wang	17.324	102.078
+ขอนแก่น	Khon Kaen	เมืองขอนแก่น	Mueang Khon Kaen	16.447	102.833
+ขอนแก่น	Khon Kaen	บ้านฝาง	Ban Fang	16.453	102.639
+ขอนแก่น	Khon Kaen	พระยืน	Phra Yuen	16.329	102.652
+ขอนแก่น	Khon Kaen	หนองเรือ	Nong Ruea	16.493	102.433	Nong Rua
+ขอนแก่น	Khon Kaen	ชุมแพ	Chum Phae	16.544	102.099
+ขอนแก่น	Khon Kaen	สีชมพู	Si Chomphu	16.799	102.185
+ขอนแก่น	Khon Kaen	น้ำพอง	Nam Phong	16.702	102.856
+ขอนแก่น	Khon Kaen	อุบลรัตน์	Ubolratana	16.753	102.632	Ubonratana
+ขอนแก่น	Khon Kaen	กระนวน	Kranuan	16.707	103.079
+ขอนแก่น	Khon Kaen	บ้านไผ่	Ban Phai	16.060	102.731
+ขอนแก่น	Khon Kaen	เปือยน้อย	Pueai Noi	15.870	102.908	Phueai Noi
+ขอนแก่น	Khon Kaen	พล	Phon	15.816	102.600
+ขอนแก่น	Khon Kaen	แวงใหญ่	Waeng Yai	15.955	102.547
+ขอนแก่น	Khon Kaen	แวงน้อย	Waeng Noi	15.803	102.416
+ขอนแก่น	Khon Kaen	หนองสองห้อง	Nong Song Hong	15.734	102.796
+ขอนแก่น	Khon Kaen	ภูเวียง	Phu Wiang	16.653	102.376
+ขอนแก่น	Khon Kaen	มัญจาคีรี	Mancha Khiri	16.130	102.537
+ขอนแก่น	Khon Kaen	ชนบท	Chonnabot	16.089	102.622
+ขอนแก่น	Khon Kaen	เขาสวนกวาง	Khao Suan Kwang	16.859	102.862
+ขอนแก่น	Khon Kaen	ภูผาม่าน	Phu Pha Man	16.649	101.901
+ขอนแก่น	Khon Kaen	ซำสูง	Sam Sung	16.543	103.080
+ขอนแก่น	Khon Kaen	โคกโพธิ์ไชย	Khok Pho Chai	16.084	102.399	โคกโพธิ์ชัย
+ขอนแก่น	Khon Kaen	หนองนาคำ	Nong Na Kham	16.804	102.336
+ขอนแก่น	Khon Kaen	บ้านแฮด	Ban Haet	16.196	102.760
+ขอนแก่น	Khon Kaen	โนนศิลา	Non Sila	15.974	102.670
+ขอนแก่น	Khon Kaen	เวียงเก่า	Wiang Kao	16.682	102.285
+อุดรธานี	Udon Thani	เมืองอุดรธานี	Mueang Udon Thani	17.416	102.786	อุดร,Udon
+อุดรธานี	Udon Thani	กุดจับ	Kut Chap	17.426	102.567
+อุดรธานี	Udon Thani	หนองวัวซอ	Nong Wua So	17.163	102.573
+อุดรธานี	Udon Thani	กุมภวาปี	Kumphawapi	17.109	103.015
+อุดรธานี	Udon Thani	โนนสะอาด	Non Sa-at	16.979	102.894
+อุดรธานี	Udon Thani	หนองหาน	Nong Han	17.361	103.105
+อุดรธานี	Udon Thani	ทุ่งฝน	Thung Fon	17.472	103.260
+อุดรธานี	Udon Thani	ไชยวาน	Chai Wan	17.294	103.234
+อุดรธานี	Udon Thani	ศรีธาตุ	Si That	16.974	103.216
+อุดรธานี	Udon Thani	วังสามหมอ	Wang Sam Mo	16.953	103.436
+อุดรธานี	Udon Thani	บ้านดุง	Ban Dung	17.699	103.260
+อุดรธานี	Udon Thani	บ้านผือ	Ban Phue	17.689	102.479	Ban Phu
+อุดรธานี	Udon Thani	น้ำโสม	Nam Som	17.770	102.189
+อุดรธานี	Udon Thani	เพ็ญ	Phen	17.696	102.907
+อุดรธานี	Udon Thani	สร้างคอม	Sang Khom	17.826	103.093
+อุดรธานี	Udon Thani	หนองแสง	Nong Saeng	17.167	102.781
+อุดรธานี	Udon Thani	นายูง	Na Yung	17.897	102.150
+อุดรธานี	Udon Thani	พิบูลย์รักษ์	Phibun Rak	17.553	103.058
+อุดรธานี	Udon Thani	กู่แก้ว	Ku Kaeo	17.172	103.153
+อุดรธานี	Udon Thani	ประจักษ์ศิลปาคม	Prachaksinlapakhom	17.238	103.009
+เลย	Loei	เมืองเลย	Mueang Loei	17.491	101.727
+เลย	Loei	นาด้วง	Na Duang	17.479	101.971
+เลย	Loei	เชียงคาน	Chiang Khan	17.894	101.660
+เลย	Loei	ปากชม	Pak Chom	18.021	101.898
+เลย	Loei	ด่านซ้าย	Dan Sai	17.280	101.147
+เลย	Loei	นาแห้ว	Na Haeo	17.485	101.068
+เลย	Loei	ภูเรือ	Phu Ruea	17.454	101.362
+เลย	Loei	ท่าลี่	Tha Li	17.624	101.421
+เลย	Loei	วังสะพุง	Wang Saphung	17.301	101.769
+เลย	Loei	ภูกระดึง	Phu Kradueng	16.884	101.885	Phu Kradung
+เลย	Loei	ภูหลวง	Phu Luang	17.139	101.664
+เลย	Loei	ผาขาว	Pha Khao	17.065	102.030
+เลย	Loei	เอราวัณ	Erawan	17.302	101.954
+เลย	Loei	หนองหิน	Nong Hin	17.124	101.858
+หนองคาย	Nong Khai	เมืองหนองคาย	Mueang Nong Khai	17.878	102.742
+หนองคาย	Nong Khai	ท่าบ่อ	Tha Bo	17.850	102.581
+หนองคาย	Nong Khai	โพนพิสัย	Phon Phisai	18.021	103.077
+หนองคาย	Nong Khai	ศรีเชียงใหม่	Si Chiang Mai	17.956	102.587
+หนองคาย	Nong Khai	สังคม	Sangkhom	18.064	102.274
+หนองคาย	Nong Khai	สระใคร	Sakhrai	17.675	102.751
+หนองคาย	Nong Khai	เฝ้าไร่	Fao Rai	18.018	103.304
+หนองคาย	Nong Khai	รัตนวาปี	Rattanawapi	18.214	103.180
+หนองคาย	Nong Khai	โพธิ์ตาก	Pho Tak	17.875	102.404
+มหาสารคาม	Maha Sarakham	เมืองมหาสารคาม	Mueang Maha Sarakham	16.185	103.301
+มหาสารคาม	Maha Sarakham	แกดำ	Kae Dam	16.024	103.384
+มหาสารคาม	Maha Sarakham	โกสุมพิสัย	Kosum Phisai	16.249	103.067
+มหาสารคาม	Maha Sarakham	กันทรวิชัย	Kantharawichai	16.327	103.299
+มหาสารคาม	Maha Sarakham	เชียงยืน	Chiang Yuen	16.410	103.098	Chiang Yun
+มหาสารคาม	Maha Sarakham	บรบือ	Borabue	16.042	103.115	Borabu
+มหาสารคาม	Maha Sarakham	นาเชือก	Na Chueak	15.793	103.032	Na Chuak
+มหาสารคาม	Maha Sarakham	พยัคฆภูมิพิสัย	Phayakkhaphum Phisai	15.516	103.194
+มหาสารคาม	Maha Sarakham	วาปีปทุม	Wapi Pathum	15.845	103.377
+มหาสารคาม	Maha Sarakham	นาดูน	Na Dun	15.717	103.228
+มหาสารคาม	Maha Sarakham	ยางสีสุราช	Yang Sisurat	15.684	103.103
+มหาสารคาม	Maha Sarakham	กุดรัง	Kut Rang	16.094	103.010
+มหาสารคาม	Maha Sarakham	ชื่นชม	Chuen Chom	16.555	103.177
+ร้อยเอ็ด	Roi Et	เมืองร้อยเอ็ด	Mueang Roi Et	16.057	103.653
+ร้อยเอ็ด	Roi Et	เกษตรวิสัย	Kaset Wisai	15.656	103.584
+ร้อยเอ็ด	Roi Et	ปทุมรัตต์	Pathum Rat	15.634	103.343	Po Thumarat
+ร้อยเอ็ด	Roi Et	จตุรพักตรพิมาน	Chaturaphak Phiman	15.846	103.557
+ร้อยเอ็ด	Roi Et	ธวัชบุรี	Thawat Buri	16.038	103.746	Thawatchaburi
+ร้อยเอ็ด	Roi Et	พนมไพร	Phanom Phrai	15.678	104.110
+ร้อยเอ็ด	Roi Et	โพนทอง	Phon Thong	16.300	103.978
+ร้อยเอ็ด	Roi Et	โพธิ์ชัย	Pho Chai	16.328	103.770
+ร้อยเอ็ด	Roi Et	หนองพอก	Nong Phok	16.310	104.202
+ร้อยเอ็ด	Roi Et	เสลภูมิ	Selaphum	16.030	103.938
+ร้อยเอ็ด	Roi Et	สุวรรณภูมิ	Suwannaphum	15.603	103.802
+ร้อยเอ็ด	Roi Et	เมืองสรวง	Mueang Suang	15.822	103.729
+ร้อยเอ็ด	Roi Et	โพนทราย	Phon Sai	15.488	103.996
+ร้อยเอ็ด	Roi Et	อาจสามารถ	At Samat	15.843	103.878
+ร้อยเอ็ด	Roi Et	เมยวดี	Moei Wadi	16.389	104.157
+ร้อยเอ็ด	Roi Et	ศรีสมเด็จ	Si Somdet	15.998	103.488
+ร้อยเอ็ด	Roi Et	จังหาร	Changhan	16.139	103.604
+ร้อยเอ็ด	Roi Et	เชียงขวัญ	Chiang Khwan	16.163	103.754
+ร้อยเอ็ด	Roi Et	หนองฮี	Nong Hi	15.611	103.995
+ร้อยเอ็ด	Roi Et	ทุ่งเขาหลวง	Thung Khao Luang	15.994	103.863
+กาฬสินธุ์	Kalasin	เมืองกาฬสินธุ์	Mueang Kalasin	16.433	103.507
+กาฬสินธุ์	Kalasin	นามน	Na Mon	16.577	103.787
+กาฬสินธุ์	Kalasin	กมลาไสย	Kamalasai	16.338	103.576
+กาฬสินธุ์	Kalasin	ร่องคำ	Rong Kham	16.269	103.747
+กาฬสินธุ์	Kalasin	กุฉินารายณ์	Kuchinarai	16.541	104.050
+กาฬสินธุ์	Kalasin	เขาวง	Khao Wong	16.700	104.090
+กาฬสินธุ์	Kalasin	ยางตลาด	Yang Talat	16.400	103.368
+กาฬสินธุ์	Kalasin	ห้วยเม็ก	Huai Mek	16.590	103.235
+กาฬสินธุ์	Kalasin	สหัสขันธ์	Sahatsakhan	16.712	103.520
+กาฬสินธุ์	Kalasin	คำม่วง	Kham Muang	16.929	103.635
+กาฬสินธุ์	Kalasin	ท่าคันโท	Tha Khantho	16.940	103.246
+กาฬสินธุ์	Kalasin	หนองกุงศรี	Nong Kung Si	16.656	103.294
+กาฬสินธุ์	Kalasin	สมเด็จ	Somdet	16.705	103.749
+กาฬสินธุ์	Kalasin	ห้วยผึ้ง	Huai Phueng	16.650	103.910
+กาฬสินธุ์	Kalasin	สามชัย	Sam Chai	16.863	103.541
+กาฬสินธุ์	Kalasin	นาคู	Na Khu	16.764	104.026
+กาฬสินธุ์	Kalasin	ดอนจาน	Don Chan	16.457	103.696
+กาฬสินธุ์	Kalasin	ฆ้องชัย	Khong Chai	16.260	103.458
+สกลนคร	Sakon Nakhon	เมืองสกลนคร	Mueang Sakon Nakhon	17.161	104.147
+สกลนคร	Sakon Nakhon	กุสุมาลย์	Kusuman	17.333	104.331
+สกลนคร	Sakon Nakhon	กุดบาก	Kut Bak	17.089	103.819
+สกลนคร	Sakon Nakhon	พรรณานิคม	Phanna Nikhom	17.352	103.850
+สกลนคร	Sakon Nakhon	พังโคน	Phang Khon	17.391	103.717
+สกลนคร	Sakon Nakhon	วาริชภูมิ	Waritchaphum	17.294	103.638
+สกลนคร	Sakon Nakhon	นิคมน้ำอูน	Nikhom Nam Un	17.183	103.718
+สกลนคร	Sakon Nakhon	วานรนิวาส	Wanon Niwat	17.634	103.752
+สกลนคร	Sakon Nakhon	คำตากล้า	Kham Ta Kla	17.852	103.757
+สกลนคร	Sakon Nakhon	บ้านม่วง	Ban Muang	17.851	103.569
+สกลนคร	Sakon Nakhon	อากาศอำนวย	Akat Amnuai	17.596	103.982
+สกลนคร	Sakon Nakhon	สว่างแดนดิน	Sawang Daen Din	17.475	103.458
+สกลนคร	Sakon Nakhon	ส่องดาว	Song Dao	17.336	103.475
+สกลนคร	Sakon Nakhon	เต่างอย	Tao Ngoi	16.997	104.167
+สกลนคร	Sakon Nakhon	โคกศรีสุพรรณ	Khok Si Suphan	17.045	104.276
+สกลนคร	Sakon Nakhon	เจริญศิลป์	Charoen Sin	17.579	103.540
+สกลนคร	Sakon Nakhon	โพนนาแก้ว	Phon Na Kaeo	17.221	104.290
+สกลนคร	Sakon Nakhon	ภูพาน	Phu Phan	16.999	103.973
+นครพนม	Nakhon Phanom	เมืองนครพนม	Mueang Nakhon Phanom	17.411	104.779
+นครพนม	Nakhon Phanom	ปลาปาก	Pla Pak	17.181	104.526
+นครพนม	Nakhon Phanom	ท่าอุเทน	Tha Uthen	17.576	104.599
+นครพนม	Nakhon Phanom	บ้านแพง	Ban Phaeng	17.965	104.215
+นครพนม	Nakhon Phanom	ธาตุพนม	That Phanom	16.936	104.710
+นครพนม	Nakhon Phanom	เรณูนคร	Renu Nakhon	17.052	104.677
+นครพนม	Nakhon Phanom	นาแก	Na Kae	16.946	104.501
+นครพนม	Nakhon Phanom	ศรีสงคราม	Si Songkhram	17.627	104.251
+นครพนม	Nakhon Phanom	นาหว้า	Na Wa	17.490	104.101
+นครพนม	Nakhon Phanom	โพนสวรรค์	Phon Sawan	17.456	104.469
+นครพนม	Nakhon Phanom	นาทม	Na Thom	17.785	104.091
+นครพนม	Nakhon Phanom	วังยาง	Wang Yang	17.058	104.453
+มุกดาหาร	Mukdahan	เมืองมุกดาหาร	Mueang Mukdahan	16.545	104.724
+มุกดาหาร	Mukdahan	นิคมคำสร้อย	Nikhom Kham Soi	16.372	104.551
+มุกดาหาร	Mukdahan	ดอนตาล	Don Tan	16.317	104.920
+มุกดาหาร	Mukdahan	ดงหลวง	Dong Luang	16.816	104.538
+มุกดาหาร	Mukdahan	คำชะอี	Khamcha-i	16.578	104.420
+มุกดาหาร	Mukdahan	หว้านใหญ่	Wan Yai	16.722	104.741
+มุกดาหาร	Mukdahan	หนองสูง	Nong Sung	16.483	104.347
+เชียงใหม่	Chiang Mai	เมืองเชียงใหม่	Mueang Chiang Mai	18.790	98.985
+เชียงใหม่	Chiang Mai	จอมทอง	Chom Thong	18.417	98.674
+เชียงใหม่	Chiang Mai	แม่แจ่ม	Mae Chaem	18.499	98.365
+เชียงใหม่	Chiang Mai	เชียงดาว	Chiang Dao	19.365	98.965
+เชียงใหม่	Chiang Mai	ดอยสะเก็ด	Doi Saket	18.870	99.137
+เชียงใหม่	Chiang Mai	แม่แตง	Mae Taeng	19.117	98.942
+เชียงใหม่	Chiang Mai	แม่ริม	Mae Rim	18.914	98.945
+เชียงใหม่	Chiang Mai	สะเมิง	Samoeng	18.848	98.732
+เชียงใหม่	Chiang Mai	ฝาง	Fang	19.917	99.215
+เชียงใหม่	Chiang Mai	แม่อาย	Mae Ai	20.029	99.298
+เชียงใหม่	Chiang Mai	พร้าว	Phrao	19.366	99.202
+เชียงใหม่	Chiang Mai	สันป่าตอง	San Pa Tong	18.628	98.896
+เชียงใหม่	Chiang Mai	สันกำแพง	San Kamphaeng	18.745	99.120
+เชียงใหม่	Chiang Mai	สันทราย	San Sai	18.848	99.045
+เชียงใหม่	Chiang Mai	หางดง	Hang Dong	18.687	98.919
+เชียงใหม่	Chiang Mai	ฮอด	Hot	18.193	98.610
+เชียงใหม่	Chiang Mai	ดอยเต่า	Doi Tao	17.953	98.685
+เชียงใหม่	Chiang Mai	อมก๋อย	Omkoi	17.801	98.359
+เชียงใหม่	Chiang Mai	สารภี	Saraphi	18.714	99.035
+เชียงใหม่	Chiang Mai	เวียงแหง	Wiang Haeng	19.557	98.642
+เชียงใหม่	Chiang Mai	ไชยปราการ	Chai Prakan	19.731	99.140
+เชียงใหม่	Chiang Mai	แม่วาง	Mae Wang	18.616	98.773
+เชียงใหม่	Chiang Mai	แม่ออน	Mae On	18.777	99.249	Mae O,แม่อ้อ
+เชียงใหม่	Chiang Mai	ดอยหล่อ	Doi Lo	18.461	98.778
+เชียงใหม่	Chiang Mai	กัลยาณิวัฒนา	Galyani Vadhana	19.032	98.288
+ลำพูน	Lamphun	เมืองลำพูน	Mueang Lamphun	18.581	99.007
+ลำพูน	Lamphun	แม่ทา	Mae Tha	18.465	99.140
+ลำพูน	Lamphun	บ้านโฮ่ง	Ban Hong	18.331	98.819
+ลำพูน	Lamphun	ลี้	Li	17.803	98.951
+ลำพูน	Lamphun	ทุ่งหัวช้าง	Thung Hua Chang	18.003	99.028
+ลำพูน	Lamphun	ป่าซาง	Pa Sang	18.526	98.939
+ลำพูน	Lamphun	บ้านธิ	Ban Thi	18.632	99.117
+ลำพูน	Lamphun	เวียงหนองล่อง	Wiang Nong Long	18.420	98.750
+ลำปาง	Lampang	เมืองลำปาง	Mueang Lampang	18.292	99.493
+ลำปาง	Lampang	แม่เมาะ	Mae Mo	18.276	99.650
+ลำปาง	Lampang	เกาะคา	Ko Kha	18.192	99.394
+ลำปาง	Lampang	เสริมงาม	Soem Ngam	18.065	99.245	แม่เมาะ
+ลำปาง	Lampang	งาว	Ngao	18.757	99.978
+ลำปาง	Lampang	แจ้ห่ม	Chae Hom	18.713	99.558
+ลำปาง	Lampang	วังเหนือ	Wang Nuea	19.147	99.619	Wang Nua
+ลำปาง	Lampang	เถิน	Thoen	17.613	99.216
+ลำปาง	Lampang	แม่พริก	Mae Phrik	17.447	99.114
+ลำปาง	Lampang	แม่ทะ	Mae Tha	18.134	99.514	Mae Thaa
+ลำปาง	Lampang	สบปราบ	Sop Prap	17.881	99.337
+ลำปาง	Lampang	ห้างฉัตร	Hang Chat	18.329	99.346
+ลำปาง	Lampang	เมืองปาน	Mueang Pan	18.768	99.502
+อุตรดิตถ์	Uttaradit	เมืองอุตรดิตถ์	Mueang Uttaradit	17.626	100.094
+อุตรดิตถ์	Uttaradit	ตรอน	Tron	17.482	100.113
+อุตรดิตถ์	Uttaradit	ท่าปลา	Tha Pla	17.791	100.376
+อุตรดิตถ์	Uttaradit	น้ำปาด	Nam Pat	17.728	100.684
+อุตรดิตถ์	Uttaradit	ฟากท่า	Fak Tha	17.999	100.880
+อุตรดิตถ์	Uttaradit	บ้านโคก	Ban Khok	18.026	101.068
+อุตรดิตถ์	Uttaradit	พิชัย	Phichai	17.288	100.087
+อุตรดิตถ์	Uttaradit	ลับแล	Laplae	17.652	100.039
+อุตรดิตถ์	Uttaradit	ทองแสนขัน	Thong Saen Khan	17.471	100.331
+แพร่	Phrae	เมืองแพร่	Mueang Phrae	18.146	100.141
+แพร่	Phrae	ร้องกวาง	Rong Kwang	18.339	100.317
+แพร่	Phrae	ลอง	Long	18.074	99.831
+แพร่	Phrae	สูงเม่น	Sung Men	18.049	100.115
+แพร่	Phrae	เด่นชัย	Den Chai	17.984	100.052
+แพร่	Phrae	สอง	Song	18.472	100.183
+แพร่	Phrae	วังชิ้น	Wang Chin	17.880	99.611
+แพร่	Phrae	หนองม่วงไข่	Nong Muang Khai	18.265	100.190
+น่าน	Nan	เมืองน่าน	Mueang Nan	18.784	100.779
+น่าน	Nan	แม่จริม	Mae Charim	18.706	101.006
+น่าน	Nan	บ้านหลวง	Ban Luang	18.850	100.437
+น่าน	Nan	นาน้อย	Na Noi	18.326	100.714
+น่าน	Nan	ปัว	Pua	19.175	100.916
+น่าน	Nan	ท่าวังผา	Tha Wang Pha	19.122	100.811
+น่าน	Nan	เวียงสา	Wiang Sa	18.599	100.741	บุญยืน
+น่าน	Nan	ทุ่งช้าง	Thung Chang	19.388	100.876
+น่าน	Nan	เชียงกลาง	Chiang Klang	19.294	100.862
+น่าน	Nan	นาหมื่น	Na Muen	18.189	100.660
+น่าน	Nan	สันติสุข	Santi Suk	18.914	100.942
+น่าน	Nan	บ่อเกลือ	Bo Kluea	19.150	101.156	Bo Khluea
+น่าน	Nan	สองแคว	Song Khwae	19.360	100.700	Song Khwaeo
+น่าน	Nan	ภูเพียง	Phu Phiang	18.743	100.800	Phu Pieng
+น่าน	Nan	เฉลิมพระเกียรติ	Chaloem Phra Kiat	19.579	101.080
+พะเยา	Phayao	เมืองพะเยา	Mueang Phayao	19.192	99.879
+พะเยา	Phayao	จุน	Chun	19.337	100.135
+พะเยา	Phayao	เชียงคำ	Chiang Kham	19.523	100.300
+พะเยา	Phayao	เชียงม่วน	Chiang Muan	18.890	100.306
+พะเยา	Phayao	ดอกคำใต้	Dok Khamtai	19.162	99.993
+พะเยา	Phayao	ปง	Pong	19.149	100.275
+พะเยา	Phayao	แม่ใจ	Mae Chai	19.346	99.814
+พะเยา	Phayao	ภูซาง	Phu Sang	19.599	100.324
+พะเยา	Phayao	ภูกามยาว	Phu Kamyao	19.270	99.970
+เชียงราย	Chiang Rai	เมืองเชียงราย	Mueang Chiang Rai	19.909	99.832
+เชียงราย	Chiang Rai	เวียงชัย	Wiang Chai	19.884	99.933
+เชียงราย	Chiang Rai	เชียงของ	Chiang Khong	20.261	100.405
+เชียงราย	Chiang Rai	เทิง	Thoeng	19.685	100.195
+เชียงราย	Chiang Rai	พาน	Phan	19.554	99.740
+เชียงราย	Chiang Rai	ป่าแดด	Pa Daet	19.505	99.992
+เชียงราย	Chiang Rai	แม่จัน	Mae Chan	20.147	99.853
+เชียงราย	Chiang Rai	เชียงแสน	Chiang Saen	20.275	100.087
+เชียงราย	Chiang Rai	แม่สาย	Mae Sai	20.434	99.876	Mai Sai
+เชียงราย	Chiang Rai	แม่สรวย	Mae Suai	19.656	99.544
+เชียงราย	Chiang Rai	เวียงป่าเป้า	Wiang Pa Pao	19.348	99.507
+เชียงราย	Chiang Rai	พญาเม็งราย	Phaya Mengrai	19.849	100.154
+เชียงราย	Chiang Rai	เวียงแก่น	Wiang Kaen	20.113	100.513	Wiang Kaeng
+เชียงราย	Chiang Rai	ขุนตาล	Khun Tan	19.834	100.259
+เชียงราย	Chiang Rai	แม่ฟ้าหลวง	Mae Fa Luang	20.266	99.798
+เชียงราย	Chiang Rai	แม่ลาว	Mae Lao	19.790	99.700
+เชียงราย	Chiang Rai	เวียงเชียงรุ้ง	Wiang Chiang Rung	20.013	100.056
+เชียงราย	Chiang Rai	ดอยหลวง	Doi Luang	20.118	100.099
+แม่ฮ่องสอน	Mae Hong Son	เมืองแม่ฮ่องสอน	Mueang Mae Hong Son	19.300	97.969	Maehongson
+แม่ฮ่องสอน	Mae Hong Son	ขุนยวม	Khun Yuam	18.830	97.933	Khun Yuan
+แม่ฮ่องสอน	Mae Hong Son	ปาย	Pai	19.359	98.440
+แม่ฮ่องสอน	Mae Hong Son	แม่สะเรียง	Mae Sariang	18.159	97.934	Mai Sariang
+แม่ฮ่องสอน	Mae Hong Son	แม่ลาน้อย	Mae La Noi	18.382	97.944
+แม่ฮ่องสอน	Mae Hong Son	สบเมย	Sop Moei	17.962	97.933
+แม่ฮ่องสอน	Mae Hong Son	ปางมะผ้า	Pang Mapha	19.519	98.260
+นครสวรรค์	Nakhon Sawan	เมืองนครสวรรค์	Mueang Nakhon Sawan	15.705	100.137
+นครสวรรค์	Nakhon Sawan	โกรกพระ	Krok Phra	15.556	100.072
+นครสวรรค์	Nakhon Sawan	ชุมแสง	Chum Saeng	15.892	100.308
+นครสวรรค์	Nakhon Sawan	หนองบัว	Nong Bua	15.865	100.586
+นครสวรรค์	Nakhon Sawan	บรรพตพิสัย	Banphot Phisai	15.936	99.981
+นครสวรรค์	Nakhon Sawan	เก้าเลี้ยว	Kao Liao	15.851	100.079
+นครสวรรค์	Nakhon Sawan	ตาคลี	Takhli	15.263	100.344
+นครสวรรค์	Nakhon Sawan	ท่าตะโก	Takhli	15.642	100.478
+นครสวรรค์	Nakhon Sawan	ไพศาลี	Phaisali	15.600	100.649
+นครสวรรค์	Nakhon Sawan	พยุหะคีรี	Phayuha Khiri	15.455	100.135
+นครสวรรค์	Nakhon Sawan	ลาดยาว	Phayuha Khiri	15.751	99.789
+นครสวรรค์	Nakhon Sawan	ตากฟ้า	Tak Fa	15.349	100.495
+นครสวรรค์	Nakhon Sawan	แม่วงก์	Mae Wong	15.782	99.519
+นครสวรรค์	Nakhon Sawan	แม่เปิน	Mae Poen	15.658	99.470
+นครสวรรค์	Nakhon Sawan	ชุมตาบง	Chum Ta Bong	15.632	99.552
+อุทัยธานี	Uthai Thani	เมืองอุทัยธานี	Mueang Uthai Thani	15.379	100.025
+อุทัยธานี	Uthai Thani	ทัพทัน	Thap Than	15.461	99.892
+อุทัยธานี	Uthai Thani	สว่างอารมณ์	Sawang Arom	15.584	99.861	Sawang Aram
+อุทัยธานี	Uthai Thani	หนองฉาง	Nong Chang	15.391	99.841
+อุทัยธานี	Uthai Thani	หนองขาหย่าง	Nong Khayang	15.364	99.929
+อุทัยธานี	Uthai Thani	บ้านไร่	Ban Rai	15.084	99.521
+อุทัยธานี	Uthai Thani	ลานสัก	Lan Sak	15.453	99.576
+อุทัยธานี	Uthai Thani	ห้วยคต	Huai Khot	15.291	99.617
+กำแพงเพชร	Kamphaeng Phet	เมืองกำแพงเพชร	Mueang Kamphaeng Phet	16.483	99.522
+กำแพงเพชร	Kamphaeng Phet	ไทรงาม	Sai Ngam	16.469	99.888
+กำแพงเพชร	Kamphaeng Phet	คลองลาน	Khlong Lan	16.203	99.320
+กำแพงเพชร	Kamphaeng Phet	ขาณุวรลักษบุรี	Khanu Woralaksaburi	16.062	99.861	Khanuworalak Buri
+กำแพงเพชร	Kamphaeng Phet	คลองขลุง	Khlong Khlung	16.216	99.719
+กำแพงเพชร	Kamphaeng Phet	พรานกระต่าย	Phran Kratai	16.665	99.589
+กำแพงเพชร	Kamphaeng Phet	ลานกระบือ	Lan Krabue	16.600	99.849
+กำแพงเพชร	Kamphaeng Phet	ทรายทองวัฒนา	Sai Thong Watthana	16.315	99.833	ทุ่งทราย
+กำแพงเพชร	Kamphaeng Phet	ปางศิลาทอง	Pang Sila Thong	16.096	99.489
+กำแพงเพชร	Kamphaeng Phet	บึงสามัคคี	Bueng Samakkhi	16.187	99.975
+กำแพงเพชร	Kamphaeng Phet	โกสัมพีนคร	Kosamphi Nakhon	16.631	99.350
+ตาก	Tak	เมืองตาก	Mueang Tak	16.870	99.129
+ตาก	Tak	บ้านตาก	Ban Tak	17.043	99.081
+ตาก	Tak	สามเงา	Sam Ngao	17.243	99.023
+ตาก	Tak	แม่ระมาด	Mae Ramat	16.984	98.517
+ตาก	Tak	ท่าสองยาง	Tha Song Yang	17.227	98.226
+ตาก	Tak	แม่สอด	Mae Sot	16.717	98.567
+ตาก	Tak	พบพระ	Phop Phra	16.385	98.690
+ตาก	Tak	อุ้มผาง	Umphang	16.016	98.863
+ตาก	Tak	วังเจ้า	Wang Chao	16.674	99.269
+สุโขทัย	Sukhothai	เมืองสุโขทัย	Mueang Sukhothai	17.008	99.823
+สุโขทัย	Sukhothai	บ้านด่านลานหอย	Ban Dan Lan Hoi	17.007	99.575
+สุโขทัย	Sukhothai	คีรีมาศ	Khiri Mat	16.833	99.800
+สุโขทัย	Sukhothai	กงไกรลาศ	Kong Krailat	16.952	99.978
+สุโขทัย	Sukhothai	ศรีสัชนาลัย	Si Satchanalai	17.517	99.760
+สุโขทัย	Sukhothai	ศรีสำโรง	Si Samrong	17.164	99.862
+สุโขทัย	Sukhothai	สวรรคโลก	Sawankhalok	17.316	99.832
+สุโขทัย	Sukhothai	ศรีนคร	Si Nakhon	17.349	99.986
+สุโขทัย	Sukhothai	ทุ่งเสลี่ยม	Thung Saliam	17.321	99.561
+พิษณุโลก	Phitsanulok	เมืองพิษณุโลก	Mueang Phitsanulok	16.825	100.259
+พิษณุโลก	Phitsanulok	นครไทย	Nakhon Thai	17.101	100.837
+พิษณุโลก	Phitsanulok	ชาติตระการ	Chat Trakan	17.276	100.600
+พิษณุโลก	Phitsanulok	บางระกำ	Bang Rakam	16.758	100.117
+พิษณุโลก	Phitsanulok	บางกระทุ่ม	Bang Krathum	16.578	100.300
+พิษณุโลก	Phitsanulok	พรหมพิราม	Phrom Phiram	17.034	100.202
+พิษณุโลก	Phitsanulok	วัดโบสถ์	Wat Bot	16.981	100.332
+พิษณุโลก	Phitsanulok	วังทอง	Wang Thong	16.825	100.429
+พิษณุโลก	Phitsanulok	เนินมะปราง	Noen Maprang	16.567	100.633
+พิจิตร	Phichit	เมืองพิจิตร	Mueang Phichit	16.442	100.349
+พิจิตร	Phichit	วังทรายพูน	Wang Sai Phun	16.389	100.538
+พิจิตร	Phichit	โพธิ์ประทับช้าง	Pho Prathap Chang	16.311	100.275
+พิจิตร	Phichit	ตะพานหิน	Taphan Hin	16.221	100.420
+พิจิตร	Phichit	บางมูลนาก	Bang Mun Nak	16.028	100.379
+พิจิตร	Phichit	โพทะเล	Pho Thale	16.093	100.261
+พิจิตร	Phichit	สามง่าม	Sam Ngam	16.507	100.205
+พิจิตร	Phichit	ทับคล้อ	Tap Khlo	16.160	100.597	Thap Khlo
+พิจิตร	Phichit	สากเหล็ก	Sak Lek	16.505	100.471
+พิจิตร	Phichit	บึงนาราง	Bueng Na Rang	16.171	100.125
+พิจิตร	Phichit	ดงเจริญ	Dong Charoen	16.021	100.663
+พิจิตร	Phichit	วชิรบารมี	Wachirabarami	16.523	100.145
+เพชรบูรณ์	Phetchabun	เมืองเพชรบูรณ์	Mueang Phetchabun	16.419	101.161
+เพชรบูรณ์	Phetchabun	ชนแดน	Chon Daen	16.190	100.860
+เพชรบูรณ์	Phetchabun	หล่มสัก	Lom Sak	16.780	101.242
+เพชรบูรณ์	Phetchabun	หล่มเก่า	Lom Kao	16.886	101.229
+เพชรบูรณ์	Phetchabun	วิเชียรบุรี	Wichian Buri	15.658	101.106
+เพชรบูรณ์	Phetchabun	ศรีเทพ	Si Thep	15.452	101.067
+เพชรบูรณ์	Phetchabun	หนองไผ่	Nong Phai	15.990	101.062
+เพชรบูรณ์	Phetchabun	บึงสามพัน	Bueng Sam Phan	15.830	100.919
+เพชรบูรณ์	Phetchabun	น้ำหนาว	Nam Nao	16.768	101.669
+เพชรบูรณ์	Phetchabun	วังโป่ง	Wang Pong	16.341	100.793
+เพชรบูรณ์	Phetchabun	เขาค้อ	Khao Kho	16.658	101.022
+ราชบุรี	Ratchaburi	เมืองราชบุรี	Mueang Ratchaburi	13.537	99.817
+ราชบุรี	Ratchaburi	จอมบึง	Chom Bueng	13.620	99.592	Chom Bung
+ราชบุรี	Ratchaburi	สวนผึ้ง	Suan Phueng	13.543	99.340
+ราชบุรี	Ratchaburi	ดำเนินสะดวก	Damnoen Saduak	13.518	99.955
+ราชบุรี	Ratchaburi	บ้านโป่ง	Ban Pong	13.816	99.877
+ราชบุรี	Ratchaburi	บางแพ	Bang Phae	13.692	99.930	Bang Phrae
+ราชบุรี	Ratchaburi	โพธาราม	Photharam	13.692	99.850
+ราชบุรี	Ratchaburi	ปากท่อ	Pak Tho	13.373	99.839
+ราชบุรี	Ratchaburi	วัดเพลง	Wat Phleng	13.454	99.886
+ราชบุรี	Ratchaburi	บ้านคา	Ban Kha	13.430	99.410
+กาญจนบุรี	Kanchanaburi	เมืองกาญจนบุรี	Mueang Kanchanaburi	14.004	99.548	เมืองกาญจน์
+กาญจนบุรี	Kanchanaburi	ไทรโยค	Sai Yok	14.119	99.142
+กาญจนบุรี	Kanchanaburi	บ่อพลอย	Bo Phloi	14.325	99.515
+กาญจนบุรี	Kanchanaburi	ศรีสวัสดิ์	Si Sawat	14.599	99.114
+กาญจนบุรี	Kanchanaburi	ท่ามะกา	Tha Maka	13.921	99.766
+กาญจนบุรี	Kanchanaburi	ท่าม่วง	Tha Muang	13.961	99.641
+กาญจนบุรี	Kanchanaburi	ทองผาภูมิ	Pha Phum	14.743	98.631
+กาญจนบุรี	Kanchanaburi	สังขละบุรี	Sangkhla Buri	15.156	98.454
+กาญจนบุรี	Kanchanaburi	พนมทวน	Phanom Thuan	14.130	99.699
+กาญจนบุรี	Kanchanaburi	เลาขวัญ	Lao Khwan	14.595	99.774
+กาญจนบุรี	Kanchanaburi	ด่านมะขามเตี้ย	Dan Makham Tia	13.853	99.410
+กาญจนบุรี	Kanchanaburi	หนองปรือ	Nong Prue	14.608	99.458
+กาญจนบุรี	Kanchanaburi	ห้วยกระเจา	Huai Krachao	14.328	99.668
+สุพรรณบุรี	Suphan Buri	เมืองสุพรรณบุรี	Mueang Suphan Buri	14.474	100.122
+สุพรรณบุรี	Suphan Buri	เดิมบางนางบวช	Doem Bang Nang Buat	14.833	100.100
+สุพรรณบุรี	Suphan Buri	ด่านช้าง	Dan Chang	14.842	99.698
+สุพรรณบุรี	Suphan Buri	บางปลาม้า	Bang Pla Ma	14.396	100.159
+สุพรรณบุรี	Suphan Buri	ศรีประจันต์	Si Prachan	14.620	100.145
+สุพรรณบุรี	Suphan Buri	ดอนเจดีย์	Don Chedi	14.635	100.021
+สุพรรณบุรี	Suphan Buri	สองพี่น้อง	Song Phi Nong	14.224	100.021
+สุพรรณบุรี	Suphan Buri	สามชุก	Sam Chuk	14.758	100.090
+สุพรรณบุรี	Suphan Buri	อู่ทอง	U Thong	14.375	99.892
+สุพรรณบุรี	Suphan Buri	หนองหญ้าไซ	Nong Ya Sai	14.780	99.911
+นครปฐม	Nakhon Pathom	เมืองนครปฐม	Mueang Nakhon Pathom	13.820	100.044
+นครปฐม	Nakhon Pathom	กำแพงแสน	Kamphaeng Saen	14.000	99.990
+นครปฐม	Nakhon Pathom	นครชัยศรี	Nakhon Chai Si	13.801	100.185	Nakhon Chai
+นครปฐม	Nakhon Pathom	ดอนตูม	Don Tum	13.961	100.079
+นครปฐม	Nakhon Pathom	บางเลน	Bang Len	14.022	100.172
+นครปฐม	Nakhon Pathom	สามพราน	Sam Phran	13.727	100.215
+นครปฐม	Nakhon Pathom	พุทธมณฑล	Phutthamonthon	13.802	100.321
+สมุทรสาคร	Samut Sakhon	เมืองสมุทรสาคร	Mueang Samut Sakhon	13.548	100.274
+สมุทรสาคร	Samut Sakhon	กระทุ่มแบน	Krathum Baen	13.653	100.260
+สมุทรสาคร	Samut Sakhon	บ้านแพ้ว	Ban Phaeo	13.591	100.107
+สมุทรสงคราม	Samut Songkhram	เมืองสมุทรสงคราม	Mueang Samut Songkhram	13.415	100.003
+สมุทรสงคราม	Samut Songkhram	บางคนที	Bang Khonthi	13.469	99.940
+สมุทรสงคราม	Samut Songkhram	อัมพวา	Amphawa	13.424	99.957
+เพชรบุรี	Phetchaburi	เมืองเพชรบุรี	Mueang Phetchaburi	13.112	99.945
+เพชรบุรี	Phetchaburi	เขาย้อย	Khao Yoi	13.240	99.824
+เพชรบุรี	Phetchaburi	หนองหญ้าปล้อง	Nong Ya Plong	13.163	99.697
+เพชรบุรี	Phetchaburi	ชะอำ	Cha-am	12.800	99.967
+เพชรบุรี	Phetchaburi	ท่ายาง	Tha Yang	12.973	99.888
+เพชรบุรี	Phetchaburi	บ้านลาด	Ban Lat	13.052	99.917
+เพชรบุรี	Phetchaburi	บ้านแหลม	Ban Laem	13.205	99.980
+เพชรบุรี	Phetchaburi	แก่งกระจาน	Kaeng Krachan	12.907	99.648
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	เมืองประจวบคีรีขันธ์	Mueang Prachuap Khiri Khan	11.821	99.784	ประจวบ,Prachuap
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	กุยบุรี	Kui Buri	12.083	99.854
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	ทับสะแก	Thap Sakae	11.500	99.622
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	บางสะพาน	Bang Saphan	11.214	99.512
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	บางสะพานน้อย	Bang Saphan Noi	11.075	99.442
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	ปราณบุรี	Pran Buri	12.385	99.902
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	หัวหิน	Hua Hin	12.571	99.959
+ประจวบคีรีขันธ์	Prachuap Khiri Khan	สามร้อยยอด	Sam Roi Yot	12.271	99.872
+นครศรีธรรมราช	Nakhon Si Thammarat	เมืองนครศรีธรรมราช	Mueang Nakhon Si Thammarat	8.433	99.967	เมืองคอน
+นครศรีธรรมราช	Nakhon Si Thammarat	พรหมคีรี	Phrom Khiri	8.523	99.823
+นครศรีธรรมราช	Nakhon Si Thammarat	ลานสกา	Lan Saka	8.371	99.806
+นครศรีธรรมราช	Nakhon Si Thammarat	ฉวาง	Chawang	8.426	99.505
+นครศรีธรรมราช	Nakhon Si Thammarat	พิปูน	Phipun	8.560	99.607
+นครศรีธรรมราช	Nakhon Si Thammarat	เชียรใหญ่	Chian Yai	8.169	100.145
+นครศรีธรรมราช	Nakhon Si Thammarat	ชะอวด	Cha-uat	7.968	100.000	Chu-Uat
+นครศรีธรรมราช	Nakhon Si Thammarat	ท่าศาลา	Tha Sala	8.667	99.931
+นครศรีธรรมราช	Nakhon Si Thammarat	ทุ่งสง	Thung Song	8.165	99.680
+นครศรีธรรมราช	Nakhon Si Thammarat	นาบอน	Na Bon	8.262	99.595
+นครศรีธรรมราช	Nakhon Si Thammarat	ทุ่งใหญ่	Thung Yai	8.301	99.366
+นครศรีธรรมราช	Nakhon Si Thammarat	ปากพนัง	Pak Phanang	8.351	100.202
+นครศรีธรรมราช	Nakhon Si Thammarat	ร่อนพิบูลย์	Ron Phibun	8.179	99.854
+นครศรีธรรมราช	Nakhon Si Thammarat	สิชล	Sichon	9.011	99.901
+นครศรีธรรมราช	Nakhon Si Thammarat	ขนอม	Khanom	9.208	99.861
+นครศรีธรรมราช	Nakhon Si Thammarat	หัวไทร	Hua Sai	8.044	100.306
+นครศรีธรรมราช	Nakhon Si Thammarat	บางขัน	Bang Khan	8.027	99.474
+นครศรีธรรมราช	Nakhon Si Thammarat	ถ้ำพรรณรา	Tham Phannara	8.420	99.395
+นครศรีธรรมราช	Nakhon Si Thammarat	จุฬาภรณ์	Chulabhorn	8.076	99.869	Chulaphon
+นครศรีธรรมราช	Nakhon Si Thammarat	พระพรหม	Phra Phrom	8.339	99.901
+นครศรีธรรมราช	Nakhon Si Thammarat	นบพิตำ	Nopphitam	8.722	99.749
+นครศรีธรรมราช	Nakhon Si Thammarat	ช้างกลาง	Chang Klang	8.371	99.562
+นครศรีธรรมราช	Nakhon Si Thammarat	เฉลิมพระเกียรติ	Chaloem Phra Kiat	8.177	100.036
+กระบี่	Krabi	เมืองกระบี่	Mueang Krabi	8.073	98.911
+กระบี่	Krabi	เขาพนม	Khao Phanom	8.265	99.051
+กระบี่	Krabi	เกาะลันตา	Ko Lanta	7.534	99.086
+กระบี่	Krabi	คลองท่อม	Khlong Thom	7.938	99.145
+กระบี่	Krabi	อ่าวลึก	Ao Luek	8.378	98.721	Ao Luk
+กระบี่	Krabi	ปลายพระยา	Plai Phraya	8.533	98.864
+กระบี่	Krabi	ลำทับ	Lam Thap	8.072	99.292
+กระบี่	Krabi	เหนือคลอง	Nuea Khlong	8.071	98.999
+พังงา	Phang Nga	เมืองพังงา	Mueang Phang Nga	8.451	98.530	Phangnga
+พังงา	Phang Nga	เกาะยาว	Ko Yao	8.110	98.592
+พังงา	Phang Nga	กะปง	Kapong	8.697	98.409
+พังงา	Phang Nga	ตะกั่วทุ่ง	Takua Thung	8.384	98.451
+พังงา	Phang Nga	ตะกั่วป่า	Takua Pa	8.870	98.344
+พังงา	Phang Nga	คุระบุรี	Khura Buri	9.194	98.415
+พังงา	Phang Nga	ทับปุด	Thap Put	8.516	98.640
+พังงา	Phang Nga	ท้ายเหมือง	Thai Mueang	8.399	98.261	Thai Muang
+ภูเก็ต	Phuket	เมืองภูเก็ต	Mueang Phuket	7.891	98.398
+ภูเก็ต	Phuket	กะทู้	Kathu	7.909	98.333
+ภูเก็ต	Phuket	ถลาง	Thalang	8.032	98.334
+สุราษฎร์ธานี	Surat Thani	เมืองสุราษฎร์ธานี	Mueang Surat Thani	9.140	99.333	สุราษฎร์,Surat
+สุราษฎร์ธานี	Surat Thani	กาญจนดิษฐ์	Kanchanadit	9.166	99.470
+สุราษฎร์ธานี	Surat Thani	ดอนสัก	Don Sak	9.317	99.692
+สุราษฎร์ธานี	Surat Thani	เกาะสมุย	Ko Samui	9.536	99.936
+สุราษฎร์ธานี	Surat Thani	เกาะพะงัน	Ko Pha-ngan	9.719	99.995
+สุราษฎร์ธานี	Surat Thani	ไชยา	Chaiya	9.386	99.199
+สุราษฎร์ธานี	Surat Thani	ท่าชนะ	Tha Chana	9.572	99.166
+สุราษฎร์ธานี	Surat Thani	คีรีรัฐนิคม	Khiri Rat Nikhom	9.030	98.953
+สุราษฎร์ธานี	Surat Thani	บ้านตาขุน	Ban Ta Khun	8.904	98.885
+สุราษฎร์ธานี	Surat Thani	พนม	Phanom	8.855	98.813
+สุราษฎร์ธานี	Surat Thani	ท่าฉาง	Tha Chang	9.264	99.192
+สุราษฎร์ธานี	Surat Thani	บ้านนาสาร	Ban Na San	8.800	99.364
+สุราษฎร์ธานี	Surat Thani	บ้านนาเดิม	Ban Na Doem	8.884	99.310
+สุราษฎร์ธานี	Surat Thani	เคียนซา	Khian Sa	8.843	99.199
+สุราษฎร์ธานี	Surat Thani	เวียงสระ	Wiang Sa	8.636	99.367
+สุราษฎร์ธานี	Surat Thani	พระแสง	Phrasaeng	8.568	99.248
+สุราษฎร์ธานี	Surat Thani	พุนพิน	Phunphin	9.111	99.232
+สุราษฎร์ธานี	Surat Thani	ชัยบุรี	Chai Buri	8.462	99.076
+สุราษฎร์ธานี	Surat Thani	วิภาวดี	Vibhavadi	9.239	98.979
+ระนอง	Ranong	เมืองระนอง	Mueang Ranong	9.966	98.635
+ระนอง	Ranong	ละอุ่น	La-un	10.116	98.750
+ระนอง	Ranong	กะเปอร์	Kapoe	9.585	98.596
+ระนอง	Ranong	กระบุรี	Kra Buri	10.404	98.773
+ระนอง	Ranong	สุขสำราญ	Suk Samran	9.345	98.429
+ชุมพร	Chumphon	เมืองชุมพร	Mueang Chumphon	10.496	99.180
+ชุมพร	Chumphon	ท่าแซะ	Tha Sae	10.665	99.173
+ชุมพร	Chumphon	ปะทิว	Pathio	10.709	99.318	Pathiu
+ชุมพร	Chumphon	หลังสวน	Lang Suan	9.946	99.078
+ชุมพร	Chumphon	ละแม	Lamae	9.768	99.093
+ชุมพร	Chumphon	พะโต๊ะ	Phato	9.791	98.777
+ชุมพร	Chumphon	สวี	Sawi	10.237	99.109
+ชุมพร	Chumphon	ทุ่งตะโก	Thung Tako	10.110	99.083
+สงขลา	Songkhla	เมืองสงขลา	Mueang Songkhla	7.199	100.595
+สงขลา	Songkhla	สทิงพระ	Sathing Phra	7.473	100.439	Chathing Phra
+สงขลา	Songkhla	จะนะ	Chana	6.915	100.740
+สงขลา	Songkhla	นาทวี	Na Thawi	6.742	100.691
+สงขลา	Songkhla	เทพา	Thepha	6.829	100.964
+สงขลา	Songkhla	สะบ้าย้อย	Saba Yoi	6.617	100.952
+สงขลา	Songkhla	ระโนด	Ranot	7.778	100.321
+สงขลา	Songkhla	กระแสสินธุ์	Krasae Sin	7.615	100.328
+สงขลา	Songkhla	รัตภูมิ	Rattaphum	7.135	100.256
+สงขลา	Songkhla	สะเดา	Sadao	6.639	100.423
+สงขลา	Songkhla	หาดใหญ่	Hat Yai	7.008	100.477
+สงขลา	Songkhla	นาหม่อม	Na Mom	6.959	100.557
+สงขลา	Songkhla	ควนเนียง	Khuan Niang	7.191	100.354
+สงขลา	Songkhla	บางกล่ำ	Bang Klam	7.090	100.411
+สงขลา	Songkhla	สิงหนคร	Singhanakhon	7.239	100.553
+สงขลา	Songkhla	คลองหอยโข่ง	Khlong Hoi Khong	6.899	100.389
+สตูล	Satun	เมืองสตูล	Mueang Satun	6.623	100.067
+สตูล	Satun	ควนโดน	Khuan Don	6.788	100.078
+สตูล	Satun	ควนกาหลง	Khuan Kalong	6.845	100.071
+สตูล	Satun	ท่าแพ	Tha Phae	6.790	99.970
+สตูล	Satun	ละงู	La-ngu	6.885	99.788
+สตูล	Satun	ทุ่งหว้า	Thung Wa	7.110	99.756
+สตูล	Satun	มะนัง	Manang	6.999	99.922
+ตรัง	Trang	เมืองตรัง	Mueang Trang	7.556	99.611
+ตรัง	Trang	กันตัง	Kantang	7.405	99.516
+ตรัง	Trang	ย่านตาขาว	Yan Ta Khao	7.386	99.667
+ตรัง	Trang	ปะเหลียน	Palian	7.172	99.686
+ตรัง	Trang	สิเกา	Sikao	7.572	99.345
+ตรัง	Trang	ห้วยยอด	Huai Yot	7.789	99.635
+ตรัง	Trang	วังวิเศษ	Wang Wiset	7.736	99.399
+ตรัง	Trang	นาโยง	Na Yong	7.562	99.695
+ตรัง	Trang	รัษฎา	Ratsada	7.975	99.634
+ตรัง	Trang	หาดสำราญ	Hat Samran	7.240	99.576
+พัทลุง	Phatthalung	เมืองพัทลุง	Mueang Phatthalung	7.618	100.078
+พัทลุง	Phatthalung	กงหรา	Kong Ra	7.403	99.950
+พัทลุง	Phatthalung	เขาชัยสน	Khao Chaison	7.461	100.134
+พัทลุง	Phatthalung	ตะโหมด	Tamot	7.339	100.112
+พัทลุง	Phatthalung	ควนขนุน	Khuan Khanun	7.735	100.009
+พัทลุง	Phatthalung	ปากพะยูน	Pak Phayun	7.342	100.317
+พัทลุง	Phatthalung	ศรีบรรพต	Si Banphot	7.721	99.884
+พัทลุง	Phatthalung	ป่าบอน	Pa Bon	7.269	100.170
+พัทลุง	Phatthalung	บางแก้ว	Bang Kaeo	7.429	100.178
+พัทลุง	Phatthalung	ป่าพะยอม	Pa Phayom	7.840	99.918	ป่าพยอม
+พัทลุง	Phatthalung	ศรีนครินทร์	Srinagarindra	7.570	99.944
+ปัตตานี	Pattani	เมืองปัตตานี	Mueang Pattani	6.868	101.250
+ปัตตานี	Pattani	โคกโพธิ์	Khok Pho	6.731	101.096
+ปัตตานี	Pattani	หนองจิก	Nong Chik	6.844	101.178
+ปัตตานี	Pattani	ปะนาเระ	Panare	6.862	101.491
+ปัตตานี	Pattani	มายอ	Mayo	6.719	101.410
+ปัตตานี	Pattani	ทุ่งยางแดง	Thung Yang Daeng	6.618	101.427
+ปัตตานี	Pattani	สายบุรี	Sai Buri	6.701	101.617
+ปัตตานี	Pattani	ไม้แก่น	Mai Kaen	6.610	101.667
+ปัตตานี	Pattani	ยะหริ่ง	Yaring	6.866	101.369
+ปัตตานี	Pattani	ยะรัง	Yarang	6.760	101.293
+ปัตตานี	Pattani	กะพ้อ	Kapho	6.560	101.534
+ปัตตานี	Pattani	แม่ลาน	Mae Lan	6.661	101.240
+ยะลา	Yala	เมืองยะลา	Mueang Yala	6.540	101.281
+ยะลา	Yala	เบตง	Betong	5.774	101.072
+ยะลา	Yala	บันนังสตา	Bannang Sata	6.266	101.265
+ยะลา	Yala	ธารโต	Than To	6.167	101.180
+ยะลา	Yala	ยะหา	Yaha	6.480	101.132
+ยะลา	Yala	รามัน	Raman	6.479	101.424
+ยะลา	Yala	กาบัง	Kabang	6.415	101.055
+ยะลา	Yala	กรงปินัง	Krong Pinang	6.411	101.274	กรงปีนัง
+นราธิวาส	Narathiwat	เมืองนราธิวาส	Mueang Narathiwat	6.426	101.823
+นราธิวาส	Narathiwat	ตากใบ	Tak Bai	6.259	102.055
+นราธิวาส	Narathiwat	บาเจาะ	Bacho	6.517	101.651	Bachock,Bachoh
+นราธิวาส	Narathiwat	ยี่งอ	Yi-ngo	6.403	101.706
+นราธิวาส	Narathiwat	ระแงะ	Ra-ngae	6.297	101.728
+นราธิวาส	Narathiwat	รือเสาะ	Rueso	6.394	101.518	Ruso
+นราธิวาส	Narathiwat	ศรีสาคร	Si Sakhon	6.231	101.500
+นราธิวาส	Narathiwat	แว้ง	Waeng	5.928	101.884
+นราธิวาส	Narathiwat	สุคิริน	Sukhirin	5.939	101.771
+นราธิวาส	Narathiwat	สุไหงโก-ลก	Su-ngai Kolok	6.030	101.966	สุงไหงโก-ลก
+นราธิวาส	Narathiwat	สุไหงปาดี	Su-ngai Padi	6.086	101.880
+นราธิวาส	Narathiwat	จะแนะ	Chanae	6.099	101.694
+นราธิวาส	Narathiwat	เจาะไอร้อง	Cho-airong	6.226	101.811
