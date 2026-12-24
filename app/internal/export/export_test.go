@@ -152,7 +152,7 @@ func TestContent(t *testing.T) {
 		},
 		"transit": {
 			"วันพฤหัสบดีที่ 24 ธันวาคม พ.ศ. 2569 เวลา 09:30 น.", "เรือนและเจ้าเรือนนับจากลัคนากำเนิด",
-			"| มหาทศา | ราหู แทรกจันทร์ |", "| ทักษาจร | อายุย่าง 35 ดาวอังคาร ตกภูมิมนตรี |", "## มุมถึงดวงกำเนิด",
+			"| มหาทศา | ราหู แทรกจันทร์ |", "| ทักษาจร | อายุย่าง 35 ดาวพุธ ตกภูมิกาลกิณี |", "## มุมถึงดวงกำเนิด",
 		},
 		"scan": {"1 ม.ค. 2570 ถึง 1 ม.ค. 2571", "## ลำดับเหตุการณ์", "### มกราคม 2570", "### ธันวาคม 2570", "ย้ายจาก", "เริ่มพักร", "เลิกพักร"},
 	}
@@ -180,6 +180,37 @@ func TestContent(t *testing.T) {
 	}
 }
 
+// JSON has the poison decanates of the moving planets too, not only of the birth.
+func TestPoisonInJSON(t *testing.T) {
+	all := reports(t, Options{})
+	transit, events := all["transit"].(Transit), all["scan"].(Scan)
+	var file struct {
+		Placements []model.Placement `json:"placements"`
+		Result     model.ScanResult  `json:"result"`
+	}
+	for _, r := range []Report{transit, events} {
+		data, err := JSON(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, &file); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := file.Placements
+	for _, e := range file.Result.Events {
+		got = append(got, e.Transit)
+	}
+	if len(got) != len(transit.Placements)+len(events.Result.Events) {
+		t.Fatalf("%d placements", len(got))
+	}
+	for _, p := range got {
+		if want := chart.Poison(p.Longitude); p.Poison != want {
+			t.Errorf("%s at %v: %q, want %q", p.Body, p.Longitude, p.Poison, want)
+		}
+	}
+}
+
 // The planet table must say what the chart says, row by row.
 func TestPlanetTableMatchesChart(t *testing.T) {
 	c := chartOf(t, somying)
@@ -199,6 +230,9 @@ func TestPlanetTableMatchesChart(t *testing.T) {
 			if cells[j].Text != w {
 				t.Errorf("%s column %s = %q, want %q", p.Body, tab.Head[j], cells[j].Text, w)
 			}
+		}
+		if got, want := cells[3].Note, chart.Poison(p.Longitude); got != want {
+			t.Errorf("%s poison %q, want %q", p.Body, got, want)
 		}
 		if got := len(cells[9].List); got != len(p.Lordships) {
 			t.Errorf("%s has %d lordships, want %d", p.Body, got, len(p.Lordships))
@@ -477,7 +511,7 @@ func TestNatalShowsEverything(t *testing.T) {
 
 	// Nothing about wheels that have none.
 	c.D3.Yogas, c.D9.Yogas, c.D3.Aspects, c.D9.Aspects = nil, nil, nil, []model.Aspect{}
-	if text := md(Options{}); strings.Contains(text, "### นวางค์จักร") || strings.Contains(text, "### ตรียางค์จักร") {
+	if text := md(Options{Sections: []Section{SectionYogas, SectionAspects}}); strings.Contains(text, "### นวางค์จักร") || strings.Contains(text, "### ตรียางค์จักร") {
 		t.Error("an empty wheel has a heading")
 	}
 }

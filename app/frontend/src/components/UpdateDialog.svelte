@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte'
+  import icon from '../icon.png'
   import { app } from '../lib/app.svelte'
+  import { MAX_YEAR, MIN_YEAR, buddhist } from '../lib/time'
   import Dialog from './Dialog.svelte'
   import Problem from './Problem.svelte'
 
@@ -24,14 +26,19 @@
   }
 </script>
 
-<Dialog title="อัปเดตโปรแกรม" locked={updater.locked} onclose={() => updater.close()}>
+<!-- What the program is, and its updates, in one place. -->
+<Dialog title="เกี่ยวกับโปรแกรม" locked={updater.locked} onclose={() => updater.close()}>
   <div class="form">
+    <div class="who">
+      <img src={icon} alt="" width="56" height="56" />
+      <div><b>Aetox Astro</b><p class="mute">รุ่น {updater.version}</p></div>
+      <button type="button" class="pill" disabled={check.busy || updater.locked} onclick={() => void updater.look()}>ตรวจหารุ่นใหม่</button>
+    </div>
     <div class="look" role="status">
       {#if check.busy}
         <p class="mute">กำลังตรวจหารุ่นใหม่…</p>
       {:else if info && !info.version}
         <p><b>ใช้รุ่นล่าสุดแล้ว</b></p>
-        <p class="mute">รุ่น {info.current}</p>
       {/if}
     </div>
     <Problem text={check.error} retry={() => void updater.look()} />
@@ -70,6 +77,20 @@
       </div>
     {/if}
 
+    {#if !updater.locked}
+      <div>
+        <h3>รายละเอียด</h3>
+        <dl class="about">
+          <div><dt>ตำแหน่งดาว</dt><dd>คัมภีร์สุริยยาตร์</dd></div>
+          <div><dt>ลัคนา</dt><dd>อายนางศะลาหิรี นับหนึ่งราศีเป็นหนึ่งเรือน</dd></div>
+          <div><dt>ช่วงปี</dt><dd>พ.ศ. {buddhist(MIN_YEAR)} ถึง {buddhist(MAX_YEAR)}</dd></div>
+          {#if app.library.value}<div><dt>คลังดวง</dt><dd>{app.library.value.path}</dd></div>{/if}
+          <div><dt>อินเทอร์เน็ต</dt><dd>ใช้เมื่อค้นหาสถานที่ ตรวจหารุ่นใหม่ และอัปเดตเท่านั้น ไม่ส่งชื่อหรือดวงไปที่ใด</dd></div>
+          <div><dt>ข้อมูลและฟอนต์</dt><dd>GeoNames (CC BY 4.0) © OpenStreetMap contributors, JPL Horizons, Inter และ Noto Sans Thai (OFL 1.1)</dd></div>
+        </dl>
+      </div>
+    {/if}
+
     <div class="row end">
       {#if job.busy && !updater.installing}
         <button type="button" class="pill quiet" disabled={job.stopping} onclick={() => act(job.stop())}>{job.stopping ? 'กำลังหยุด…' : 'ยกเลิก'}</button>
@@ -88,21 +109,27 @@
 </Dialog>
 
 <style>
-  .form { display: flex; flex-direction: column; gap: 20px; }
-  dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .form { display: flex; flex-direction: column; gap: 14px; }
+  .who { display: flex; align-items: center; gap: 14px; }
+  .who img { border-radius: 13px; }
+  .who > div { flex: 1; }
+  .who b { font-size: 17px; font-weight: 600; }
+  .about dt { flex: none; width: 104px; }
+  .about dd { flex: 1; overflow-wrap: anywhere; }
+  dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   dl > div:last-child { border-bottom: 0; }
   dt { color: var(--mute); }
   dd { font-variant-numeric: tabular-nums; }
   h3 { margin-bottom: 8px; }
-  .notes { max-height: min(220px, 24vh); overflow-y: auto; padding: 14px 18px; border-radius: 16px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .notes { max-height: min(220px, 24vh); overflow-y: auto; padding: 10px 14px; border-radius: 12px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
   .outcome { display: flex; flex-direction: column; gap: 12px; }
-  .warn { padding: 14px 18px; border-radius: 16px; background: var(--bg); }
+  .warn { padding: 10px 14px; border-radius: 12px; background: var(--bg); }
   .load { display: flex; align-items: center; gap: 14px; }
   .percent { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
   .track { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
   .track > span { display: block; height: 100%; border-radius: 99px; background: var(--ink); }
-  .look:not(:has(p)) { margin-bottom: -20px; } /* empty, but always there for screen readers */
+  .look:not(:has(p)) { margin-bottom: -14px; } /* empty, but always there for screen readers */
   .outcome { scroll-margin-bottom: 96px; } /* the height of the buttons that stay below */
   /* Always in reach, as in the export dialog. */
-  .end { position: sticky; bottom: calc(-1 * clamp(20px, 3vw, 36px)); justify-content: flex-end; margin: 0 -8px calc(-1 * clamp(20px, 3vw, 36px)); padding: 12px 8px 20px; background: var(--panel); }
+  .end { position: sticky; bottom: -20px; justify-content: flex-end; margin: 0 -8px -20px; padding: 10px 8px 20px; background: var(--panel); }
 </style>

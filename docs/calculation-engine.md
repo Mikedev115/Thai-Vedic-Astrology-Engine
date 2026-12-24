@@ -7,6 +7,7 @@ Code: `app/internal/engine`. Standard library only.
 | `Moment(BirthData)` | Local birth time to UTC, with errors `ErrDate`, `ErrNoSuchTime`, `ErrTimezone`, `ErrPlace`, `ErrRange` |
 | `Positions(time)` | Ten bodies in `model.Planets` order, by the Suriyayat rules |
 | `Lagna(time, lat, lon)` | Ascendant, Lahiri ayanamsa |
+| `Extras(time, lat, lon)` | Neptune, Pluto and the tenth lagna, astronomical, Lahiri ayanamsa |
 
 Years 1600 to 2400 CE are accepted (Gregorian calendar). This also catches a Buddhist year typed by mistake.
 
@@ -65,6 +66,14 @@ Meeus, *Astronomical Algorithms*: sidereal time (12.4), ascendant (chapter 14), 
 
 The lagna is astronomical Lahiri and the planets are Suriyayat, as the owner decided. The two zodiacs differ by about a quarter of a degree at the Sun.
 
+## Neptune, Pluto and the tenth lagna
+
+Suriyayat has no rule for them, so they are astronomical, in the Lahiri zodiac of the lagna.
+
+- **Neptune and Pluto**: `outer.tsv` holds their positions from the Sun every 500 days, from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) (system barycentres 8 and 9). The program interpolates it (Lagrange, six rows), takes off the Earth of Standish's [approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) (table 2a), and adds light time, aberration and precession (Meeus, chapters 21 and 23).
+- **Tenth lagna (ทศมลัคนา)**: the point of the ecliptic on the meridian (Meeus, chapter 14), from the same sidereal time as the lagna.
+- They are read only in birth charts. The transit search and the transit wheel keep the ten Suriyayat bodies.
+
 ## Accuracy
 
 Against published Suriyayat values:
@@ -77,6 +86,8 @@ Against published Suriyayat values:
 | Retrograde flag, each day of 2023-2029, against MyHora's periods | 99.1% of planet-days equal; the rest are close to stations |
 
 Lagna against Swiss Ephemeris, 18 places and dates in 1700-2390: largest difference 0.0023°.
+
+Neptune and Pluto against JPL Horizons, 40 dates in 1600-2400 that are not rows of the table: largest difference 1.5″ and 0.8″ (`TestOuterPlanetsAgainstHorizons`).
 
 ### Suriyayat against the real sky
 

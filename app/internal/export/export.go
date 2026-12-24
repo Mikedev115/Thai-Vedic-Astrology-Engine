@@ -258,6 +258,14 @@ func checkChart(c model.Chart) error {
 				return err
 			}
 		}
+		for i, p := range d.Extras {
+			if i >= len(model.Extras) || p.Body != model.Extras[i] {
+				return badInput(fmt.Errorf("%s does not belong to the extra points of %s", p.Body, d.Name))
+			}
+			if err := checkPlacement(p); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

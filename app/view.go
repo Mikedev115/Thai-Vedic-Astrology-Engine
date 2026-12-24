@@ -1,6 +1,8 @@
 package main
 
 import (
+	"slices"
+
 	"aetoxastro/internal/chart"
 	"aetoxastro/internal/export"
 	"aetoxastro/internal/model"
@@ -41,7 +43,7 @@ func allNames() Names {
 	for i := 1; i <= 9; i++ { // they repeat after nine
 		n.Rerks = append(n.Rerks, chart.RerkName(i))
 	}
-	for _, body := range append([]model.Body{model.Lagna}, model.Planets...) {
+	for _, body := range slices.Concat([]model.Body{model.Lagna}, model.Planets, model.Extras) {
 		n.Bodies[body], n.Numerals[body] = chart.BodyName(body), chart.Numeral(body)
 	}
 	return n

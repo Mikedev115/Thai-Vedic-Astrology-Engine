@@ -389,6 +389,23 @@ func TestAt(t *testing.T) {
 	}
 }
 
+func TestPathStaysInsideTheEngine(t *testing.T) {
+	day := 24 * time.Hour
+	for _, from := range []time.Time{date(1590, 1, 1), date(2400, 12, 1)} {
+		path, err := Path(from, 10*day, 500)
+		if err != nil || len(path) != 500 {
+			t.Fatalf("%s: %d moments, %v", from, len(path), err)
+		}
+		for _, p := range path {
+			for _, x := range p {
+				if x < 0 || x >= 360 {
+					t.Fatalf("%s: longitude %v", from, x)
+				}
+			}
+		}
+	}
+}
+
 func BenchmarkFourBodies10Years(b *testing.B) {
 	for b.Loop() {
 		if _, err := Run(context.Background(), request(date(2025, 1, 1), date(2035, 1, 1), model.Jupiter, model.Saturn, model.Rahu, model.Uranus), nil); err != nil {

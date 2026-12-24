@@ -10,6 +10,7 @@ import (
 	"aetoxastro/internal/chart"
 	"aetoxastro/internal/model"
 	"aetoxastro/internal/taksa"
+	"aetoxastro/internal/view"
 )
 
 // document is a report before it becomes HTML or Markdown. All text in it is
@@ -168,7 +169,9 @@ func planetTable(d1, d3, d9 []model.Placement, o Options) table {
 	}{
 		{ColumnD1, "ราศี", func(p model.Placement) cell { return text(chart.SignName(p.Sign)) }},
 		{ColumnDegrees, "องศา", func(p model.Placement) cell { return text(degrees(p.DegreeInSign)) }},
-		{ColumnD3, "ตรียางค์", func(p model.Placement) cell { return text(chart.SignName(s3[p.Body])) }},
+		{ColumnD3, "ตรียางค์", func(p model.Placement) cell {
+			return cell{Text: chart.SignName(s3[p.Body]), Note: p.Poison}
+		}},
 		{ColumnD9, "นวางค์", func(p model.Placement) cell { return text(chart.SignName(s9[p.Body])) }},
 		{ColumnNakshatra, "นักษัตร", func(p model.Placement) cell { return text(chart.NakshatraName(p.Nakshatra)) }},
 		{ColumnNakshatra, "ฤกษ์", func(p model.Placement) cell { return text(chart.RerkName(p.Nakshatra)) }},
@@ -199,6 +202,45 @@ func planetTable(d1, d3, d9 []model.Placement, o Options) table {
 
 func natalTable(c model.Chart, o Options) table {
 	return planetTable(c.D1.Placements, c.D3.Placements, c.D9.Placements, o)
+}
+
+// wheelTables shows D1, D3 and D9 body by body: the house, its lords and the
+// standard in that wheel.
+func wheelTables(c model.Chart) table {
+	t := table{Class: "wheel-tables", Head: []string{"ดาว", "ราศี", "ภพ", "เจ้าเรือนภพนั้น", "สถานะ"}}
+	v := view.TablesOf(c)
+	for _, w := range []struct {
+		title string
+		view.WheelTable
+	}{{"ราศีจักร", v.D1}, {"ตรียางค์จักร", v.D3}, {"นวางค์จักร", v.D9}} {
+		g := group{Title: w.title}
+		for _, r := range w.Rows {
+			status := make([]string, len(r.Status))
+			for i, m := range r.Status {
+				status[i] = m.Text
+			}
+			g.Rows = append(g.Rows, row{Cells: []cell{
+				{Badge: r.Numeral, Text: r.Name}, {Text: r.Sign, Note: strings.TrimSpace(r.Degree + r.Poison)},
+				text(fmt.Sprintf("%d %s", r.House, r.HouseName)), text(strings.Join(r.Lords, "/")), list(status),
+			}})
+		}
+		t.Groups = append(t.Groups, g)
+	}
+	return t
+}
+
+// houseTable lists the sign and the lords of the twelve houses of D1, D3 and D9.
+func houseTable(c model.Chart) table {
+	t := table{Class: "houses", Head: []string{"ภพ", "ราศีจักร", "ตรียางค์จักร", "นวางค์จักร"}}
+	v := view.TablesOf(c)
+	for i, h := range v.D1.Houses {
+		cells := []cell{text(fmt.Sprintf("%d %s", h.House, h.Name))}
+		for _, w := range []view.WheelTable{v.D1, v.D3, v.D9} {
+			cells = append(cells, cell{Text: w.Houses[i].Sign, Note: strings.Join(w.Houses[i].Lords, "/")})
+		}
+		t.add(cells...)
+	}
+	return t
 }
 
 // personFacts describes a birth. The full name is here; headings may shorten it.

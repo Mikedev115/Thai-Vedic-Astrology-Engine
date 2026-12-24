@@ -169,15 +169,15 @@
 </Dialog>
 
 <style>
-  .form { display: flex; flex-direction: column; gap: 20px; }
+  .form { display: flex; flex-direction: column; gap: 16px; }
   .part, legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 16px; }
-  .checks label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
-  .checks input { width: 20px; height: 20px; margin: 0; flex: none; }
-  .done { padding: 16px 18px; border-radius: 16px; background: var(--bg); }
+  .checks label { display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer; }
+  .checks input { width: 16px; height: 16px; margin: 0; flex: none; }
+  .done { padding: 12px 14px; border-radius: 12px; background: var(--bg); }
   .outcome { scroll-margin-bottom: 96px; } /* the height of the buttons that stay below */
-  .path { margin: 4px 0 14px; overflow-wrap: anywhere; }
+  .path { margin: 4px 0 10px; overflow-wrap: anywhere; }
   .done .pill { background: var(--panel); }
   /* Always in reach, also when a low window makes the dialog scroll. */
-  .end { position: sticky; bottom: calc(-1 * clamp(20px, 3vw, 36px)); justify-content: flex-end; margin: 0 -8px calc(-1 * clamp(20px, 3vw, 36px)); padding: 12px 8px 20px; background: var(--panel); }
+  .end { position: sticky; bottom: -20px; justify-content: flex-end; margin: 0 -8px -20px; padding: 10px 8px 20px; background: var(--panel); }
 </style>

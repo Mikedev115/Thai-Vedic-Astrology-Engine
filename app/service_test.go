@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -19,6 +20,7 @@ import (
 	"aetoxastro/internal/model"
 	"aetoxastro/internal/scan"
 	"aetoxastro/internal/store"
+	"aetoxastro/internal/view"
 )
 
 // Everyone here is invented. The first moment is one of those compared with
@@ -152,14 +154,19 @@ func TestNames(t *testing.T) {
 			t.Errorf("%s: %q %q", b, n.Numerals[b], n.Bodies[b])
 		}
 	}
-	if n.Numerals[model.Lagna] != "ลั" || len(n.Bodies) != 11 || len(n.Numerals) != 11 {
+	if n.Numerals[model.Lagna] != "ลั" || len(n.Bodies) != 14 || len(n.Numerals) != 14 {
 		t.Errorf("bodies %v, numerals %v", n.Bodies, n.Numerals)
+	}
+	for i, b := range model.Extras {
+		if want := []string{"น", "พ", "ท"}[i]; n.Numerals[b] != want || n.Bodies[b] == "" {
+			t.Errorf("%s: %q %q", b, n.Numerals[b], n.Bodies[b])
+		}
 	}
 	checkFilled(t, "Names", n)
 }
 
-// The marks are worked out by hand from the MyHora longitudes and the table of
-// standards on th.wikipedia.org "โหราศาสตร์ไทย".
+// The longitudes are those of MyHora. The marks are worked out by hand from them
+// and the owner's table of standards, which is not the one MyHora uses.
 func TestRowsAgainstMyHora(t *testing.T) {
 	a, _ := testApp(t)
 	v, err := a.Read(somchai)
@@ -170,14 +177,14 @@ func TestRowsAgainstMyHora(t *testing.T) {
 		"ลั ลัคนา กุมภ์ 29°58′ ตนุ:",
 		"๑ อาทิตย์ กุมภ์ 25°57′ ตนุ: ประ/weak ตนุเศษ/plain เรือนเกณฑ์/plain",
 		"๒ จันทร์ พิจิก 11°19′ กัมมะ: นิจ/weak เรือนเกณฑ์/plain",
-		"๓ อังคาร ธนู 17°40′ ลาภะ: อุจจาวิลาส/strong",
-		"๔ พุธ กุมภ์ 1°17′ ตนุ: จุลจักร/plain เทวีโชค/plain เรือนเกณฑ์/plain",
+		"๓ อังคาร ธนู 17°40′ ลาภะ:",
+		"๔ พุธ กุมภ์ 1°17′ ตนุ: เรือนเกณฑ์/plain",
 		"๕ พฤหัสบดี เมษ 6°54′ สหัชชะ: ราชาโชค/strong",
-		"๖ ศุกร์ เมษ 8°39′ สหัชชะ: อุจจาภิมุข/strong ประ/weak",
-		"๗ เสาร์ ธนู 4°39′ ลาภะ:",
+		"๖ ศุกร์ เมษ 8°39′ สหัชชะ: ประ/weak",
+		"๗ เสาร์ ธนู 4°39′ ลาภะ: มหาจักร/strong",
 		"๘ ราหู กุมภ์ 29°12′ ตนุ: เกษตร/strong ตนุลัคน์/plain เรือนเกณฑ์/plain",
 		"๙ เกตุ สิงห์ 4°28′ ปัตนิ: เรือนเกณฑ์/plain",
-		"๐ มฤตยู ธนู 0°10′ ลาภะ:",
+		"๐ มฤตยู ธนู 0°10′ ลาภะ: มหาจักร (Modern)/strong",
 	}
 	if len(v.Rows) != len(want) {
 		t.Fatalf("%d rows", len(v.Rows))
@@ -197,6 +204,15 @@ func TestRowsAgainstMyHora(t *testing.T) {
 	if sun.Nakshatra != "บุรพภัทรบท" || sun.Rerk != "เพชฌฆาต" || sun.Pada != 2 || sun.Drekkana != "ตุลย์" || sun.Navamsa != "พฤษภ" {
 		t.Errorf("Sun: %+v", sun)
 	}
+	for body, want := range map[model.Body]string{ // Aries 6°54′, Sagittarius 0°10′, Aquarius 25°57′ and 29°12′
+		model.Jupiter: "พิษนาค", model.Uranus: "พิษนาค", model.Sun: "", model.Rahu: "",
+	} {
+		for _, r := range v.Rows {
+			if r.Body == body && r.Poison != want {
+				t.Errorf("%s: poison %q, want %q", body, r.Poison, want)
+			}
+		}
+	}
 	if len(sun.Lordships) != 1 || sun.Lordships[0] != "ปัตนิ" {
 		t.Errorf("Sun rules %v", sun.Lordships)
 	}
@@ -204,6 +220,48 @@ func TestRowsAgainstMyHora(t *testing.T) {
 		t.Errorf("tanuset %+v, %d life periods", v.TanuSet, len(v.LifePeriods))
 	}
 	checkFilled(t, "Read", v)
+}
+
+// Every wheel as a table, checked by hand from the longitudes above.
+func TestWheelTables(t *testing.T) {
+	a, _ := testApp(t)
+	v, err := a.Read(somchai)
+	if err != nil {
+		t.Fatal(err)
+	}
+	line := func(r view.WheelRow) string {
+		out := fmt.Sprintf("%s %s %s %d %s %s:", r.Name, r.Sign, r.Degree, r.House, r.HouseName, strings.Join(r.Lords, "/"))
+		for _, m := range r.Status {
+			out += " " + m.Text
+		}
+		return strings.TrimSpace(out + " " + r.Poison)
+	}
+	find := func(w view.WheelTable, b model.Body) string {
+		if len(w.Rows) != 14 || len(w.Houses) != 12 {
+			t.Fatalf("%d rows, %d houses", len(w.Rows), len(w.Houses))
+		}
+		return line(w.Rows[slices.IndexFunc(w.Rows, func(r view.WheelRow) bool { return r.Body == b })])
+	}
+	for _, c := range []struct{ got, want string }{
+		{find(v.Tables.D1, model.Lagna), "ลัคนา กุมภ์ 29°58′ 1 ตนุ เสาร์/ราหู:"},
+		{find(v.Tables.D1, model.Mercury), "พุธ กุมภ์ 1°17′ 1 ตนุ เสาร์/ราหู: ปกติ"},
+		{find(v.Tables.D1, model.Uranus), "มฤตยู ธนู 0°10′ 11 ลาภะ พฤหัสบดี: มหาจักร (Modern)"},
+		// 6°54′ Aries is the first drekkana and the third navamsa.
+		{find(v.Tables.D3, model.Jupiter), "พฤหัสบดี เมษ  7 ปัตนิ อังคาร: ราชาโชค พิษนาค"},
+		{find(v.Tables.D9, model.Jupiter), "พฤหัสบดี เมถุน  1 ตนุ พุธ: ประ จุลจักร"},
+	} {
+		if c.got != c.want {
+			t.Errorf("got  %s\nwant %s", c.got, c.want)
+		}
+	}
+	if h := v.Tables.D1.Houses[1]; h.House != 2 || h.Name != "กดุมภะ" || h.Sign != "มีน" || !slices.Equal(h.Lords, []string{"พฤหัสบดี"}) {
+		t.Errorf("second house %+v", h)
+	}
+	for _, w := range []view.WheelTable{v.Tables.D1, v.Tables.D3, v.Tables.D9} {
+		if tenth := w.Rows[13]; tenth.Body != model.Tenth || len(tenth.Status) != 0 {
+			t.Errorf("tenth lagna %+v", tenth)
+		}
+	}
 }
 
 func TestRetrogradeAndCombustMarks(t *testing.T) {
@@ -233,8 +291,8 @@ func TestRetrogradeAndCombustMarks(t *testing.T) {
 			t.Errorf("%s: %s", b, got)
 		}
 	}
-	// Mars at 0°42′ Cancer, three degrees from the Sun.
-	if got := marksOf(1953, 7, 20, 14, 30, model.Mars); !strings.HasPrefix(got, "นิจ/weak ดับ/weak") {
+	// Mars at 0°42′ Cancer, three degrees from the Sun, in Cancer in D9 too.
+	if got := marksOf(1953, 7, 20, 14, 30, model.Mars); !strings.HasPrefix(got, "นิจ/weak วรโคตม/strong ดับ/weak") {
 		t.Errorf("Mars in July 1953: %s", got)
 	}
 }
@@ -362,6 +420,10 @@ func TestPlaces(t *testing.T) {
 	if err != nil || len(got) == 0 || got[0] != (Place{"เมืองเชียงใหม่", "เชียงใหม่", 18.79, 98.985, "Asia/Bangkok"}) {
 		t.Errorf("%+v, %v", got, err)
 	}
+	all, err := a.AllPlaces()
+	if err != nil || len(all) != 928 || all[0].Province != "กรุงเทพมหานคร" {
+		t.Errorf("%d places, %v", len(all), err)
+	}
 	if got, err := a.Places("ไม่มีที่นี่"); err != nil || got == nil || len(got) != 0 {
 		t.Errorf("%+v, %v", got, err)
 	}
@@ -471,6 +533,72 @@ func TestScan(t *testing.T) {
 	a.CancelScan() // nothing runs; must not stop the next one
 	if _, err := a.Scan(model.ScanRequest{Natal: somchai, From: morning, To: morning.AddDate(0, 2, 0), Bodies: []model.Body{model.Sun}}); err != nil {
 		t.Error(err)
+	}
+}
+
+// The sky without anybody's chart: the same positions, and nothing that needs a
+// lagna.
+func TestSky(t *testing.T) {
+	a, d := testApp(t)
+	sky, err := a.SkyAt(morning)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkFilled(t, "SkyAt", sky)
+	natal, err := a.TransitAt(somchai, morning)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range sky.Placements {
+		if p.House != 0 || len(p.Lordships) != 0 {
+			t.Errorf("%s has a house without a lagna", p.Body)
+		}
+		if p.Position != natal.Placements[i].Position || p.Nakshatra != natal.Placements[i].Nakshatra {
+			t.Errorf("%s: %+v, with a chart %+v", p.Body, p, natal.Placements[i])
+		}
+	}
+
+	path, err := a.SkyPath(morning.Add(-time.Hour), 60, 3)
+	if err != nil || len(path) != 3 {
+		t.Fatalf("%v, %v", path, err)
+	}
+	for i, p := range sky.Placements {
+		if path[1][i] != p.Longitude {
+			t.Errorf("%s: %v on the path, %v in the sky", p.Body, path[1][i], p.Longitude)
+		}
+	}
+	for _, bad := range [][2]int{{0, 3}, {60, 0}, {60, maxPath + 1}} {
+		if _, err := a.SkyPath(morning, bad[0], bad[1]); err == nil {
+			t.Errorf("%v is accepted", bad)
+		}
+	}
+
+	to := morning.AddDate(0, 1, 0)
+	events, err := a.SkyEvents(morning, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkFilled(t, "SkyEvents", events)
+	r, err := a.Scan(model.ScanRequest{Natal: somchai, From: morning, To: to, Bodies: model.Planets})
+	if err != nil || len(events) == 0 || len(events) != len(r.Events) {
+		t.Fatalf("%d events, %d with a chart, %v", len(events), len(r.Events), err)
+	}
+	for i, e := range events {
+		if x := r.Events[i]; e.Kind != x.Kind || e.Body != x.Body || !e.Time.Equal(x.Time) || e.ToSign != x.ToSign {
+			t.Errorf("%+v, with a chart %+v", e, x)
+		}
+	}
+	d.events = nil
+	if _, err := a.SkyEvents(morning, morning.AddDate(3, 0, 0)); err == nil {
+		t.Error("three years are accepted")
+	}
+	if len(d.events) != 0 {
+		t.Error("SkyEvents tells its progress")
+	}
+	// Scan can go without a chart too.
+	r, err = a.Scan(model.ScanRequest{From: morning, To: to, Bodies: model.Planets})
+	if err != nil || len(r.Events) != len(events) {
+		t.Errorf("%d events, %v", len(r.Events), err)
 	}
 }
 

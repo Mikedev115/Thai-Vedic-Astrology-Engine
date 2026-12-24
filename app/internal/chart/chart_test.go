@@ -189,7 +189,7 @@ func TestEveryLongitude(t *testing.T) {
 				ruled = append(ruled, x.Lordships...)
 			}
 			slices.Sort(ruled)
-			if !slices.Equal(ruled, []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}) {
+			if !slices.Equal(slices.Compact(ruled), []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}) {
 				t.Fatalf("%v %s: houses ruled = %v", lon, d.Name, ruled)
 			}
 		}
@@ -208,7 +208,7 @@ func TestDivisionsHaveTheirOwnReading(t *testing.T) {
 	}{
 		{c.D1, 1, 5, []int{5}, []string{Kaset, Moola}},
 		{c.D3, 5, 1, []int{1}, []string{Kaset}},
-		{c.D9, 5, 10, []int{1}, []string{UjPhimuk}},
+		{c.D9, 5, 10, []int{1}, []string{}},
 	} {
 		s := get(t, w.d, model.Sun)
 		if w.d.LagnaSign != w.lagna || s.House != w.house || !slices.Equal(s.Lordships, w.rules) || !slices.Equal(s.Dignities, w.dignity) {
@@ -236,8 +236,48 @@ func TestVargottama(t *testing.T) {
 		if got := slices.Contains(get(t, c.D9, b).Dignities, Vargottama); got != want {
 			t.Errorf("%s vargottama = %v", b, got)
 		}
-		if slices.Contains(get(t, c.D1, b).Dignities, Vargottama) {
-			t.Errorf("%s: vargottama belongs to D9", b)
+		if got := slices.Contains(get(t, c.D1, b).Dignities, Vargottama); got != want {
+			t.Errorf("%s vargottama in D1 = %v", b, got)
+		}
+		if slices.Contains(get(t, c.D3, b).Dignities, Vargottama) {
+			t.Errorf("%s: vargottama does not belong to D3", b)
+		}
+	}
+}
+
+func TestExtras(t *testing.T) {
+	c := mustBuild(t, 15, spread(nil)) // lagna in Aries, D3 Leo, D9 Leo
+	extras := []model.Position{{Body: model.Neptune, Longitude: 270}, {Body: model.Pluto, Longitude: 125}, {Body: model.Tenth, Longitude: 285}}
+	got, err := WithExtras(c, extras)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []struct {
+		d            model.Division
+		signs, house [3]int
+	}{
+		{got.D1, [3]int{10, 5, 10}, [3]int{10, 5, 10}},
+		{got.D3, [3]int{10, 5, 2}, [3]int{6, 1, 10}},
+		{got.D9, [3]int{10, 2, 2}, [3]int{6, 10, 10}},
+	} {
+		for i, p := range w.d.Extras {
+			if p.Body != model.Extras[i] || p.Sign != w.signs[i] || p.House != w.house[i] {
+				t.Errorf("%s %s: sign %d, house %d", w.d.Name, p.Body, p.Sign, p.House)
+			}
+		}
+	}
+	if d := got.D1.Extras[0].Dignities; !slices.Equal(d, []string{Uj, Vargottama}) {
+		t.Errorf("Neptune at 0° Capricorn: %v", d)
+	}
+	// Nothing else changes, and the input stays as it was.
+	got.D1.Extras, got.D3.Extras, got.D9.Extras = []model.Placement{}, []model.Placement{}, []model.Placement{}
+	if !reflect.DeepEqual(got, c) {
+		t.Error("the extra points changed the chart")
+	}
+	extras[1].Longitude = 360
+	for _, bad := range [][]model.Position{nil, extras, {extras[1], extras[0], extras[2]}} {
+		if _, err := WithExtras(c, bad); err == nil {
+			t.Errorf("%v was accepted", bad)
 		}
 	}
 }
@@ -274,7 +314,7 @@ func TestNames(t *testing.T) {
 	for i := 1; i <= 27; i++ {
 		check(NakshatraName(i))
 	}
-	for _, b := range append([]model.Body{model.Lagna}, model.Planets...) {
+	for _, b := range append(append([]model.Body{model.Lagna}, model.Planets...), model.Extras...) {
 		check(BodyName(b))
 	}
 	if SignName(0)+SignName(13)+HouseName(-1)+NakshatraName(28)+BodyName("x")+string(SignLord(0)) != "" {

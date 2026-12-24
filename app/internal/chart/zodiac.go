@@ -2,6 +2,7 @@ package chart
 
 import (
 	"math"
+	"slices"
 
 	"aetoxastro/internal/model"
 )
@@ -75,8 +76,8 @@ func separation(a, b float64) float64 {
 	return d
 }
 
-// signLords is the Thai rulership: Rahu rules Aquarius, Saturn only Capricorn.
-// Ketu and Uranus rule nothing.
+// signLords is the lord of each sign for the rules that need exactly one, such as
+// ตนุเศษ and the yogas: Rahu for Aquarius. Ketu and Uranus rule nothing.
 var signLords = [12]model.Body{
 	model.Mars, model.Venus, model.Mercury, model.Moon, model.Sun, model.Mercury,
 	model.Venus, model.Mars, model.Jupiter, model.Saturn, model.Rahu, model.Jupiter,
@@ -90,11 +91,26 @@ func SignLord(sign int) model.Body {
 	return signLords[sign-1]
 }
 
+// SignLords returns every ruler of sign 1-12: Saturn and Rahu for Aquarius, one
+// planet for the others, none when out of range.
+func SignLords(sign int) []model.Body {
+	switch b := SignLord(sign); b {
+	case "":
+		return nil
+	case model.Rahu:
+		return []model.Body{model.Saturn, model.Rahu}
+	default:
+		return []model.Body{b}
+	}
+}
+
+func rules(b model.Body, sign int) bool { return slices.Contains(SignLords(sign), b) }
+
 // lordships lists the houses a body rules, in ascending order.
 func lordships(b model.Body, lagnaSign int) []int {
 	houses := []int{}
 	for h := 1; h <= 12; h++ {
-		if signLords[mod12(lagnaSign+h-2)] == b {
+		if rules(b, mod12(lagnaSign+h-2)+1) {
 			houses = append(houses, h)
 		}
 	}

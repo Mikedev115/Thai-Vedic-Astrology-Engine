@@ -12,8 +12,8 @@
 
 <style>
   .problem {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 18px; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    padding: 10px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600;
   }
-  p { min-width: 0; overflow-wrap: anywhere; }
+  p { overflow-wrap: anywhere; }
 </style>

@@ -82,6 +82,16 @@ func parse(data string) ([]entry, error) {
 	return list, nil
 }
 
+// All lists every place of Thailand, province by province in the order of the
+// file, the capital district of each first.
+func All() []Place {
+	out := make([]Place, 0, len(entries()))
+	for _, e := range entries() {
+		out = append(out, e.Place)
+	}
+	return out
+}
+
 // Search finds places of Thailand by district or province, in Thai or English,
 // best match first. An empty query finds nothing.
 func Search(query string, limit int) []Place {

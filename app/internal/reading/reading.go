@@ -29,6 +29,13 @@ func Of(b model.BirthData) (model.Chart, error) {
 	if err != nil {
 		return model.Chart{}, err
 	}
+	extras, err := engine.Extras(moment, b.Lat, b.Lon)
+	if err != nil {
+		return model.Chart{}, err
+	}
+	if c, err = chart.WithExtras(c, extras); err != nil {
+		return model.Chart{}, err
+	}
 	loc, err := time.LoadLocation(b.Timezone)
 	if err != nil {
 		return model.Chart{}, fmt.Errorf("reading: timezone: %w", err)

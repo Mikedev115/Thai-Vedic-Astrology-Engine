@@ -5,167 +5,122 @@ import { mkdirSync } from 'node:fs'
 import { createServer } from 'vite'
 
 const [folder, only = ''] = process.argv.slice(2)
-const server = await createServer({ server: { port: 5212 }, logLevel: 'error' })
+const server = await createServer({ server: { port: 5212, hmr: false, watch: null }, logLevel: 'error' })
 await server.listen()
 const base = server.resolvedUrls.local[0]
 mkdirSync(folder, { recursive: true })
 const browser = await chromium.launch({ channel: 'msedge' })
 const NOW = new Date('2026-12-24T06:17:00Z')
 
-const sizes = { s: [960, 640], m: [1440, 900], l: [1920, 1080] }
-const visible = (page) => page.locator('[data-screen]:not([hidden])')
+const sizes = { s: [960, 640], m: [1280, 820], l: [1920, 1080] }
 const nav = (page, name) => page.getByRole('navigation').getByRole('button', { name }).click()
-const open = async (page, name) => {
-  await nav(page, 'คลังดวง')
-  await visible(page).getByRole('button', { name }).first().click()
-  await visible(page).locator('table').first().waitFor()
+const library = async (page) => {
+  const button = page.locator('#open-library')
+  if (await button.isVisible() && await button.getAttribute('aria-expanded') === 'false') await button.click()
 }
+const open = async (page, name, screen = 'ดวงกำเนิด') => {
+  await nav(page, screen)
+  await library(page)
+  await page.locator('aside button.open', { hasText: name }).click()
+}
+const tab = (page, name) => page.locator('.panel').getByRole('radio', { name }).check({ force: true })
 
 const views = {
-  start: async () => {},
-  update: async (page) => {
-    await visible(page).getByLabel('วันที่').fill('5')
-    await page.locator('header .version').click()
-    await page.locator('[data-update]').waitFor()
-  },
-  form: async (page) => {
-    const s = visible(page)
-    await s.getByLabel('ชื่อ', { exact: true }).fill('ตัวอย่าง')
-    await s.getByLabel('วันที่').fill('31')
-    await s.getByLabel('เดือน').selectOption('2')
-    await s.getByLabel('ปี พ.ศ.').fill('1992')
-    await s.getByLabel('ชั่วโมง').fill('25')
-    await s.getByRole('button', { name: 'คำนวณดวง' }).click()
-    await s.getByLabel('สถานที่เกิด').fill('เมือง')
-    await page.waitForTimeout(300)
-  },
-  natal: async (page) => open(page, /ตัวอย่าง ก/),
-  picked: async (page) => {
-    await open(page, /ตัวอย่าง ก/)
-    await page.locator('[data-badge="nMars"]').click()
-  },
-  crowd: async (page) => open(page, /ดาวรวมกลุ่ม/),
-  long: async (page) => { await open(page, /ปิ่น/); await visible(page).getByRole('button', { name: 'แก้ไขข้อมูลเกิด' }).click() },
-  compare: async (page) => {
-    await nav(page, 'ดวงสมพงษ์')
-    const pick = visible(page).locator('section.tile')
-    await pick.nth(0).getByRole('button', { name: /ตัวอย่าง ก/ }).click()
-    await pick.nth(1).getByRole('button', { name: /ปิ่น/ }).click()
-    await visible(page).locator('table').first().waitFor()
-  },
-  pickers: async (page) => {
-    await nav(page, 'ดวงสมพงษ์')
-    await page.waitForTimeout(300)
-    await visible(page).getByRole('radio', { name: 'กรอกเอง' }).nth(1).click()
-  },
-  transit: async (page) => { await open(page, /ตัวอย่าง ก/); await nav(page, 'ดาวจร'); await visible(page).locator('table').first().waitFor() },
-  transitcrowd: async (page) => {
-    await open(page, /ดาวรวมกลุ่ม/); await nav(page, 'ดาวจร')
-    await visible(page).locator('table').first().waitFor()
-    const f = visible(page).locator('fieldset:has([data-part=year])').first()
-    await f.locator('[data-part=year]').fill('2505'); await f.locator('[data-part=month]').selectOption('2'); await f.locator('[data-part=day]').fill('5')
-    await page.waitForTimeout(500)
-  },
-  scan: async (page) => {
-    await open(page, /ตัวอย่าง ก/); await nav(page, 'ดาวจร')
-    await visible(page).getByRole('radio', { name: 'ค้นหาเหตุการณ์' }).click()
-    await visible(page).getByRole('button', { name: 'เริ่มค้นหา' }).click()
-    await visible(page).getByText(/^พบ/).waitFor()
-  },
-  taksa: async (page) => { await open(page, /ตัวอย่าง ข/); await nav(page, 'ทักษา'); await page.waitForTimeout(400) },
-  library: async (page) => {
-    await nav(page, 'คลังดวง')
-    await visible(page).getByRole('button', { name: /ค้นหาข้อมูลเดิม/ }).click()
-    await visible(page).getByRole('button', { name: 'นำเข้า', exact: true }).click()
-    await visible(page).getByText('มีอยู่แล้ว').waitFor()
-  },
-  damaged: async (page) => {
-    await nav(page, 'คลังดวง')
-    await visible(page).getByRole('heading', { name: 'ไฟล์คลังดวงเสียหาย' }).waitFor()
-  },
-  damagedask: async (page) => { await views.damaged(page); await visible(page).getByRole('button', { name: /^เก็บไฟล์เดิม/ }).click() },
-  damagedkept: async (page) => {
-    await views.damagedask(page)
-    await page.getByRole('dialog').getByRole('button', { name: 'เริ่มคลังใหม่' }).click()
-    await visible(page).getByRole('heading', { name: 'เริ่มคลังดวงใหม่แล้ว' }).waitFor()
-  },
-  unsaved: async (page) => {
-    await open(page, /ตัวอย่าง ก/)
-    await visible(page).getByRole('button', { name: 'แก้ไขข้อมูลเกิด' }).click()
-    await visible(page).locator('[data-field=hour]').fill('9')
-    await visible(page).getByRole('button', { name: 'คำนวณดวง' }).click()
-    await visible(page).getByText('เวลา 09:20 น.').waitFor()
-    await page.evaluate(() => { window.mockLibrary.state = 'readonly' })
-    await visible(page).locator('[data-save]').click()
-    await visible(page).getByRole('heading', { name: 'ไฟล์คลังดวงเขียนไม่ได้' }).waitFor()
-  },
-  gone: async (page) => {
-    await views.compare(page)
-    await nav(page, 'คลังดวง')
-    await visible(page).getByRole('button', { name: 'ลบ ตัวอย่าง ก' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'ลบดวง' }).click()
-    await nav(page, 'ดวงสมพงษ์')
-    await visible(page).getByText(/ถูกลบออกจากคลังแล้ว/).waitFor()
-  },
-  wrongdate: async (page) => {
-    await open(page, /ตัวอย่าง ก/); await nav(page, 'ดาวจร')
-    await visible(page).getByRole('radio', { name: 'ค้นหาเหตุการณ์' }).click()
-    await visible(page).locator('.period [data-part=day]').first().fill('31')
-    await visible(page).locator('.period [data-part=month]').first().selectOption('2')
-    await visible(page).locator('h1').click()
-  },
-  wrongtransit: async (page) => {
+  sky: async () => {},
+  skyfull: async (page) => page.getByRole('button', { name: 'จักรเต็ม' }).click(),
+  transit: async (page) => { await open(page, 'ตัวอย่าง ก'); await nav(page, 'ดาวจร') },
+  transitfull: async (page) => { await views.transit(page); await page.getByRole('button', { name: 'จักรเต็ม' }).click() },
+  when: async (page) => page.locator('[data-shown]').click(),
+  search: async (page) => {
     await views.transit(page)
-    await visible(page).locator('[data-part=day]').first().fill('32')
-    await visible(page).locator('h1').click()
+    await tab(page, 'ค้นหาเหตุการณ์')
+    await page.getByRole('button', { name: 'เริ่มค้นหา' }).click()
+    await page.getByText(/^พบ \d+ เหตุการณ์/).waitFor()
   },
-  places: async (page) => {
-    await visible(page).getByLabel('สถานที่เกิด').fill('เฉลิม')
-    await visible(page).locator('[role=option]').first().waitFor()
+  natal: async (page) => open(page, 'ตัวอย่าง ก'),
+  natalfull: async (page) => { await open(page, 'ตัวอย่าง ก'); await page.getByRole('button', { name: 'จักรเต็ม' }).click() },
+  picked: async (page) => { await open(page, 'ตัวอย่าง ก'); await page.locator('[data-row=Mars]').click() },
+  crowd: async (page) => open(page, 'ดาวรวมกลุ่ม'),
+  long: async (page) => open(page, 'ปิ่น'),
+  aspects: async (page) => { await open(page, 'ตัวอย่าง ก'); await tab(page, 'มุม') },
+  tables: async (page) => { await open(page, 'ตัวอย่าง ก'); await tab(page, 'ตาราง') },
+  yogas: async (page) => { await open(page, 'ตัวอย่าง ก'); await tab(page, 'โยค') },
+  dasha: async (page) => { await open(page, 'ตัวอย่าง ก'); await tab(page, 'ทศา'); await page.locator('.period').nth(1).click() },
+  empty: async (page) => nav(page, 'ดวงกำเนิด'),
+  sheet: async (page) => { await library(page); await page.getByRole('button', { name: 'ดวงใหม่' }).first().click(); await page.locator('dialog canvas').waitFor() },
+  sheetplace: async (page) => {
+    await views.sheet(page)
+    await page.getByRole('button', { name: 'เหนือ' }).click()
+    await page.getByRole('option', { name: 'เชียงใหม่', exact: true }).click()
+    await page.waitForTimeout(700)
   },
-  exporting: async (page) => {
-    await open(page, /ตัวอย่าง ก/)
-    await visible(page).getByRole('button', { name: 'ส่งออก' }).click()
-    await page.locator('[data-run]').click()
-    await page.getByText(/^กำลังส่งออก… เลือก/).waitFor()
-    await page.keyboard.press('Escape')
+  sheetfind: async (page) => { await views.sheet(page); await page.locator('[data-field=place-search]').fill('เฉลิม'); await page.getByText('GeoNames').waitFor() },
+  sheetmanual: async (page) => { await views.sheet(page); await page.getByRole('radio', { name: 'พิกัด' }).check({ force: true }); await page.locator('[data-field=lat]').fill('95') },
+  pair: async (page) => {
+    await open(page, 'ตัวอย่าง ก')
+    await nav(page, 'ดวงสมพงษ์')
+    await library(page)
+    await page.locator('aside button.open', { hasText: 'ปิ่น' }).click()
+    await page.locator('.points').first().waitFor()
   },
-  remove: async (page) => { await nav(page, 'คลังดวง'); await visible(page).getByRole('button', { name: /^ลบ/ }).first().click() },
+  taksa: async (page) => { await open(page, 'ตัวอย่าง ข', 'ทักษา'); await page.getByRole('button', { name: 'อายุปัจจุบัน' }).click() },
+  taksaname: async (page) => { await open(page, 'ตัวอย่าง ข', 'ทักษา'); await tab(page, 'ตรวจชื่อ') },
+  menu: async (page) => page.getByRole('button', { name: 'เมนูเพิ่มเติม' }).click(),
+  import: async (page) => {
+    await views.menu(page)
+    await page.getByRole('button', { name: 'นำเข้าจากโปรแกรมเดิม' }).click()
+    await page.getByRole('button', { name: 'นำเข้า', exact: true }).click()
+    await page.getByText('มีอยู่แล้ว').waitFor()
+  },
+  update: async (page) => { await page.getByRole('button', { name: /^มีรุ่นใหม่/ }).click(); await page.locator('[data-update]').waitFor() },
+  about: async (page) => { await page.locator('header .version').click(); await page.getByText('ใช้รุ่นล่าสุดแล้ว').waitFor() },
+  damaged: async (page) => page.getByRole('heading', { name: 'ไฟล์คลังดวงเสียหาย' }).waitFor(),
+  remove: async (page) => { await library(page); await page.locator('aside li').first().hover(); await page.getByRole('button', { name: /^ลบ/ }).first().click() },
   export: async (page) => {
-    await open(page, /ตัวอย่าง ก/)
-    await visible(page).getByRole('button', { name: 'ส่งออก' }).click()
+    await open(page, 'ตัวอย่าง ก')
+    await page.getByRole('button', { name: 'ส่งออก' }).first().click()
     await page.locator('[data-run]').click()
     await page.getByText('ส่งออกเรียบร้อย').waitFor()
   },
 }
-
 /** Views that need the mock to behave in another way. */
-const queries = { damaged: '?library=damaged', damagedask: '?library=damaged', damagedkept: '?library=damaged', exporting: '?export=long', update: '?update=new' }
-const dialogs = ['remove', 'export', 'exporting', 'damagedask', 'places', 'update']
+const queries = { damaged: '?library=damaged', update: '?update=new', empty: '?empty' }
 
 const problems = []
+const jobs = []
 for (const [name, act] of Object.entries(views)) {
-  if (!name.includes(only.split(':')[0])) continue
+  if (!only.split(':')[0].split(',').some((part) => name.includes(part))) continue
   for (const [key, [width, height]] of Object.entries(sizes)) {
     for (const theme of ['light', 'dark']) {
       if (only.includes(':') && !only.split(':')[1].split(',').includes(key + theme[0])) continue
-      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, locale: 'th-TH', timezoneId: 'America/Los_Angeles' })
-      const page = await context.newPage()
-      page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`${name} ${key}: ${m.text()}`) })
-      page.on('pageerror', (e) => problems.push(`${name} ${key}: ${e.stack}`))
-      await page.clock.setFixedTime(NOW)
-      await page.goto(base + (queries[name] ?? ''))
-      await visible(page).waitFor()
-      await act(page)
-      await page.evaluate(() => document.fonts.ready)
-      await page.waitForTimeout(350)
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      if (wide > 0) problems.push(`${name} ${key}: scrolls sideways by ${wide}px`)
-      await page.screenshot({ path: `${folder}/${name}-${width}-${theme}.png`, fullPage: !dialogs.includes(name) })
-      await context.close()
+      jobs.push(async () => {
+        const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, locale: 'th-TH', timezoneId: 'America/Los_Angeles' })
+        const page = await context.newPage()
+        page.setDefaultTimeout(8000)
+        page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`${name} ${key}: ${m.text()}`) })
+        page.on('pageerror', (e) => problems.push(`${name} ${key}: ${e.stack}`))
+        try {
+          await page.clock.install({ time: NOW })
+          await page.goto(base + (queries[name] ?? ''))
+          await page.locator('header').waitFor()
+          await page.addStyleTag({ content: '.mock { display: none }' }) // the program has no such word
+          await page.waitForTimeout(300)
+          await act(page)
+          await page.evaluate(() => document.fonts.ready)
+          await page.waitForTimeout(1100) // everything has arrived where it belongs
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+          if (wide > 0) problems.push(`${name} ${key}: ${wide}px too wide`)
+        } catch (e) {
+          problems.push(`${name} ${key}: ${e.message.split('\n')[0]}`)
+        }
+        await page.screenshot({ path: `${folder}/${name}-${key}-${theme}.png` })
+        await context.close()
+      })
     }
   }
 }
+await Promise.all([1, 2, 3, 4].map(async () => { for (let next; (next = jobs.shift());) await next() }))
 await browser.close()
 await server.close()
-console.log(problems.length ? problems.join('\n') : 'no console errors, no sideways scrolling')
+console.log(problems.length ? problems.join('\n') : 'no problems')
+process.exit(problems.length ? 1 : 0)

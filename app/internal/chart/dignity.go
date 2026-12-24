@@ -2,6 +2,7 @@ package chart
 
 import (
 	"math"
+	"slices"
 
 	"aetoxastro/internal/model"
 )
@@ -15,8 +16,6 @@ const (
 	MahaUj      = "มหาอุจจ์"
 	Nij         = "นิจ"
 	MahaNij     = "มหานิจ"
-	UjWilat     = "อุจจาวิลาส" // the sign before อุจจ์
-	UjPhimuk    = "อุจจาภิมุข" // the sign after อุจจ์
 	Moola       = "มูลตรีโกณ"
 	MahaJak     = "มหาจักร"
 	JulaJak     = "จุลจักร"
@@ -27,38 +26,57 @@ const (
 	degreeUnset = -1.0
 )
 
-// standard holds only the four independent signs of a planet. ประ, นิจ, จุลจักร
-// and เทวีโชค are by definition the opposite signs, อุจจาวิลาส and อุจจาภิมุข the
-// signs beside อุจจ์, and เกษตร comes from signLords, so the table cannot
-// contradict itself. The result equals the table on th.wikipedia.org
-// "โหราศาสตร์ไทย" for all eight bodies.
+// standard lists the signs of a body for each planetary standard. It is the
+// owner's table: the one of the first version of the program, corrected in two
+// cells by the owner's own reference chart (see docs/calculation-chart.md). Other
+// tables put some standards in opposite signs; this one does not, so every sign
+// is written out.
 //
-// Signs of อุจจ์: Thai Wikipedia "มาตรฐานดาว" and maneedee.com. มหาจักร:
-// sana-anong.com and baankhunyai on bloggang.com, plus hippohoro.blogspot.com.
-// ราชาโชค: 7horasad.com and baankhunyai. See docs/calculation-chart.md.
-//
-// ujDeg is the exact exaltation degree (BPHS ch. 3). Rahu has no agreed degree.
+// ujDeg is the exact exaltation degree (BPHS ch. 3), where one is known.
 type standard struct {
-	uj        int
-	ujDeg     float64
-	mahaJak   int
-	rachaChok int
+	kaset, pra         []int
+	uj, nij            []int
+	ujDeg              float64
+	mahaJak, julaJak   []int
+	rachaChok, theviCh []int
 }
 
 var standards = map[model.Body]standard{
-	model.Sun:     {uj: 1, ujDeg: 10, mahaJak: 4, rachaChok: 3},
-	model.Moon:    {uj: 2, ujDeg: 3, mahaJak: 1, rachaChok: 6},
-	model.Mars:    {uj: 10, ujDeg: 28, mahaJak: 6, rachaChok: 2},
-	model.Mercury: {uj: 6, ujDeg: 15, mahaJak: 5, rachaChok: 5},
-	model.Jupiter: {uj: 4, ujDeg: 5, mahaJak: 8, rachaChok: 1},
-	model.Venus:   {uj: 12, ujDeg: 27, mahaJak: 9, rachaChok: 4},
-	model.Saturn:  {uj: 7, ujDeg: 20, mahaJak: 2, rachaChok: 8},
-	model.Rahu:    {uj: 8, ujDeg: degreeUnset, mahaJak: 10, rachaChok: 7},
+	model.Sun: {kaset: []int{5}, pra: []int{11}, uj: []int{1}, nij: []int{7}, ujDeg: 10,
+		mahaJak: []int{4}, julaJak: []int{9}, rachaChok: []int{3}, theviCh: []int{8}},
+	model.Moon: {kaset: []int{4}, pra: []int{10}, uj: []int{2}, nij: []int{8}, ujDeg: 3,
+		mahaJak: []int{5}, julaJak: []int{10}, theviCh: []int{9}},
+	model.Mars: {kaset: []int{1, 8}, pra: []int{2, 7}, uj: []int{10}, nij: []int{4}, ujDeg: 28,
+		mahaJak: []int{3}, julaJak: []int{12}, rachaChok: []int{2}, theviCh: []int{10}},
+	model.Mercury: {kaset: []int{3, 6}, pra: []int{9, 12}, uj: []int{6}, nij: []int{12}, ujDeg: 15,
+		mahaJak: []int{2}, julaJak: []int{1}, rachaChok: []int{5}, theviCh: []int{7}},
+	model.Jupiter: {kaset: []int{9, 12}, pra: []int{3, 6}, uj: []int{4}, nij: []int{10}, ujDeg: 5,
+		mahaJak: []int{8}, julaJak: []int{3}, rachaChok: []int{1}, theviCh: []int{11}},
+	model.Venus: {kaset: []int{2, 7}, pra: []int{1, 8}, uj: []int{12}, nij: []int{6}, ujDeg: 27,
+		mahaJak: []int{11}, julaJak: []int{4}, rachaChok: []int{9}, theviCh: []int{6}},
+	model.Saturn: {kaset: []int{10, 11}, pra: []int{4, 5}, uj: []int{7}, nij: []int{1}, ujDeg: 20,
+		mahaJak: []int{9}, julaJak: []int{5}, rachaChok: []int{8}, theviCh: []int{1}},
+	model.Rahu: {kaset: []int{11}, pra: []int{5}, uj: []int{8}, ujDeg: degreeUnset,
+		mahaJak: []int{2, 4}, julaJak: []int{9}, rachaChok: []int{12}, theviCh: []int{8}},
+	model.Ketu: {kaset: []int{8}, pra: []int{2}, uj: []int{8}, nij: []int{2}, ujDeg: degreeUnset,
+		mahaJak: []int{10}, julaJak: []int{4}, rachaChok: []int{6}, theviCh: []int{12}},
+
+	// The planets found by telescope. The screen marks theirs with "(Modern)".
+	model.Uranus: {kaset: []int{11}, pra: []int{5}, uj: []int{8}, nij: []int{2}, ujDeg: degreeUnset,
+		mahaJak: []int{9}, rachaChok: []int{1}},
+	model.Neptune: {kaset: []int{12}, uj: []int{10}, nij: []int{4}, ujDeg: degreeUnset,
+		mahaJak: []int{2}, rachaChok: []int{7}},
+	model.Pluto: {kaset: []int{8}, pra: []int{2}, uj: []int{5}, nij: []int{11}, ujDeg: degreeUnset,
+		mahaJak: []int{4}, rachaChok: []int{11}},
+}
+
+// IsModern tells the planets that no old text knows.
+func IsModern(b model.Body) bool {
+	return b == model.Uranus || b == model.Neptune || b == model.Pluto
 }
 
 // moolas are the moolatrikona ranges, from <= degree < to (BPHS ch. 3). It is an
-// Indian standard, not a Thai one. Saturn's range lies in Aquarius, which the
-// Thai rule gives to Rahu, so Saturn has none here.
+// Indian standard, not a Thai one.
 var moolas = map[model.Body]struct {
 	sign     int
 	from, to float64
@@ -69,19 +87,14 @@ var moolas = map[model.Body]struct {
 	model.Mercury: {6, 16, 20},
 	model.Jupiter: {9, 0, 10},
 	model.Venus:   {7, 0, 15},
+	model.Saturn:  {11, 0, 20},
 }
 
 func opposite(sign int) int { return mod12(sign+5) + 1 }
 
-func isExalted(b model.Body, sign int) bool {
-	s, ok := standards[b]
-	return ok && s.uj == sign
-}
+func isExalted(b model.Body, sign int) bool { return slices.Contains(standards[b].uj, sign) }
 
-func isDebilitated(b model.Body, sign int) bool {
-	s, ok := standards[b]
-	return ok && opposite(s.uj) == sign
-}
+func isDebilitated(b model.Body, sign int) bool { return slices.Contains(standards[b].nij, sign) }
 
 // dignities lists the standards a body holds in a sign. มหาอุจจ์ replaces อุจจ์
 // and มหานิจ replaces นิจ. Standards that depend on the degree need a real one,
@@ -99,21 +112,20 @@ func dignities(b model.Body, sign int, deg float64, byDegree bool) []string {
 			out = append(out, name)
 		}
 	}
-	add(sign == s.uj && deep, MahaUj)
-	add(sign == s.uj && !deep, Uj)
-	add(sign == opposite(s.uj) && deep, MahaNij)
-	add(sign == opposite(s.uj) && !deep, Nij)
-	add(sign == mod12(s.uj-2)+1, UjWilat)
-	add(sign == mod12(s.uj)+1, UjPhimuk)
-	add(signLords[sign-1] == b, Kaset)
+	in := func(signs []int) bool { return slices.Contains(signs, sign) }
+	add(in(s.uj) && deep, MahaUj)
+	add(in(s.uj) && !deep, Uj)
+	add(in(s.nij) && deep, MahaNij)
+	add(in(s.nij) && !deep, Nij)
+	add(in(s.kaset), Kaset)
 	if m, ok := moolas[b]; ok && byDegree {
 		add(sign == m.sign && deg >= m.from && deg < m.to, Moola)
 	}
-	add(signLords[opposite(sign)-1] == b, Pra)
-	add(sign == s.mahaJak, MahaJak)
-	add(sign == opposite(s.mahaJak), JulaJak)
-	add(sign == s.rachaChok, RachaChok)
-	add(sign == opposite(s.rachaChok), TheviChok)
+	add(in(s.pra), Pra)
+	add(in(s.mahaJak), MahaJak)
+	add(in(s.julaJak), JulaJak)
+	add(in(s.rachaChok), RachaChok)
+	add(in(s.theviCh), TheviChok)
 	return out
 }
 

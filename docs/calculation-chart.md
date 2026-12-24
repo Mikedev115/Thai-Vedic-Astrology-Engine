@@ -15,37 +15,60 @@ What the package does with raw positions, where each rule comes from, and what c
 | Nakshatra and pada | 13°20' and 3°20' from 0° Aries. In D3 and D9 they stay those of the real position. |
 | Boundaries | All boundaries are multiples of 3°20'. A longitude is split once into 108 navamsas, and the rest is integer arithmetic. A position within 0.000000001° of a boundary counts as on it, and a position on a boundary belongs to the next part. |
 
+## Poison decanates (ตรียางค์พิษ, `Poison`)
+
+Every sign has one poison decanate, and the decanate decides the kind.
+
+| Kind | Decanate | Signs |
+| --- | --- | --- |
+| พิษนาค | 1st, 0-10° | 1 6 9 12 |
+| พิษครุฑ | 2nd, 10-20° | 2 5 7 11 |
+| พิษสุนัข | 3rd, 20-30° | 3 4 8 10 |
+
+- Source: a practitioner's post on [pantip.com](https://topicstock.pantip.com/religious/topicstock/2012/10/Y12820589/Y12820589.html), which has the whole table. [astroneemo.net](https://www.astroneemo.net/index.php/2016-08-07-05-21-50/2016-09-26-02-29-18/49-2010-01-14-07-49-04/1623-2014-06-21-17-12-16.html) compares the Thai rule with the Indian one, and the signs it names for each kind agree. No printed textbook was checked.
+- It is read from the real position in D1, for the lagna and every planet, in natal charts, transits and found events. `Placement.Poison` carries it.
+- It is only named. It changes no dignity, yoga or score.
+- Left out: the heavy middle navamsa (3°20'-6°40' of the decanate) and the effects on dignities, which only the pantip post gives, and นวางค์พิษ, for which no readable table was found.
+
 ## Lords
 
-Mars 1 8, Venus 2 7, Mercury 3 6, Moon 4, Sun 5, Jupiter 9 12, Saturn 10, **Rahu 11**. Ketu and Uranus rule nothing. Used for houses, เกษตร, ประ and every yoga.
+Mars 1 8, Venus 2 7, Mercury 3 6, Moon 4, Sun 5, Jupiter 9 12, Saturn 10, **Saturn and Rahu 11**. Ketu, Uranus, Neptune and Pluto rule nothing.
 
-Sources: [maau.app](https://maau.app/learn/planet-standards), [baankhunyai](https://www.bloggang.com/m/viewdiary.php?id=baankhunyai&group=214). Some Thai texts give Aquarius to Saturn, or to both ([maneedee.com](https://www.maneedee.com/astrology/kaset-ucc-nij-pra/), [hippohoro](https://hippohoro.blogspot.com/2015_03_01_archive.html?m=1)).
+- Both lords of Aquarius count for the houses a planet rules, for the lords shown in the tables, for เกษตร and ประ, and for ศศโยค.
+- ตนุเศษ and the other yogas need exactly one lord for a house and take **Rahu** (see ตนุเศษ below).
+
+The owner decided on two lords on 24 December 2026. Sources disagree: Rahu alone in [maau.app](https://maau.app/learn/planet-standards) and [baankhunyai](https://www.bloggang.com/m/viewdiary.php?id=baankhunyai&group=214), Saturn or both in [maneedee.com](https://www.maneedee.com/astrology/kaset-ucc-nij-pra/) and [hippohoro](https://hippohoro.blogspot.com/2015_03_01_archive.html?m=1).
 
 ## Dignities (มาตรฐานดาว)
 
-ประ, นิจ, จุลจักร and เทวีโชค are calculated as the signs opposite เกษตร, อุจจ์, มหาจักร and ราชาโชค, so they cannot disagree.
+**This is the owner's table, decided on 24 December 2026.** It is the table of the first version of the program, corrected in two cells by the owner's reference chart: no ราชาโชค for the Moon in Cancer and no ประ for Neptune in Virgo.
 
-| Body | เกษตร | อุจจ์ | มหาจักร | ราชาโชค |
-| --- | --- | --- | --- | --- |
-| Sun | 5 | 1 (10°) | 4 | 3 |
-| Moon | 4 | 2 (3°) | 1 | 6 |
-| Mars | 1 8 | 10 (28°) | 6 | 2 |
-| Mercury | 3 6 | 6 (15°) | 5 | 5 |
-| Jupiter | 9 12 | 4 (5°) | 8 | 1 |
-| Venus | 2 7 | 12 (27°) | 9 | 4 |
-| Saturn | 10 | 7 (20°) | 2 | 8 |
-| Rahu | 11 | 8 | 10 | 7 |
+| Body | เกษตร | ประ | อุจจ์ | นิจ | มหาจักร | จุลจักร | ราชาโชค | เทวีโชค |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sun | 5 | 11 | 1 (10°) | 7 | 4 | 9 | 3 | 8 |
+| Moon | 4 | 10 | 2 (3°) | 8 | 5 | 10 | – | 9 |
+| Mars | 1 8 | 2 7 | 10 (28°) | 4 | 3 | 12 | 2 | 10 |
+| Mercury | 3 6 | 9 12 | 6 (15°) | 12 | 2 | 1 | 5 | 7 |
+| Jupiter | 9 12 | 3 6 | 4 (5°) | 10 | 8 | 3 | 1 | 11 |
+| Venus | 2 7 | 1 8 | 12 (27°) | 6 | 11 | 4 | 9 | 6 |
+| Saturn | 10 11 | 4 5 | 7 (20°) | 1 | 9 | 5 | 8 | 1 |
+| Rahu | 11 | 5 | 8 | – | 2 4 | 9 | 12 | 8 |
+| Ketu | 8 | 2 | 8 | 2 | 10 | 4 | 6 | 12 |
+| Uranus | 11 | 5 | 8 | 2 | 9 | – | 1 | – |
+| Neptune | 12 | – | 10 | 4 | 2 | – | 7 | – |
+| Pluto | 8 | 2 | 5 | 11 | 4 | – | 11 | – |
 
-- The whole table, opposites and neighbours included, equals the one on [Thai Wikipedia](https://th.wikipedia.org/wiki/โหราศาสตร์ไทย).
-- **อุจจาวิลาส** is the sign before อุจจ์ and **อุจจาภิมุข** the sign after it, in D1, D3 and D9. Thai Wikipedia, [pantip.com](https://topicstock.pantip.com/religious/topicstock/2010/12/Y10017099/Y10017099.html) and [zodietcwise](https://zodietcwise.blogspot.com/2022/03/blog-post_13.html) agree, and MyHora shows อุจจาวิลาส the same way. No source found swaps the two.
-- อุจจ์ and นิจ: [Thai Wikipedia](https://th.wikipedia.org/wiki/มาตรฐานดาว), maneedee.com.
-- มหาจักร: [sana-anong.com](http://www.sana-anong.com/v4/astrology_detail.php?id=2320&catg=1), baankhunyai and hippohoro agree on all eight.
-- ราชาโชค: [7horasad.com](https://7horasad.com/?p=347) and baankhunyai agree on all eight. [fengshuithai.com](https://fengshuithai.com/ราชาโชค/) has a different table and says schools differ.
-- มหาอุจจ์ and มหานิจ: within 1° of the exact degree, as in the old app. They replace อุจจ์ and นิจ. Sources agree that it depends on the degree but not on the width; one gives 9-12° for the Sun ([apipratchaya](http://apipratchaya.blogspot.com/2011/02/blog-post_27.html)). Rahu has no agreed degree and never gets them.
-- มูลตรีโกณ: Indian, not Thai (BPHS ch. 3). Sun 5 0-20°, Moon 2 4-30°, Mars 1 0-12°, Mercury 6 16-20°, Jupiter 9 0-10°, Venus 7 0-15°. Saturn's range is in Aquarius, which is Rahu's here, so it has none.
+- **It differs from other programs.** The table on [Thai Wikipedia](https://th.wikipedia.org/wiki/โหราศาสตร์ไทย), which MyHora's marks agreed with, puts จุลจักร and เทวีโชค opposite มหาจักร and ราชาโชค, gives other signs for มหาจักร and ราชาโชค, and has อุจจาวิลาส and อุจจาภิมุข in the signs beside อุจจ์. The owner's table has none of that, so every sign is written out in the code.
+- The last three planets are marked "(Modern)" on the screen and in the files.
+- A planet without any standard shows ปกติ in the wheel tables. ลัคนา and ทศมลัคนา show nothing.
+- มหาอุจจ์ and มหานิจ: within 1° of the exact degree. They replace อุจจ์ and นิจ. Sources agree that it depends on the degree but not on the width; one gives 9-12° for the Sun ([apipratchaya](http://apipratchaya.blogspot.com/2011/02/blog-post_27.html)). Rahu, Ketu and the modern planets have no agreed degree and never get them.
+- มูลตรีโกณ: Indian, not Thai (BPHS ch. 3). Sun 5 0-20°, Moon 2 4-30°, Mars 1 0-12°, Mercury 6 16-20°, Jupiter 9 0-10°, Venus 7 0-15°, Saturn 11 0-20°.
 - มหาอุจจ์, มหานิจ and มูลตรีโกณ appear in D1 only, because stretched degrees are not real ones.
-- วรโคตม: same sign in D1 and D9. Shown in D9, for the lagna too.
-- **Ketu and Uranus have no dignities.** Sources give them none or contradict each other (Uranus อุจจ์ in Scorpio or Gemini, Ketu in Aquarius or without limit).
+- วรโคตม: same sign in D1 and D9. Shown in both, for the lagna too.
+
+## Neptune, Pluto and the tenth lagna
+
+They are in `Division.Extras`, beside the ten planets and the lagna, with sign, house and standard in D1, D3 and D9. They take no part in yogas, aspects, combustion, ตรียางค์พิษ, dasha, transits or compatibility. Where they stand: [calculation-engine.md](calculation-engine.md).
 
 ## ตนุเศษ (`FindTanuSet`)
 
@@ -84,22 +107,23 @@ Each wheel is judged on its own signs and houses. "Together" means in the same s
 | กีฏะเกณฑ์ | Lagna 8; Mars or Rahu in house 7. |
 | ปัสวะเกณฑ์ | Lagna 1 2 5; Sun, Moon, Mars or Jupiter in house 10. |
 | อุดมเกณฑ์ | นระ: Mercury, Jupiter, Venus in 1 3 4 7 11. อัมพุ: Mars, Jupiter, Saturn, Rahu in 4 5 9. กีฏะ: Mars, Rahu in 3 7 9 12. ปัสวะ: Sun, Moon, Mars, Venus in 6 10. |
-| พินทุบาทว์ | Sun, Mars, Saturn in 5; Mercury 9; Moon, Jupiter 8; Venus 7; Saturn, Rahu 7; Mars, Rahu 8; Moon 11th from Rahu. |
+| พินทุบาทว์ | Sun, Mars, Saturn in 5; Mercury 9; Moon, Jupiter 8; Saturn, Rahu 7; Mars, Rahu 8; Moon 11th from Rahu. |
 | รุจก ภัทร หังส มาลวย ศศ | Mars, Mercury, Jupiter, Venus or Saturn in เกษตร or อุจจ์ and in house 1 4 7 10. |
-| ราชาโยค | Lord of 1 5 9 and lord of 1 4 7 10, two different planets, together in one of those houses, or exchanging houses (BPHS ch. 34). |
+| ราชาโยค | Lord of 1 5 9 and lord of 1 4 7 10 together in any house, or exchanging houses (BPHS ch. 34). One planet that rules a trikona and another house that is a kendra makes it alone, such as Jupiter for a Sagittarius lagna. |
 | ธนะโยค | Lords of 2 and 11, two different planets, together or exchanging houses. |
 | เกษตรสลับเรือน | Two lords in each other's house. Unfavourable when house 6, 8 or 12 is involved. |
 | วิปรีตราชาโยค | Lord of 6, 8 or 12 in 6, 8 or 12, its own house included. |
 | นิจภังคราชาโยค | A planet in นิจ (Sun to Saturn) whose dispositor and exaltation-sign lord are both in 1 4 7 10 from the lagna or the Moon (Phaladeepika ch. 7). |
 | คชเกสรีโยค | Jupiter 1 4 7 10 from the Moon. |
 | จันทรมังคลโยค | Moon and Mars together. |
-| อธิโยค | Mercury, Jupiter and Venus all 6th, 7th or 8th from the Moon. |
-| วสุมดีโยค | Mercury, Jupiter and Venus all in 3 6 10 11, from the lagna or from the Moon. |
+| อธิโยค | Mercury, Jupiter or Venus 6th, 7th or 8th from the Moon, each by itself. |
+| วสุมาติโยค | Mercury, Jupiter or Venus in 3 6 10 11 from the lagna, each by itself. |
 | เกมทรุมโยค | None of Mars, Mercury, Jupiter, Venus, Saturn 2nd, 12th or 1 4 7 10 from the Moon. |
 
 - องค์เกณฑ์ and อุดมเกณฑ์: [astroneemo.net](https://www.astroneemo.net/articles/zodiac-15-zodiac-planet.html), [punnapron2013](http://punnapron2013.blogspot.com/2013/11/blog-post_8190.html) and vrdee.com agree fully. [sanook.com](https://www.sanook.com/horoscope/86661/) also lists Saturn for อุดมนระ.
 - พินทุบาทว์: vrdee.com and [zodietcwise](https://zodietcwise.blogspot.com/2022/07/blog-post_63.html). Rahu in 8 and the birth-day condition below are only in the second.
 - มหาบุรุษ: [ipipek.blogspot.com](http://ipipek.blogspot.com/2015/06/blog-post.html).
+- ราชาโยค, อธิโยค, วสุมาติโยค and พินทุบาทว์ follow the owner's reference chart since 24 December 2026. The verses for พินทุบาทว์ also name Venus in 7; it is left out. Textbooks want all three benefics for อธิโยค and วสุมาติโยค.
 - The Indian yogas from ธนะโยค down rest on secondary web pages and the usual textbook wording.
 
 ## Compatibility (ashtakoota, 36 points)
@@ -121,6 +145,8 @@ No dosha cancellations are applied. Published vashya, yoni and gana tables diffe
 
 ## What changed from the old app
 
+The rebuild of 2.0.0 made the changes below. On 24 December 2026 the owner took back 1, 2, 3, 5, 11 (อธิโยค and วสุมาติโยค) and the first half of 18, and changed 8 again.
+
 1. มหาจักร, จุลจักร, ราชาโชค and เทวีโชค had wrong signs for most planets. The table is new.
 2. Saturn no longer owns Aquarius: no เกษตร there, no ประ in Leo, no มูลตรีโกณ, no ศศโยค.
 3. Rahu is นิจ in Taurus. The old table left it empty.
@@ -128,10 +154,10 @@ No dosha cancellations are applied. Published vashya, yoni and gana tables diffe
 5. Ketu and Uranus have no dignities.
 6. มหาอุจจ์ and มูลตรีโกณ are no longer read from stretched D3 and D9 degrees.
 7. Combustion: Mercury 14° instead of 13°, Venus 10° instead of 9°, narrower when retrograde, never Uranus or the nodes.
-8. ราชาโยค: the lagna lord was matched with itself, so every chart had one. It now needs two planets.
+8. ราชาโยค: the lagna lord was matched with itself, so every chart had one. It then needed two planets.
 9. องค์เกณฑ์ and อุดมเกณฑ์: Capricorn is อัมพุ, not จตุบท; Scorpio is only กีฏะ; planets and houses follow the Thai sources.
 10. พินทุบาทว์: Mars in 4 is gone, and the houses from the verses are in.
-11. อธิโยค and วสุมดีโยค need all three planets instead of one. ธนะโยค needs both lords. นิจภังค์ needs more than a kendra.
+11. อธิโยค and วสุมาติโยค need all three planets instead of one. ธนะโยค needs both lords. นิจภังค์ needs more than a kendra.
 12. เกมทรุมโยค ignores the Sun, Rahu, Ketu and Uranus, and a planet in a kendra from the Moon cancels it.
 13. An exchange is reported once, not twice.
 14. Compatibility is usable. Vashya uses the real groups. Three yoni cells changed from 2 to 1: horse-cow, serpent-buffalo, deer-lion.
@@ -151,4 +177,4 @@ No dosha cancellations are applied. Published vashya, yoni and gana tables diffe
 ## Open points
 
 - One source says พินทุบาทว์ counts only when the planet rules the birth day. That needs the Taksa birth planet, which this package does not see, so every match is listed and the description mentions it. Without that condition about two charts in three have at least one (measured on random positions).
-- The width of มหาอุจจ์, the owner of Aquarius and the dignities of Ketu and Uranus depend on the school. The owner should confirm them.
+- The width of มหาอุจจ์ depends on the school. The owner should confirm it.

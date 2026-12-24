@@ -39,7 +39,7 @@
 </script>
 
 {#if trouble}
-  <section class="tile trouble" role="alert">
+  <section class="trouble" role="alert">
     <h2>{title}</h2>
     <p>{advice}</p>
     <p class="mute">การคำนวณดวงและการส่งออกยังใช้ได้ตามปกติ</p>
@@ -55,7 +55,7 @@
     </div>
   </section>
 {:else if app.kept}
-  <section class="tile trouble" role="status">
+  <section class="trouble" role="status">
     <h2>เริ่มคลังดวงใหม่แล้ว</h2>
     <p>คลังใหม่ว่างเปล่าและบันทึกดวงได้แล้ว ไฟล์เดิมที่เสียหายยังเก็บไว้ที่</p>
     <p class="path">{app.kept}</p>
@@ -79,10 +79,10 @@
 {/if}
 
 <style>
-  .trouble { box-shadow: inset 0 0 0 2px var(--ink); }
-  .trouble h2 { margin-bottom: 8px; }
-  .path { margin: 14px 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+  .trouble { display: flex; flex-direction: column; gap: 8px; margin: 2px 2px 10px; padding: 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 13px; }
+  .trouble h2 { font-size: 14px; }
+  .trouble .pill { white-space: normal; padding: 6px 12px; }
+  .path { padding: 8px 10px; border-radius: 9px; background: var(--bg); overflow-wrap: anywhere; font-size: 12.5px; }
   .ask { display: flex; flex-direction: column; gap: 10px; }
-  .ask .path { margin: 4px 0; }
   .end { justify-content: flex-end; margin-top: 10px; }
 </style>

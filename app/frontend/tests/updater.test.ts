@@ -1,7 +1,6 @@
 import { beforeEach, expect, it } from 'vitest'
 import { connect } from '../src/lib/api'
 import { app } from '../src/lib/app.svelte'
-import { draftOf, edited, emptyDraft } from '../src/lib/birth'
 import { Updater } from '../src/lib/updater.svelte'
 import type { BirthData, ChartView, UpdateInfo } from '../src/lib/types'
 
@@ -77,18 +76,24 @@ it('knows what is not saved', () => {
   const b: BirthData = {
     id: 1, name: 'ตัวอย่าง', year: 1992, month: 7, day: 5, hour: 8, minute: 20, lat: 18.79, lon: 98.985, place: 'เมืองเชียงใหม่', timezone: 'Asia/Bangkok',
   }
-  expect(edited(emptyDraft(), null)).toBe(false)
-  expect(edited({ ...emptyDraft(), day: '5' }, null)).toBe(true)
-  expect(edited({ ...draftOf(b), day: '05', hour: '8' }, b)).toBe(false) // the same birth in other letters
-  expect(edited({ ...draftOf(b), day: '6' }, b)).toBe(true)
-  expect(edited({ ...draftOf(b), day: '' }, b)).toBe(true)
-
   expect(app.unsaved).toBe(false)
-  app.draft = draftOf(b)
-  app.natal.value = { who: 0, view: { chart: { birth: b } } as ChartView }
+  app.natal.value = { who: 0, view: { chart: { birth: b } } as ChartView, stored: null }
   expect(app.unsaved).toBe(true) // calculated, not saved
-  app.stored = b
+  app.natal.value = { ...app.natal.value, stored: { ...b, hour: 9 } }
+  expect(app.unsaved).toBe(true) // changed since
+  app.natal.value = { ...app.natal.value, stored: b }
   expect(app.unsaved).toBe(false)
   app.pair.people = [b, { ...b, id: 0 }]
   expect(app.unsaved).toBe(true) // typed for a comparison
+  app.pair.people = [b, null]
+
+  app.startNew()
+  app.closeSheet()
+  expect(app.unsaved).toBe(false) // nothing was filled in
+  app.startNew()
+  app.sheet!.form.name = 'ยังไม่เสร็จ'
+  app.closeSheet()
+  expect(app.unsaved).toBe(true)
+  app.startNew()
+  expect(app.sheet!.form.name).toBe('ยังไม่เสร็จ') // and it is still there
 })

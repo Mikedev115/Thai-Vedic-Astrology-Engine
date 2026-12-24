@@ -10,12 +10,13 @@ Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) was
 | Lagna | Sidereal, Lahiri ayanamsa, computed in pure Go. Not adjustable. |
 | Houses | Whole Sign only. |
 | Ketu | Thai Ketu (เกตุไทย) from Suriyayat. Not forced opposite Rahu. |
-| Bodies | Lagna, Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu, Uranus. Neptune and Pluto are dropped because Suriyayat has no formula for them. |
+| Bodies | Lagna, Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu, Uranus. Neptune, Pluto and the tenth lagna are shown in birth charts only, computed astronomically because Suriyayat has no formula for them (owner decision, 24 December 2026; before that they were left out). |
+| Dignities and yogas | The owner's own table and reference chart, not Thai Wikipedia or MyHora (24 December 2026). |
 | New feature | Taksa (ทักษา). |
 | Removed | อินทภาส-บาทจันทร์. Owner decision: not used anywhere in the new app. |
 | Stack | Go + Svelte 5 + Vite, packaged with Wails v2 as one Windows `.exe`. Replaces Python, Next.js and Electron. |
 | Web hosting | Not in scope. The rebuild is a desktop app. |
-| UI | Black and white, in the spirit of the Apple online store, light and dark. Google Fonts, bundled with the app. Traditional Thai chart layout modelled on MyHora. Body text 16px, nothing below 14px. |
+| UI | Black and white, in the spirit of the Apple online store, light and dark. Google Fonts, bundled with the app. Traditional Thai chart layout modelled on MyHora. Text is 14px, small text 12px or more; the owner found 16px too large. Numerals of planets stand large by themselves, without a circle. |
 
 ## Rules for every phase
 
@@ -52,6 +53,15 @@ Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) was
 - The owner approved the mockup on 24 December 2026 (`ui-approved.png`). Contract with Go: `ui-contract.md`.
 - Svelte screens from the approved mockup: natal, compatibility, transit timeline, Taksa, scanner, saved charts, export.
 - Done when each screen works in light and dark, at small and large window sizes, by keyboard, and with loading, empty and error states.
+
+### Phase 4b: Second UI
+
+The owner asked for it on 24 December 2026, because the first one was too large, stood still, made people type the place of birth, and needed a chart before it showed any transit. `redesign/prototype.html` is the approved prototype; open it in Edge.
+
+- The app opens on the sky of now. A chart is optional there.
+- Every place in Thailand can be picked: region, province, district, or a dot on the map.
+- The library is a sidebar beside every screen instead of a screen of its own.
+- One dial for the sky and for a birth. Planets glide; nothing moves when Windows is set to show no animations.
 
 ### Phase 5: Whole-app testing
 

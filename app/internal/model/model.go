@@ -19,10 +19,19 @@ const (
 	Rahu    Body = "Rahu"
 	Ketu    Body = "Ketu"
 	Uranus  Body = "Uranus"
+
+	Neptune Body = "Neptune"
+	Pluto   Body = "Pluto"
+	Tenth   Body = "Tenth" // ทศมลัคนา, the point of the ecliptic on the meridian
 )
 
 // Planets lists every body except the lagna, in Thai numeral order.
 var Planets = []Body{Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu, Uranus}
+
+// Extras are the points of a birth chart that Suriyayat does not know. They are
+// shown with their sign, house and standard, but take no part in yogas, aspects,
+// transits or any other rule.
+var Extras = []Body{Neptune, Pluto, Tenth}
 
 // BirthData is what the user enters. Year is CE (not BE).
 type BirthData struct {
@@ -58,6 +67,7 @@ type Placement struct {
 	Pada         int      `json:"pada"`
 	Dignities    []string `json:"dignities"` // Thai names, empty when none
 	Combust      bool     `json:"combust"`
+	Poison       string   `json:"poison"`    // ตรียางค์พิษ in D1, "" when none and in D3 and D9
 	Lordships    []int    `json:"lordships"` // houses this body rules
 }
 
@@ -83,6 +93,7 @@ type Division struct {
 	Name       string      `json:"name"` // D1, D3 or D9
 	LagnaSign  int         `json:"lagnaSign"`
 	Placements []Placement `json:"placements"` // lagna first, then Planets order
+	Extras     []Placement `json:"extras"`     // Extras order; empty when not asked for
 	Aspects    []Aspect    `json:"aspects"`
 	Yogas      []Yoga      `json:"yogas"`
 }

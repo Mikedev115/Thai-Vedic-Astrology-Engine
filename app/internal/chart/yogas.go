@@ -153,30 +153,35 @@ func (w *wheel) mahapurusha() {
 		{model.Venus, "มาลวยโยค"}, {model.Saturn, "ศศโยค"},
 	} {
 		h, s := w.house[r.b], w.sign[r.b]
-		if isKendra(h) && (signLords[s-1] == r.b || isExalted(r.b, s)) {
+		if isKendra(h) && (rules(r.b, s) || isExalted(r.b, s)) {
 			w.add(r.name, true, h, fmt.Sprintf("ปัญจมหาบุรุษโยค: %sเป็นเกษตรหรืออุจจ์ในภพ%s", BodyName(r.b), HouseName(h)), r.b)
 		}
 	}
 }
 
-// raja: the lord of a trikona (1, 5, 9) and the lord of a kendra (1, 4, 7, 10),
-// two different planets, are together in a kendra or trikona, or exchange those
-// houses (BPHS ch. 34). Each pair is reported once.
+// raja: the lord of a trikona (1, 5, 9) and the lord of a kendra (1, 4, 7, 10)
+// are together in any house, or exchange those houses (BPHS ch. 34). One planet
+// that rules a trikona and another house that is a kendra makes the yoga alone.
+// The lagna is both, so its lord needs a second house. Each pair is reported once.
 func (w *wheel) raja() {
 	type pair [2]model.Body
 	seen := map[pair]bool{}
 	for _, t := range []int{1, 5, 9} {
 		for _, k := range []int{1, 4, 7, 10} {
 			a, b := w.lord(t), w.lord(k)
-			if a == b || seen[pair{a, b}] || seen[pair{b, a}] {
+			if t == k || seen[pair{a, b}] || seen[pair{b, a}] {
 				continue
 			}
 			ha, hb := w.house[a], w.house[b]
-			together := ha == hb && (isKendra(ha) || isTrikona(ha))
-			if together || (ha == k && hb == t) {
-				seen[pair{a, b}] = true
+			switch {
+			case a == b:
+				w.add("ราชาโยค", true, ha, fmt.Sprintf("%s เป็นทั้งเจ้าเรือนตรีโกณ%sและเจ้าเรือนเกณฑ์%s", BodyName(a), HouseName(t), HouseName(k)), a)
+			case ha == hb || (ha == k && hb == t):
 				w.add("ราชาโยค", true, ha, fmt.Sprintf("%s เจ้าเรือนตรีโกณ สัมพันธ์กับ%s เจ้าเรือนเกณฑ์", BodyName(a), BodyName(b)), a, b)
+			default:
+				continue
 			}
+			seen[pair{a, b}] = true
 		}
 	}
 }
@@ -254,26 +259,23 @@ func (w *wheel) chandraMangala() {
 
 var benefics = []model.Body{model.Mercury, model.Jupiter, model.Venus}
 
-// adhi: Mercury, Jupiter and Venus all in the 6th, 7th or 8th from the Moon.
+// adhi: Mercury, Jupiter or Venus in the 6th, 7th or 8th from the Moon. Each of
+// them counts by itself, as in the owner's standard.
 func (w *wheel) adhi() {
 	for _, b := range benefics {
-		if h := w.from(model.Moon, b); h < 6 || h > 8 {
-			return
+		if h := w.from(model.Moon, b); h >= 6 && h <= 8 {
+			w.add("อธิโยค", true, w.house[b], fmt.Sprintf("%sอยู่ที่ %d จากจันทร์ ส่งเสริมตำแหน่งและผู้สนับสนุน", BodyName(b), h), b)
 		}
 	}
-	w.add("อธิโยค", true, w.house[model.Moon], "พุธ พฤหัสบดี และศุกร์ อยู่ที่ 6 7 8 จากจันทร์ ส่งเสริมตำแหน่งและผู้สนับสนุน", benefics...)
 }
 
-// vasumati: Mercury, Jupiter and Venus all in houses 3, 6, 10 or 11, counted
-// from the lagna or from the Moon.
+// vasumati: Mercury, Jupiter or Venus in house 3, 6, 10 or 11. Each of them
+// counts by itself, as in the owner's standard.
 func (w *wheel) vasumati() {
-	fromLagna, fromMoon := true, true
 	for _, b := range benefics {
-		fromLagna = fromLagna && isUpachaya(w.house[b])
-		fromMoon = fromMoon && isUpachaya(w.from(model.Moon, b))
-	}
-	if fromLagna || fromMoon {
-		w.add("วสุมดีโยค", true, w.house[model.Jupiter], "พุธ พฤหัสบดี และศุกร์ อยู่ในภพอุปจัยทั้งหมด ส่งเสริมฐานะ", benefics...)
+		if h := w.house[b]; isUpachaya(h) {
+			w.add("วสุมาติโยค", true, h, fmt.Sprintf("%sอยู่ในภพอุปจัย ส่งเสริมฐานะ", BodyName(b)), b)
+		}
 	}
 }
 
@@ -290,7 +292,8 @@ func (w *wheel) kemadruma() {
 }
 
 // pintubat (พินทุบาทว์): fixed houses from the lagna taken from two Thai verses,
-// as given by vrdee.com and zodietcwise.blogspot.com.
+// as given by vrdee.com and zodietcwise.blogspot.com. They also name Venus in 7,
+// which the owner's standard does not count.
 func (w *wheel) pintubat() {
 	const name = "พินทุบาทว์"
 	for _, r := range []struct {
@@ -298,7 +301,7 @@ func (w *wheel) pintubat() {
 		house int
 	}{
 		{model.Sun, 5}, {model.Mars, 5}, {model.Saturn, 5}, {model.Mercury, 9},
-		{model.Moon, 8}, {model.Jupiter, 8}, {model.Venus, 7},
+		{model.Moon, 8}, {model.Jupiter, 8},
 		{model.Saturn, 7}, {model.Rahu, 7}, {model.Mars, 8}, {model.Rahu, 8},
 	} {
 		if w.house[r.b] == r.house {

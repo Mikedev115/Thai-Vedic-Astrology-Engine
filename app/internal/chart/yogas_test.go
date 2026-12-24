@@ -67,12 +67,16 @@ func TestYogaRules(t *testing.T) {
 		{"Mars exalted 10th", 1, signsOf{mars: 10}, "รุจกโยค", nil, 1},
 		{"Mars exalted 9th", 2, signsOf{mars: 10}, "รุจกโยค", nil, 0},
 		{"Jupiter own 1st", 9, signsOf{jup: 9}, "หังสโยค", nil, 1},
-		{"Saturn in Rahu's sign", 11, signsOf{sat: 11}, "ศศโยค", nil, 0},
+		{"Saturn in the sign it shares", 11, signsOf{sat: 11}, "ศศโยค", nil, 1},
 		{"Saturn exalted", 7, signsOf{sat: 7}, "ศศโยค", nil, 1},
 
 		// Aries lagna: lord 5 Sun, lord 10 Saturn.
 		{"raja together in 10", 1, signsOf{sun: 10, sat: 10}, "ราชาโยค", []model.Body{sun, sat}, 1},
-		{"raja not in 3", 1, signsOf{sun: 3, sat: 3}, "ราชาโยค", []model.Body{sun, sat}, 0},
+		{"raja together in 3", 1, signsOf{sun: 3, sat: 3}, "ราชาโยค", []model.Body{sun, sat}, 1},
+		{"raja apart", 1, signsOf{sun: 3, sat: 4}, "ราชาโยค", []model.Body{sun, sat}, 0},
+		{"raja alone, lord 1 and 4", 9, signsOf{jup: 11}, "ราชาโยค", []model.Body{jup}, 1},
+		{"raja alone, lord 5 and 10", 4, signsOf{mars: 6}, "ราชาโยค", []model.Body{mars}, 1},
+		{"raja not for the lagna alone", 1, signsOf{}, "ราชาโยค", []model.Body{mars}, 0},
 		{"raja by exchange", 1, signsOf{sun: 10, sat: 5}, "ราชาโยค", []model.Body{sun, sat}, 1},
 
 		// Aries lagna: lord 2 Venus, lord 11 Rahu.
@@ -93,18 +97,19 @@ func TestYogaRules(t *testing.T) {
 		{"gaja 4th from Moon", 1, signsOf{moon: 5, jup: 8}, "คชเกสรีโยค", nil, 1},
 		{"gaja 5th from Moon", 1, signsOf{moon: 5, jup: 9}, "คชเกสรีโยค", nil, 0},
 		{"chandra mangala", 1, signsOf{moon: 5, mars: 5}, "จันทรมังคลโยค", nil, 1},
-		{"adhi all three", 1, signsOf{moon: 1, mer: 6, jup: 7, ven: 8}, "อธิโยค", nil, 1},
-		{"adhi needs all", 1, signsOf{moon: 1, mer: 6, jup: 7, ven: 9}, "อธิโยค", nil, 0},
-		{"vasumati from lagna", 1, signsOf{moon: 9, mer: 3, jup: 6, ven: 11}, "วสุมดีโยค", nil, 1},
-		{"vasumati from Moon", 12, signsOf{moon: 1, mer: 3, jup: 6, ven: 11}, "วสุมดีโยค", nil, 1},
-		{"vasumati needs one reference", 1, signsOf{moon: 2, mer: 3, jup: 4, ven: 11}, "วสุมดีโยค", nil, 0},
+		{"adhi for each", 1, signsOf{moon: 1, mer: 6, jup: 7, ven: 8}, "อธิโยค", nil, 3},
+		{"adhi for one", 1, signsOf{moon: 1, mer: 5, jup: 9, ven: 7}, "อธิโยค", []model.Body{ven}, 1},
+		{"adhi for none", 1, signsOf{moon: 1, mer: 5, jup: 9, ven: 9}, "อธิโยค", nil, 0},
+		{"vasumati for each", 1, signsOf{moon: 9, mer: 3, jup: 6, ven: 11}, "วสุมาติโยค", nil, 3},
+		{"vasumati for one", 1, signsOf{mer: 2, jup: 11, ven: 7}, "วสุมาติโยค", []model.Body{jup}, 1},
+		{"vasumati not from Moon", 12, signsOf{moon: 1, mer: 3, jup: 6, ven: 11}, "วสุมาติโยค", nil, 0},
 
 		{"kemadruma ignores Sun and nodes", 1, signsOf{moon: 1, sun: 2, rahu: 12, mars: 3, mer: 3, jup: 5, ven: 6, sat: 8}, kemada, nil, 1},
 		{"kemadruma cancelled by kendra", 1, signsOf{moon: 1, mars: 3, mer: 3, jup: 7, ven: 6, sat: 8}, kemada, nil, 0},
 		{"kemadruma cancelled by 12th", 1, signsOf{moon: 1, mars: 12, mer: 3, jup: 5, ven: 6, sat: 8}, kemada, nil, 0},
 
 		{"pintubat Saturn 7th", 1, signsOf{sat: 7}, pintu, []model.Body{sat}, 1},
-		{"pintubat Venus 7th", 1, signsOf{ven: 7}, pintu, []model.Body{ven}, 1},
+		{"pintubat not Venus 7th", 1, signsOf{ven: 7}, pintu, []model.Body{ven}, 0},
 		{"pintubat Mercury 9th", 1, signsOf{mer: 9}, pintu, []model.Body{mer}, 1},
 		{"pintubat not Mars 4th", 1, signsOf{mars: 4}, pintu, []model.Body{mars}, 0},
 		{"pintubat Moon 11 from Rahu", 1, signsOf{rahu: 3, moon: 1}, pintu, []model.Body{moon, rahu}, 1},
@@ -135,8 +140,9 @@ func TestExchangeIsReportedOnce(t *testing.T) {
 }
 
 // Bug: the lagna lord is both a kendra and a trikona lord, and the old rule
-// matched it with itself, so every chart had a raja yoga.
-func TestRajaNeedsTwoPlanets(t *testing.T) {
+// matched it with itself, so every chart had a raja yoga. One planet alone makes
+// it only when it rules two different houses.
+func TestRajaIsReportedOnce(t *testing.T) {
 	for lagna := 1; lagna <= 12; lagna++ {
 		for mars := 1; mars <= 12; mars++ {
 			seen := map[[2]model.Body]bool{}
@@ -144,8 +150,9 @@ func TestRajaNeedsTwoPlanets(t *testing.T) {
 				if y.Name != "ราชาโยค" {
 					continue
 				}
-				a, b := y.Bodies[0], y.Bodies[1]
-				if a == b || seen[[2]model.Body{a, b}] || seen[[2]model.Body{b, a}] {
+				a, b := y.Bodies[0], y.Bodies[len(y.Bodies)-1]
+				alone := len(y.Bodies) == 1 && len(lordships(a, lagna)) < 2
+				if alone || seen[[2]model.Body{a, b}] || seen[[2]model.Body{b, a}] {
 					t.Fatalf("lagna %d: %v", lagna, y.Bodies)
 				}
 				seen[[2]model.Body{a, b}] = true

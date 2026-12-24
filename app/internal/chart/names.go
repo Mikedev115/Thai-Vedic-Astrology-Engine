@@ -27,6 +27,7 @@ var bodyNames = map[model.Body]string{
 	model.Mars: "อังคาร", model.Mercury: "พุธ", model.Jupiter: "พฤหัสบดี",
 	model.Venus: "ศุกร์", model.Saturn: "เสาร์", model.Rahu: "ราหู",
 	model.Ketu: "เกตุ", model.Uranus: "มฤตยู",
+	model.Neptune: "เนปจูน", model.Pluto: "พลูโต", model.Tenth: "ทศมลัคนา",
 }
 
 // rerkNames repeat three times over the 27 nakshatras.
@@ -39,6 +40,7 @@ var numerals = map[model.Body]string{
 	model.Lagna: "ลั", model.Sun: "๑", model.Moon: "๒", model.Mars: "๓",
 	model.Mercury: "๔", model.Jupiter: "๕", model.Venus: "๖", model.Saturn: "๗",
 	model.Rahu: "๘", model.Ketu: "๙", model.Uranus: "๐",
+	model.Neptune: "น", model.Pluto: "พ", model.Tenth: "ท",
 }
 
 // SignName returns the Thai name of sign 1-12, or "" when out of range.
@@ -59,7 +61,7 @@ func RerkName(nakshatra int) string {
 	return rerkNames[(nakshatra-1)%len(rerkNames)]
 }
 
-// Numeral returns the sign a body is drawn with, ๑-๙, ๐ or ลั, or "" when
+// Numeral returns the sign a body is drawn with, ๑-๙, ๐, ลั, น, พ or ท, or "" when
 // unknown.
 func Numeral(b model.Body) string { return numerals[b] }
 

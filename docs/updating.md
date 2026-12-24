@@ -16,7 +16,7 @@ If the tag is newer than `productVersion` in the uploaded file, the program will
 
 ## What the program does
 
-1. **Check.** A few seconds after the start it asks `api.github.com` for the latest release, at most once in 24 hours, and shows a sign in the header when there is a newer one. `update.json` keeps the time and the version found. The button with the version checks at any time. The request says `AetoxAstro/VERSION` and nothing about the user.
+1. **Check.** A few seconds after the start it asks `api.github.com` for the latest release, at most once in 24 hours, and shows a sign in the header when there is a newer one. `update.json` keeps the time and the version found. The button with the version beside the name opens the page about the program, which checks at any time. The request says `AetoxAstro/VERSION` and nothing about the user.
 2. **Download**, only after the user presses อัปเดต. Only HTTPS, and only from `github.com` and `*.githubusercontent.com`, redirects included. The file goes to `.aetox-update-*.tmp` in the folder of the program. Its size and SHA-256 must be those of the release. After an error or a cancel it is deleted.
 3. **Install.** The size and SHA-256 are checked once more. The running program is renamed to `NAME.exe.old` and the new file gets its name, whatever the user has called it. If that fails, the old name is given back.
 4. **Restart.** The new version starts with `--after-update=PID` and waits until the old one has closed. If it cannot start, or ends at once, the old version is put back. When its page has loaded, it deletes the `.old` file and unfinished downloads.

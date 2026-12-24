@@ -25,28 +25,42 @@ func Lagna(t time.Time, lat, lon float64) (float64, error) {
 		return 0, fmt.Errorf("%w: there is no ascendant at latitude %g", ErrPlace, lat)
 	}
 
-	// Days and Julian centuries from J2000.0. UTC stands in for UT1 (they differ
-	// by less than a second, 0.004°) and for TT in the slow terms.
-	days := float64(t.Unix()-946728000)/86400 + float64(t.Nanosecond())/86400e9
-	T := days / 36525
-
-	dpsi, deps := nutation(T)
-	// Mean obliquity, IAU 2006 (Capitaine et al. 2003).
-	eps := (84381.406-46.836769*T-0.0001831*T*T+0.0020034*T*T*T)/3600 + deps
-	// Greenwich mean sidereal time (Meeus, Astronomical Algorithms, eq. 12.4)
-	// plus the equation of the equinoxes.
-	gmst := 280.46061837 + 360.98564736629*days + 0.000387933*T*T - T*T*T/38710000
-	theta := mod(gmst+dpsi*math.Cos(eps*rad)+lon, 360) * rad
-
-	sinE, cosE := math.Sincos(eps * rad)
-	sinT, cosT := math.Sincos(theta)
+	s := skyOf(t, lon)
+	sinE, cosE := math.Sincos(s.eps)
+	sinT, cosT := math.Sincos(s.theta)
 	// Meeus, chapter 14: the ecliptic point on the horizon.
 	y, x := cosT, -(sinT*cosE + math.Tan(lat*rad)*sinE)
 	if y*cosE*cosT-x*sinT < 0 { // on the western side; only inside a polar circle
 		y, x = -y, -x
 	}
 	// The ayanamsa is measured from the mean equinox, so nutation comes off.
-	return mod(math.Atan2(y, x)/rad-dpsi-lahiri(T), 360), nil
+	return mod(math.Atan2(y, x)/rad-s.dpsi-lahiri(s.T), 360), nil
+}
+
+// daysOf counts the days from J2000.0. UTC stands in for UT1 (they differ by less
+// than a second, 0.004°) and for TT in the slow terms.
+func daysOf(t time.Time) float64 {
+	return float64(t.Unix()-946728000)/86400 + float64(t.Nanosecond())/86400e9
+}
+
+// sky is how the ecliptic stands over one meridian.
+type sky struct {
+	T     float64 // Julian centuries from J2000.0
+	theta float64 // local apparent sidereal time, radians
+	eps   float64 // true obliquity, radians
+	dpsi  float64 // nutation in longitude, degrees
+}
+
+func skyOf(t time.Time, lon float64) sky {
+	days := daysOf(t)
+	T := days / 36525
+	dpsi, deps := nutation(T)
+	// Mean obliquity, IAU 2006 (Capitaine et al. 2003).
+	eps := ((84381.406-46.836769*T-0.0001831*T*T+0.0020034*T*T*T)/3600 + deps) * rad
+	// Greenwich mean sidereal time (Meeus, Astronomical Algorithms, eq. 12.4)
+	// plus the equation of the equinoxes.
+	gmst := 280.46061837 + 360.98564736629*days + 0.000387933*T*T - T*T*T/38710000
+	return sky{T, mod(gmst+dpsi*math.Cos(eps)+lon, 360) * rad, eps, dpsi}
 }
 
 // lahiri is the mean Lahiri (Chitrapaksha) ayanamsa in degrees: its value at

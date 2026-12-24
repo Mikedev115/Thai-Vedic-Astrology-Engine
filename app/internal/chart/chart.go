@@ -82,9 +82,7 @@ func checkLongitude(b model.Body, lon float64) error {
 	return nil
 }
 
-// buildDivision reads one wheel from its own signs. Only what belongs to the sky
-// and not to the wheel is carried over from the real position: speed,
-// retrograde, combustion, nakshatra and pada.
+// buildDivision reads one wheel from its own signs.
 func buildDivision(div division, bodies []model.Position, points map[model.Body]point) model.Division {
 	lagna0, _ := div.place(points[model.Lagna])
 	lagnaSign := lagna0 + 1
@@ -92,36 +90,75 @@ func buildDivision(div division, bodies []model.Position, points map[model.Body]
 
 	placements := make([]model.Placement, 0, len(bodies))
 	for _, pos := range bodies {
-		pt := points[pos.Body]
-		s, deg := div.place(pt)
-		sign := s + 1
-		combust := isCombust(pos, sunLon)
-		if div.name != "D1" {
-			pos.Longitude = float64(s)*30 + deg
+		p := placeIn(div, pos, points[pos.Body], lagnaSign)
+		p.Combust = isCombust(pos, sunLon)
+		if div.name == "D1" {
+			p.Poison = Poison(pos.Longitude)
 		}
-		dig := dignities(pos.Body, sign, deg, div.name == "D1")
-		if div.name == "D9" && pt.nav/9 == s {
-			dig = append(dig, Vargottama)
-		}
-		placements = append(placements, model.Placement{
-			Position:     pos,
-			Sign:         sign,
-			DegreeInSign: deg,
-			House:        houseOf(sign, lagnaSign),
-			Nakshatra:    pt.nakshatra(),
-			Pada:         pt.pada(),
-			Dignities:    dig,
-			Combust:      combust,
-			Lordships:    lordships(pos.Body, lagnaSign),
-		})
+		placements = append(placements, p)
 	}
 	return model.Division{
 		Name:       div.name,
 		LagnaSign:  lagnaSign,
 		Placements: placements,
+		Extras:     []model.Placement{},
 		Aspects:    aspectsWithin(placements),
 		Yogas:      findYogas(lagnaSign, placements),
 	}
+}
+
+// placeIn puts one body into a wheel. Only what belongs to the sky and not to the
+// wheel is carried over from the real position: speed, retrograde, nakshatra and
+// pada.
+func placeIn(div division, pos model.Position, pt point, lagnaSign int) model.Placement {
+	s, deg := div.place(pt)
+	sign, isD1 := s+1, div.name == "D1"
+	if !isD1 {
+		pos.Longitude = float64(s)*30 + deg
+	}
+	dig := dignities(pos.Body, sign, deg, isD1)
+	// วรโคตม: the same sign in D1 and D9. It says nothing about D3.
+	if div.name != "D3" && pt.nav/9 == pt.nav%12 {
+		dig = append(dig, Vargottama)
+	}
+	return model.Placement{
+		Position:     pos,
+		Sign:         sign,
+		DegreeInSign: deg,
+		House:        houseOf(sign, lagnaSign),
+		Nakshatra:    pt.nakshatra(),
+		Pada:         pt.pada(),
+		Dignities:    dig,
+		Lordships:    lordships(pos.Body, lagnaSign),
+	}
+}
+
+// WithExtras returns the chart with the points of model.Extras in its three
+// wheels. They change nothing else in it. extras is in model.Extras order.
+func WithExtras(c model.Chart, extras []model.Position) (model.Chart, error) {
+	if len(extras) != len(model.Extras) {
+		return model.Chart{}, fmt.Errorf("chart: %d extra points, want %d", len(extras), len(model.Extras))
+	}
+	for i, pos := range extras {
+		if pos.Body != model.Extras[i] {
+			return model.Chart{}, fmt.Errorf("chart: %q stands where %s belongs", pos.Body, model.Extras[i])
+		}
+		if err := checkLongitude(pos.Body, pos.Longitude); err != nil {
+			return model.Chart{}, err
+		}
+	}
+	for _, w := range []struct {
+		div division
+		to  *model.Division
+	}{{d1, &c.D1}, {d3, &c.D3}, {d9, &c.D9}} {
+		w.to.Extras = make([]model.Placement, len(extras))
+		for i, pos := range extras {
+			pt := locate(pos.Longitude)
+			pos.Longitude = pt.lon
+			w.to.Extras[i] = placeIn(w.div, pos, pt, w.to.LagnaSign)
+		}
+	}
+	return c, nil
 }
 
 // HousesFrom returns a copy of p with houses and lordships counted from another

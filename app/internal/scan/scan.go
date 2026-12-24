@@ -40,23 +40,70 @@ type Transit struct {
 	Aspects    []model.Aspect    `json:"aspects"`    // A transiting, B natal (natal lagna included)
 }
 
+// Sky reads one moment without a natal chart. Nothing can be counted from a lagna
+// then: LagnaSign and every house are 0, and there are no lordships and no aspects.
+func Sky(t time.Time) (Transit, error) {
+	p, err := planets(t)
+	if err != nil {
+		return Transit{}, err
+	}
+	for i := range p {
+		p[i].House, p[i].Lordships = 0, []int{}
+	}
+	return Transit{Moment: t.UTC(), Placements: p, Aspects: []model.Aspect{}}, nil
+}
+
+// planets are the placements of one moment, in model.Planets order.
+func planets(t time.Time) ([]model.Placement, error) {
+	pos, err := engine.Positions(t)
+	if err != nil {
+		return nil, err
+	}
+	// Build needs a lagna, but no transit lagna is shown: 0 stands in, its
+	// placement is cut off, and nobody uses the houses counted from it.
+	sky, err := chart.Build(model.BirthData{}, t, 0, pos)
+	if err != nil {
+		return nil, err
+	}
+	return sky.D1.Placements[1:], nil
+}
+
+// Path is the longitude of every body in model.Planets order at count moments,
+// one step apart. The screen moves the planets along it. Moments outside the
+// years of the engine give the nearest one inside.
+func Path(from time.Time, step time.Duration, count int) ([][]float64, error) {
+	first, last := timeOf(engineFirst), timeOf(engineLast)
+	out := make([][]float64, count)
+	for i := range out {
+		t := from.Add(time.Duration(i) * step)
+		if t.Before(first) {
+			t = first
+		} else if t.After(last) {
+			t = last
+		}
+		pos, err := engine.Positions(t)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = make([]float64, len(model.Planets))
+		for _, p := range pos {
+			out[i][slices.Index(model.Planets, p.Body)] = p.Longitude
+		}
+	}
+	return out, nil
+}
+
 // At reads the transits of one moment. Houses and lordships are counted from the
 // natal lagna.
 func At(natal model.Chart, t time.Time) (Transit, error) {
 	if s := natal.D1.LagnaSign; s < 1 || s > 12 || len(natal.D1.Placements) == 0 {
 		return Transit{}, ErrNatal
 	}
-	pos, err := engine.Positions(t)
+	p, err := planets(t)
 	if err != nil {
 		return Transit{}, err
 	}
-	// Build needs a lagna, but no transit lagna is shown: 0 stands in, its
-	// placement is cut off and HousesFrom counts again from the natal one.
-	sky, err := chart.Build(model.BirthData{}, t, 0, pos)
-	if err != nil {
-		return Transit{}, err
-	}
-	p := chart.HousesFrom(natal.D1.LagnaSign, sky.D1.Placements[1:])
+	p = chart.HousesFrom(natal.D1.LagnaSign, p)
 	return Transit{
 		Moment:     t.UTC(),
 		LagnaSign:  natal.D1.LagnaSign,
@@ -68,7 +115,8 @@ func At(natal model.Chart, t time.Time) (Transit, error) {
 // Run finds every sign ingress and every station of the chosen bodies from
 // req.From to req.To, both included, in time order. progress may be nil; it is
 // called from the calling goroutine with rising values and ends at 1. When ctx
-// is cancelled Run stops and returns ctx.Err().
+// is cancelled Run stops and returns ctx.Err(). Without a natal birth the events
+// are read with Sky, and the natal chart of the result is empty.
 func Run(ctx context.Context, req model.ScanRequest, progress func(done float64)) (model.ScanResult, error) {
 	if err := check(req); err != nil {
 		return model.ScanResult{}, err
@@ -76,9 +124,14 @@ func Run(ctx context.Context, req model.ScanRequest, progress func(done float64)
 	if err := ctx.Err(); err != nil {
 		return model.ScanResult{}, err
 	}
-	natal, err := reading.Of(req.Natal)
-	if err != nil {
-		return model.ScanResult{}, err
+	var natal model.Chart
+	read := Sky
+	if req.Natal != (model.BirthData{}) {
+		var err error
+		if natal, err = reading.Of(req.Natal); err != nil {
+			return model.ScanResult{}, err
+		}
+		read = func(t time.Time) (Transit, error) { return At(natal, t) }
 	}
 	if progress == nil {
 		progress = func(float64) {}
@@ -93,7 +146,7 @@ func Run(ctx context.Context, req model.ScanRequest, progress func(done float64)
 	}
 	events := make([]model.TransitEvent, len(flips))
 	err = parallel(ctx, len(flips), func(_ context.Context, i int) error {
-		e, err := flips[i].event(natal)
+		e, err := flips[i].event(read)
 		events[i] = e
 		return err
 	}, func(n int) {
@@ -134,9 +187,9 @@ func check(req model.ScanRequest) error {
 	return nil
 }
 
-// event reads the transit chart at the minute of the flip.
-func (f flip) event(natal model.Chart) (model.TransitEvent, error) {
-	t, err := At(natal, timeOf(f.at))
+// event reads the sky at the minute of the flip.
+func (f flip) event(read func(time.Time) (Transit, error)) (model.TransitEvent, error) {
+	t, err := read(timeOf(f.at))
 	if err != nil {
 		return model.TransitEvent{}, err
 	}

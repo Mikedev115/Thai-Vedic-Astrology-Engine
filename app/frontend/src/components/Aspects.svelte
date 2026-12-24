@@ -1,39 +1,36 @@
 <script lang="ts">
+  import { app } from '../lib/app.svelte'
   import { aspectName, byOrb, degrees } from '../lib/text'
   import type { Aspect, Body } from '../lib/types'
   import Num from './Num.svelte'
 
-  // Aspects as a table, nearest first. The A side can be outlined (transits).
-  let { aspects, headA = 'ดาว', headB = 'กับดาว', none, outline = false, selected = null }: {
-    aspects: Aspect[] | null; headA?: string; headB?: string; none: string; outline?: boolean; selected?: Body | null
+  // Aspects, nearest first; with a chosen planet only its own.
+  let { aspects, selected = null, none, label }: {
+    aspects: Aspect[] | null; selected?: Body | null; none: string; label: string
   } = $props()
-
-  const list = $derived(byOrb(aspects))
+  /** The nearest are enough at first: there can be forty. */
+  const FEW = 10
+  let all = $state(false)
+  const list = $derived(byOrb(aspects).filter((a) => !selected || a.a === selected || a.b === selected))
 </script>
 
 {#if list.length}
-  <div class="scroll-x">
-    <table class="t">
-      <thead><tr><th scope="col">{headA}</th><th scope="col">มุม</th><th scope="col">{headB}</th><th scope="col">ห่างจากมุมพอดี</th></tr></thead>
-      <tbody>
-        {#each list as a (a.a + a.b)}
-          <tr class={{ on: a.a === selected || a.b === selected }}>
-            <td><Num body={a.a} {outline} /></td>
-            <td><b>{aspectName(a.angle)}</b> <span class="mute">{a.angle}°</span></td>
-            <td><Num body={a.b} /></td>
-            <td>{degrees(a.orb)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+  <ul aria-label={label}>
+    {#each all ? list : list.slice(0, FEW) as a (a.a + a.b)}
+      <li class="item" data-aspect="{a.a}-{a.b}">
+        <Num body={a.a} /><span class="sr">{app.names.bodies[a.a]}</span>
+        <b title="{a.angle}°">{aspectName(a.angle)}</b>
+        <Num body={a.b} /><span>{app.names.bodies[a.b]}</span>
+        <span class="end mute" title="ห่างจากมุมพอดี">{degrees(a.orb)}</span>
+      </li>
+    {/each}
+  </ul>
+  {#if list.length > FEW}<button type="button" class="pill" onclick={() => (all = !all)}>{all ? 'แสดงน้อยลง' : `แสดงทั้งหมด ${list.length} มุม`}</button>{/if}
 {:else}
-  <p class="mute">{none}</p>
+  <p class="none">{none}</p>
 {/if}
 
 <style>
-  tr.on > * { background: var(--bg); }
-  tr.on > :first-child { border-radius: 12px 0 0 12px; }
-  tr.on > :last-child { border-radius: 0 12px 12px 0; }
-  .t thead th { white-space: normal; }
+  .pill { width: calc(100% - 16px); margin: 6px 8px 0; }
+  .item { grid-template-columns: 26px 58px 26px minmax(0, 1fr) auto; }
 </style>

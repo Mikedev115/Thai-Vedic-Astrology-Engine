@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -243,6 +244,40 @@ func (a *App) TransitAt(natal model.BirthData, at time.Time) (scan.Transit, erro
 	})
 }
 
+// SkyAt reads the sky of one moment without anybody's chart: no houses and no
+// aspects.
+func (a *App) SkyAt(at time.Time) (scan.Transit, error) {
+	return call(a, "SkyAt", func() (scan.Transit, error) { return scan.Sky(at) })
+}
+
+const (
+	maxPath   = 1000                     // moments of one SkyPath
+	maxEvents = 2 * 366 * 24 * time.Hour // the longest period of one SkyEvents
+)
+
+// SkyPath gives the longitudes of the planets, in model.Planets order, at count
+// moments that are minutes apart. The screen moves the planets along them.
+func (a *App) SkyPath(from time.Time, minutes, count int) ([][]float64, error) {
+	return call(a, "SkyPath", func() ([][]float64, error) {
+		if minutes < 1 || minutes > 7*24*60 || count < 1 || count > maxPath {
+			return nil, fmt.Errorf("SkyPath: %d steps of %d minutes", count, minutes)
+		}
+		return scan.Path(from, time.Duration(minutes)*time.Minute, count)
+	})
+}
+
+// SkyEvents finds every event of a short period without anybody's chart. The
+// timeline asks for it, so it neither waits for Scan nor stops it.
+func (a *App) SkyEvents(from, to time.Time) ([]model.TransitEvent, error) {
+	return call(a, "SkyEvents", func() ([]model.TransitEvent, error) {
+		if to.Sub(from) > maxEvents {
+			return nil, scan.ErrTooLong
+		}
+		r, err := scan.Run(a.ctx, model.ScanRequest{From: from, To: to, Bodies: model.Planets}, nil)
+		return r.Events, err
+	})
+}
+
 // Scan finds the transit events of a period. It emits scan:progress from 0 to 1.
 func (a *App) Scan(req model.ScanRequest) (model.ScanResult, error) {
 	return call(a, "Scan", func() (model.ScanResult, error) {
@@ -422,6 +457,12 @@ func placeList(found []places.Place) []Place {
 		out[i] = Place(p)
 	}
 	return out
+}
+
+// AllPlaces lists every place of Thailand that comes with the app, province by
+// province, the capital district first.
+func (a *App) AllPlaces() ([]Place, error) {
+	return call(a, "AllPlaces", func() ([]Place, error) { return placeList(places.All()), nil })
 }
 
 // Places searches the places of Thailand that come with the app.

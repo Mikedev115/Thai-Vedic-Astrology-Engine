@@ -1,31 +1,48 @@
 <script module lang="ts">
-  import { petals } from '../lib/geometry'
+  import { crossLines, petals } from '../lib/geometry'
   const border = petals()
+  const CROSS = { r: 128, h: 27 }
+  const lines = crossLines(CROSS, 150)
+  const GAP = 20
 </script>
 
 <script lang="ts">
   import { app } from '../lib/app.svelte'
-  import type { Body, Placement } from '../lib/types'
-  import Cross from './Cross.svelte'
+  import { bodiesIn, spots } from '../lib/geometry'
+  import { PLANETS, type Body, type Placement } from '../lib/types'
 
-  let { name, placements, selected = null, max = 300 }: {
-    name: string; placements: Placement[]; selected?: Body | null; max?: number
-  } = $props()
+  // The traditional square-and-cross wheel. Another chart moves the numerals to their new signs.
+  let { name, placements }: { name: string; placements: Placement[] } = $props()
 
+  const all: Body[] = ['Lagna', ...PLANETS]
+  const at = $derived.by(() => {
+    const out = {} as Record<Body, string>
+    for (let sign = 1; sign <= 12; sign++) {
+      const bodies = bodiesIn(placements, sign)
+      spots(CROSS, sign, bodies.length, GAP).forEach((s, i) => {
+        out[bodies[i]] = `translate(${150 + s.x}px, ${150 - s.y}px) scale(${s.gap / GAP})`
+      })
+    }
+    return out
+  })
   // What the picture says, for a screen reader.
   const words = $derived(placements.map((p) => `${app.names.bodies[p.body]} ${app.names.signs[p.sign - 1]}`).join(', '))
 </script>
 
-<figure style:max-width="{max}px">
-  <svg viewBox="0 0 300 300" role="img" aria-label="{name}: {words}">
-    <path d={border} fill="none" stroke="var(--mute)" stroke-width="1.2" />
-    <Cross c={150} r={128} h={27} size={21} gap={19} {placements} {selected} />
-  </svg>
-  <figcaption>{name}</figcaption>
-</figure>
+<svg viewBox="0 0 300 300" role="img" aria-label="{name}: {words}">
+  <path class="border" d={border} />
+  <circle cx="150" cy="150" r={CROSS.r} />
+  <path d={lines} />
+  {#each all as body (body)}
+    <g style:transform={at[body]} style:opacity={at[body] ? 1 : 0}><text font-size={body === 'Lagna' ? 21 : 25} data-body={body}>{app.names.numerals[body]}</text></g>
+  {/each}
+</svg>
 
 <style>
-  figure { flex: 1 1 220px; min-width: 0; text-align: center; }
   svg { display: block; width: 100%; }
-  figcaption { margin-top: 6px; font-weight: 600; overflow-wrap: anywhere; }
+  path, circle { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .border { stroke: var(--edge); stroke-width: 1; }
+  g { transition: transform 0.55s var(--out), opacity 0.3s; }
+  text { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { g { transition: none; } }
 </style>

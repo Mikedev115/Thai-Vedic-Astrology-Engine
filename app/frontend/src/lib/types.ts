@@ -4,6 +4,10 @@
 export type Body =
   | 'Lagna' | 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter'
   | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu' | 'Uranus'
+  | Extra
+
+/** Shown in the tables of a birth chart only: no transit, aspect or yoga has them. */
+export type Extra = 'Neptune' | 'Pluto' | 'Tenth'
 
 /** Every body except the lagna, in Thai numeral order. */
 export const PLANETS: Body[] = [
@@ -36,6 +40,7 @@ export interface Placement {
   pada: number
   dignities: string[] | null
   combust: boolean
+  poison: string // ตรียางค์พิษ in D1, "" when none
   lordships: number[] | null
 }
 
@@ -58,6 +63,7 @@ export interface Division {
   name: string
   lagnaSign: number
   placements: Placement[]
+  extras: Placement[] // Neptune, Pluto and the tenth lagna; empty in a transit
   aspects: Aspect[] | null
   yogas: Yoga[] | null
 }
@@ -133,6 +139,7 @@ export interface PlanetRow {
   sign: string
   degree: string
   drekkana: string
+  poison: string // ตรียางค์พิษ, "" when none
   navamsa: string
   nakshatra: string
   rerk: string
@@ -147,6 +154,33 @@ export interface ChartView {
   tanuSet: TanuSet
   lifePeriods: Period[]
   rows: PlanetRow[]
+  tables: Record<'d1' | 'd3' | 'd9', WheelTable>
+}
+
+/** One wheel as a table, ready to show. */
+export interface WheelTable {
+  rows: WheelRow[] // lagna, PLANETS, then Neptune, Pluto and Tenth
+  houses: HouseRow[] // 1-12
+}
+
+export interface WheelRow {
+  body: Body
+  name: string
+  numeral: string
+  sign: string
+  degree: string // "" in d3 and d9
+  house: number
+  houseName: string
+  lords: string[] // rulers of the house it stands in
+  status: Mark[]
+  poison: string // d3 only, "" when none
+}
+
+export interface HouseRow {
+  house: number
+  name: string
+  sign: string
+  lords: string[]
 }
 
 export interface Koota {

@@ -60,6 +60,8 @@ func (r Natal) document() (document, error) {
 	}
 	if o.has(SectionPlanetTable) {
 		d.add(tableSection("ตำแหน่งดาว", "", natalTable(c, o), ""))
+		d.add(tableSection("ดาวในแต่ละจักร", "", wheelTables(c), ""))
+		d.add(tableSection("ภพและเจ้าเรือน", "", houseTable(c), ""))
 	}
 	if o.has(SectionYogas) {
 		t := table{Class: "yogas", Head: []string{"โยค", "ดาว", "ภพ", "ผล", "คำอธิบาย"}}

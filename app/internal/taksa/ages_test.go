@@ -8,28 +8,31 @@ import (
 	"aetoxastro/internal/model"
 )
 
-// The examples are the ones worked out on the source pages.
-func TestYearlyPublishedExamples(t *testing.T) {
+// Worked out by hand: the birth planet at age 1, one planet clockwise a year, and
+// the centre at every ninth age, whatever the birth day.
+func TestYearlyCount(t *testing.T) {
 	tests := []struct {
-		source string
 		birth  model.Body
 		age    int
 		body   model.Body
 		place  string
 		centre bool
 	}{
-		{"joop-astro", model.Jupiter, 1, model.Jupiter, "บริวาร", false},
-		{"joop-astro", model.Jupiter, 2, model.Rahu, "อายุ", false},
-		{"joop-astro", model.Jupiter, 3, model.Venus, "เดช", false},
-		{"joop-astro", model.Jupiter, 4, model.Sun, "ศรี", false},
-		{"joop-astro", model.Jupiter, 5, model.Jupiter, "บริวาร", true},
-		{"joop-astro", model.Jupiter, 6, model.Moon, "มูละ", false},
-		{"joop-astro", model.Jupiter, 7, model.Mars, "อุตสาหะ", false},
-		{"joop-astro", model.Sun, 49, model.Mars, "เดช", false},
-		{"horocrystal", model.Moon, 47, model.Mars, "อายุ", false},
-		{"sana-anong5", model.Jupiter, 33, model.Moon, "มูละ", false},
-		{"zodietcwise", model.Venus, 48, model.Jupiter, "มนตรี", true},
-		{"zodietcwise", model.Mars, 2, model.Mercury, "อายุ", false},
+		{model.Sun, 1, model.Sun, "บริวาร", false},
+		{model.Sun, 2, model.Moon, "อายุ", false},
+		{model.Sun, 8, model.Venus, "กาลกิณี", false},
+		{model.Sun, 9, model.Jupiter, "อุตสาหะ", true},
+		{model.Sun, 10, model.Sun, "บริวาร", false},
+		{model.Sun, 21, model.Mars, "เดช", false}, // the owner's reference chart
+		{model.Sun, 22, model.Mercury, "ศรี", false},
+		{model.Jupiter, 1, model.Jupiter, "บริวาร", false},
+		{model.Jupiter, 4, model.Sun, "ศรี", false},
+		{model.Jupiter, 5, model.Moon, "มูละ", false},
+		{model.Jupiter, 9, model.Jupiter, "บริวาร", true},
+		{model.Moon, 9, model.Jupiter, "มูละ", true},
+		{model.Rahu, 9, model.Jupiter, "กาลกิณี", true},
+		{model.Mars, 2, model.Mercury, "อายุ", false},
+		{model.Venus, 48, model.Moon, "เดช", false},
 	}
 	for _, tt := range tests {
 		ages, err := Ages(tt.birth, DefaultCycle)
@@ -38,10 +41,10 @@ func TestYearlyPublishedExamples(t *testing.T) {
 		}
 		got := ages[tt.age-1]
 		if got.Age != tt.age || got.Body != tt.body || got.Place != tt.place {
-			t.Errorf("%s: %s age %d = %+v, want %s %s", tt.source, tt.birth, tt.age, got, tt.body, tt.place)
+			t.Errorf("%s age %d = %+v, want %s %s", tt.birth, tt.age, got, tt.body, tt.place)
 		}
 		if c, err := IsCentreYear(tt.birth, tt.age); err != nil || c != tt.centre {
-			t.Errorf("%s: %s age %d centre = %v, %v", tt.source, tt.birth, tt.age, c, err)
+			t.Errorf("%s age %d centre = %v, %v", tt.birth, tt.age, c, err)
 		}
 	}
 }
@@ -98,10 +101,11 @@ func TestYearlyWraps(t *testing.T) {
 }
 
 func TestYearTableMatchesPublished(t *testing.T) {
-	// joop-astro: Sunday birth, running age 49. กาลกิณีจร is the Moon.
+	// joop-astro prints the table of a Mars year of a Sunday birth: กาลกิณีจร is
+	// the Moon. By the rule of the program that is the running age 48.
 	want := []model.Body{model.Mars, model.Mercury, model.Saturn, model.Jupiter, model.Rahu, model.Venus, model.Sun, model.Moon}
 	ages, _ := Ages(model.Sun, DefaultCycle)
-	year, err := Places(ages[48].Body)
+	year, err := Places(ages[47].Body)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,6 +5,8 @@ Code: `app/internal/scan`. Standard library only. Positions come from `engine.Po
 | Function | Result |
 | --- | --- |
 | `Run(ctx, request, progress)` | Every sign ingress and every station (retrograde, direct) of the chosen bodies from `From` to `To`, both included, in time order |
+| `Sky(time)` | The same ten bodies without a natal chart: no houses, lordships or aspects |
+| `Path(from, step, count)` | Longitudes only, at even steps, for the moving picture on screen |
 | `At(natal, time)` | The transit chart of one moment: ten bodies with houses and lordships from the natal lagna, and their aspects to the natal planets and natal lagna |
 
 Errors: `ErrNoBodies`, `ErrBody` (unknown, or the lagna), `ErrDuplicate`, `ErrOrder`, `ErrTooLong` (more than 120 years), `ErrNatal`, `engine.ErrRange`, and those of `engine.Moment` for the birth.

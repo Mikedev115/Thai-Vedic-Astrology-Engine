@@ -487,6 +487,7 @@ export namespace model {
 	    pada: number;
 	    dignities: string[];
 	    combust: boolean;
+	    poison: string;
 	    lordships: number[];
 	
 	    static createFrom(source: any = {}) {
@@ -506,6 +507,7 @@ export namespace model {
 	        this.pada = source["pada"];
 	        this.dignities = source["dignities"];
 	        this.combust = source["combust"];
+	        this.poison = source["poison"];
 	        this.lordships = source["lordships"];
 	    }
 	}
@@ -513,6 +515,7 @@ export namespace model {
 	    name: string;
 	    lagnaSign: number;
 	    placements: Placement[];
+	    extras: Placement[];
 	    aspects: Aspect[];
 	    yogas: Yoga[];
 	
@@ -525,6 +528,7 @@ export namespace model {
 	        this.name = source["name"];
 	        this.lagnaSign = source["lagnaSign"];
 	        this.placements = this.convertValues(source["placements"], Placement);
+	        this.extras = this.convertValues(source["extras"], Placement);
 	        this.aspects = this.convertValues(source["aspects"], Aspect);
 	        this.yogas = this.convertValues(source["yogas"], Yoga);
 	    }
@@ -928,6 +932,24 @@ export namespace time {
 
 export namespace view {
 	
+	export class HouseRow {
+	    house: number;
+	    name: string;
+	    sign: string;
+	    lords: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new HouseRow(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.house = source["house"];
+	        this.name = source["name"];
+	        this.sign = source["sign"];
+	        this.lords = source["lords"];
+	    }
+	}
 	export class Mark {
 	    text: string;
 	    tone: string;
@@ -949,6 +971,7 @@ export namespace view {
 	    sign: string;
 	    degree: string;
 	    drekkana: string;
+	    poison: string;
 	    navamsa: string;
 	    nakshatra: string;
 	    rerk: string;
@@ -969,6 +992,7 @@ export namespace view {
 	        this.sign = source["sign"];
 	        this.degree = source["degree"];
 	        this.drekkana = source["drekkana"];
+	        this.poison = source["poison"];
 	        this.navamsa = source["navamsa"];
 	        this.nakshatra = source["nakshatra"];
 	        this.rerk = source["rerk"];
@@ -996,22 +1020,34 @@ export namespace view {
 		    return a;
 		}
 	}
-	export class View {
-	    chart: model.Chart;
-	    tanuSet: chart.TanuSet;
-	    lifePeriods: taksa.Period[];
-	    rows: Row[];
+	export class WheelRow {
+	    body: string;
+	    name: string;
+	    numeral: string;
+	    sign: string;
+	    degree: string;
+	    house: number;
+	    houseName: string;
+	    lords: string[];
+	    status: Mark[];
+	    poison: string;
 	
 	    static createFrom(source: any = {}) {
-	        return new View(source);
+	        return new WheelRow(source);
 	    }
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.chart = this.convertValues(source["chart"], model.Chart);
-	        this.tanuSet = this.convertValues(source["tanuSet"], chart.TanuSet);
-	        this.lifePeriods = this.convertValues(source["lifePeriods"], taksa.Period);
-	        this.rows = this.convertValues(source["rows"], Row);
+	        this.body = source["body"];
+	        this.name = source["name"];
+	        this.numeral = source["numeral"];
+	        this.sign = source["sign"];
+	        this.degree = source["degree"];
+	        this.house = source["house"];
+	        this.houseName = source["houseName"];
+	        this.lords = source["lords"];
+	        this.status = this.convertValues(source["status"], Mark);
+	        this.poison = source["poison"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1032,6 +1068,111 @@ export namespace view {
 		    return a;
 		}
 	}
+	export class WheelTable {
+	    rows: WheelRow[];
+	    houses: HouseRow[];
+	
+	    static createFrom(source: any = {}) {
+	        return new WheelTable(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.rows = this.convertValues(source["rows"], WheelRow);
+	        this.houses = this.convertValues(source["houses"], HouseRow);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Tables {
+	    d1: WheelTable;
+	    d3: WheelTable;
+	    d9: WheelTable;
+	
+	    static createFrom(source: any = {}) {
+	        return new Tables(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.d1 = this.convertValues(source["d1"], WheelTable);
+	        this.d3 = this.convertValues(source["d3"], WheelTable);
+	        this.d9 = this.convertValues(source["d9"], WheelTable);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class View {
+	    chart: model.Chart;
+	    tanuSet: chart.TanuSet;
+	    lifePeriods: taksa.Period[];
+	    rows: Row[];
+	    tables: Tables;
+	
+	    static createFrom(source: any = {}) {
+	        return new View(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.chart = this.convertValues(source["chart"], model.Chart);
+	        this.tanuSet = this.convertValues(source["tanuSet"], chart.TanuSet);
+	        this.lifePeriods = this.convertValues(source["lifePeriods"], taksa.Period);
+	        this.rows = this.convertValues(source["rows"], Row);
+	        this.tables = this.convertValues(source["tables"], Tables);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 
 }
 

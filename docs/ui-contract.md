@@ -14,6 +14,32 @@ type ChartView struct {
 	TanuSet     chart.TanuSet  `json:"tanuSet"`     // of D1
 	LifePeriods []taksa.Period `json:"lifePeriods"` // ทักษาเสวยอายุ, ages in years
 	Rows        []PlanetRow    `json:"rows"`        // the planet table, lagna first
+	Tables      Tables         `json:"tables"`      // every wheel as a table: d1, d3 and d9
+}
+
+type WheelTable struct { // one of Tables
+	Rows   []WheelRow `json:"rows"`   // lagna, the ten planets, then Neptune, Pluto, Tenth
+	Houses []HouseRow `json:"houses"` // 1 to 12
+}
+
+type WheelRow struct {
+	Body      model.Body `json:"body"`
+	Name      string     `json:"name"`
+	Numeral   string     `json:"numeral"`
+	Sign      string     `json:"sign"`
+	Degree    string     `json:"degree"` // "" in d3 and d9
+	House     int        `json:"house"`
+	HouseName string     `json:"houseName"`
+	Lords     []string   `json:"lords"`  // rulers of the house it stands in
+	Status    []Mark     `json:"status"` // ปกติ when it holds no standard; empty for ลัคนา and ทศมลัคนา
+	Poison    string     `json:"poison"` // d3 only
+}
+
+type HouseRow struct {
+	House int      `json:"house"`
+	Name  string   `json:"name"`
+	Sign  string   `json:"sign"`
+	Lords []string `json:"lords"`
 }
 
 type PlanetRow struct { // one line of the table, ready to show
@@ -23,6 +49,7 @@ type PlanetRow struct { // one line of the table, ready to show
 	Sign      string     `json:"sign"`
 	Degree    string     `json:"degree"` // 18°18′
 	Drekkana  string     `json:"drekkana"`
+	Poison    string     `json:"poison"` // ตรียางค์พิษ: พิษนาค, พิษครุฑ, พิษสุนัข, or ""
 	Navamsa   string     `json:"navamsa"`
 	Nakshatra string     `json:"nakshatra"`
 	Rerk      string     `json:"rerk"`
@@ -108,7 +135,10 @@ type ZoneOffset struct { // in time order, the first one starts a day before the
 | `Read(b BirthData) ChartView` | calculates one chart; saves nothing |
 | `Compare(a, b BirthData) CompareView` | compatibility, a is the groom |
 | `TransitAt(natal BirthData, at time) scan.Transit` | sky of one moment on the natal houses |
-| `Scan(req ScanRequest) ScanResult` | transit scanner; emits `scan:progress` (0 to 1) |
+| `SkyAt(at time) scan.Transit` | sky of one moment without a chart: `lagnaSign` and every `house` are 0, no lordships, no aspects |
+| `SkyPath(from time, minutes, count int) [][]float64` | longitudes at `count` moments (1000 at most), `minutes` apart, in the order of `model.Planets`; the UI moves the planets along them. Outside the years of the engine it repeats the nearest moment |
+| `SkyEvents(from, to time) []model.TransitEvent` | every event of up to two years without a chart, for the timeline. It works beside `Scan` and emits nothing |
+| `Scan(req ScanRequest) ScanResult` | transit scanner; emits `scan:progress` (0 to 1). An empty `natal` reads the sky as `SkyAt` does |
 | `CancelScan()` | stops the running scan; `Scan` then rejects with the text `ยกเลิกแล้ว` |
 | `CheckName(name string, b BirthData) taksa.NameCheck` | letters of a name by Taksa place |
 | `People(search string) []BirthData` | saved charts, newest first |
@@ -119,6 +149,7 @@ type ZoneOffset struct { // in time order, the first one starts a day before the
 | `ResetLibrary() LibraryStatus` | only for a damaged file: renames it, keeps it, and starts an empty library |
 | `ZoneOffsets(timezone string) []ZoneOffset` | every offset of a timezone; the UI converts times only with these |
 | `ImportOld(path string) store.ImportResult` | copies their people, only when the user asks |
+| `AllPlaces() []Place` | the whole offline list, province by province, the capital district of each first |
 | `Places(query string) []Place` | offline Thai places, best match first, at most 20 |
 | `PlacesOnline(query string) []Place` | only when the user presses search online |
 | `ExportOptions() ExportOptions` | the default options |

@@ -32,6 +32,7 @@ type ChartDetails struct {
 	TanuSet     chart.TanuSet  `json:"tanuSet"`
 	LifePeriods []taksa.Period `json:"lifePeriods"` // ทักษาเสวยอายุ, ages in years
 	Rows        []view.Row     `json:"rows"`        // the planet table in Thai, lagna first
+	Tables      view.Tables    `json:"tables"`      // D1, D3 and D9 as tables in Thai
 }
 
 func detailsOf(c model.Chart) (ChartDetails, error) {
@@ -39,7 +40,7 @@ func detailsOf(c model.Chart) (ChartDetails, error) {
 	if err != nil {
 		return ChartDetails{}, badInput(err)
 	}
-	return ChartDetails{v.TanuSet, v.LifePeriods, v.Rows}, nil
+	return ChartDetails{v.TanuSet, v.LifePeriods, v.Rows, v.Tables}, nil
 }
 
 // The JSON files, one type for each report.

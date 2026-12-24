@@ -1,7 +1,7 @@
 // Every call to the Go service goes through this module.
 import type {
   BirthData, ChartView, CompareView, ExportOptions, ExportRequest, ExportResult,
-  ImportResult, LibraryStatus, NameCheck, Names, Place, ScanRequest, ScanResult, Transit, UpdateInfo, ZoneOffset,
+  ImportResult, LibraryStatus, NameCheck, Names, Place, ScanRequest, ScanResult, Transit, TransitEvent, UpdateInfo, ZoneOffset,
 } from './types'
 
 export interface Api {
@@ -9,6 +9,9 @@ export interface Api {
   Read(b: BirthData): Promise<ChartView>
   Compare(a: BirthData, b: BirthData): Promise<CompareView>
   TransitAt(natal: BirthData, at: string): Promise<Transit>
+  SkyAt(at: string): Promise<Transit>
+  SkyPath(from: string, minutes: number, count: number): Promise<number[][]>
+  SkyEvents(from: string, to: string): Promise<TransitEvent[] | null>
   Scan(req: ScanRequest): Promise<ScanResult>
   CancelScan(): Promise<void>
   CheckName(name: string, b: BirthData): Promise<NameCheck>
@@ -20,6 +23,7 @@ export interface Api {
   ResetLibrary(): Promise<LibraryStatus>
   ZoneOffsets(timezone: string): Promise<ZoneOffset[]>
   ImportOld(path: string): Promise<ImportResult>
+  AllPlaces(): Promise<Place[]>
   Places(query: string): Promise<Place[]>
   PlacesOnline(query: string): Promise<Place[]>
   ExportOptions(): Promise<ExportOptions>

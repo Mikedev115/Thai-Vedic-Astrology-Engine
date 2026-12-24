@@ -66,14 +66,14 @@ No source found for these, so they are our choices:
 
 ## Yearly Taksa (ทักษาจร)
 
-Default rule, `CycleNine` [14][15][16][17][18]:
+**This is the owner's rule, decided on 24 December 2026.** `CycleNine`:
 
 1. Use the running age (อายุย่าง). Age 1 is the birth planet.
-2. Move one cell clockwise each year.
-3. After the Sun, spend one year in the centre, then go on to the Moon. One round takes nine years.
+2. Move one cell clockwise each year, through all eight planets.
+3. The ninth year is in the centre. Then the round starts again at the birth planet. This is the same for every birth day.
 4. In a centre year, Jupiter stands in as บริวารจร.
 
-The shortcuts in the sources give the same result: the remainder of the age divided by 9 (0 counts as 9), or the sum of the digits of the age.
+So the centre years are the running ages 9, 18, 27 and so on for everybody. A Sunday birth is in a Mars year at the running age 21 and in a Mercury year at 22, as in the owner's reference chart.
 
 - `TaksaAge.Body` is the planet of the year, which becomes บริวารจร. `TaksaAge.Place` is its natal place.
 - `Places(age.Body)` gives the whole table of that year, including กาลกิณีจร.
@@ -81,6 +81,7 @@ The shortcuts in the sources give the same result: the remainder of the age divi
 
 Disagreements:
 
+- **Where the centre comes**: the published rule [14][15][16][17][18] also counts nine years, but goes into the centre after the Sun and then on to the Moon. For a birth on Sunday that is the second year, on Monday the ninth. The two rules are the same for a Monday birth. For the other days they agree in each round up to the year of the Sun. The program used the published rule before.
 - **Eight-year cycle**: one page divides by 8, with no centre [19]. Its worked example does not match its own table. Available as `CycleEight`.
 - **Wednesday night**: [14] places Rahu at บริวาร but starts the yearly count from Mercury. [15] starts from 8 (Rahu), and so does [20], which notes that its textbook does not say. Used: Rahu, like every other day that starts from its own planet.
 

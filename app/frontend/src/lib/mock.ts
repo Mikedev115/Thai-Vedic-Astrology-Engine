@@ -6,6 +6,7 @@
 // ?late=SavePerson:1500 (one slow method), ?fail=Read,Export, ?empty (no saved
 // charts), ?export=cancel or long, ?library=damaged (or another state of
 // LibraryStatus), ?update=new or manual. window.mockLibrary and window.mockFailing change these later.
+import thailand from '../../../internal/places/thailand.tsv?raw'
 import data from '../fixtures/data.json'
 import { CANCELLED, EXPORT_CANCELLED, type Api, type Progress } from './api'
 import { momentOf } from './time'
@@ -83,15 +84,30 @@ function read(b: BirthData): ChartView {
   return { ...v, chart: { ...v.chart, birth: b, moment: moment(b) } }
 }
 
-/** A few lines of app/internal/places/thailand.tsv. */
-const PLACES: Place[] = [
-  ['เมืองเชียงใหม่', 'เชียงใหม่', 18.79, 98.985], ['เชียงดาว', 'เชียงใหม่', 19.365, 98.965],
-  ['เมืองเชียงราย', 'เชียงราย', 19.909, 99.832], ['พระนคร', 'กรุงเทพมหานคร', 13.765, 100.499],
-  ['บางกะปิ', 'กรุงเทพมหานคร', 13.765, 100.647], ['พระนครศรีอยุธยา', 'พระนครศรีอยุธยา', 14.352, 100.577],
-  ['เมืองขอนแก่น', 'ขอนแก่น', 16.447, 102.833], ['เมืองสงขลา', 'สงขลา', 7.199, 100.595], ['หาดใหญ่', 'สงขลา', 7.008, 100.477],
-  ['เฉลิมพระเกียรติ', 'สระบุรี', 14.611, 100.908], ['เฉลิมพระเกียรติ', 'นครราชสีมา', 15.005, 102.27],
-  ['เมืองอุบลราชธานี', 'อุบลราชธานี', 15.238, 104.849], ['เมืองภูเก็ต', 'ภูเก็ต', 7.891, 98.398],
-].map(([name, province, lat, lon]) => ({ name, province, lat, lon, timezone: 'Asia/Bangkok' }) as Place)
+const PLACES: Place[] = thailand.split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => {
+  const [province, , name, , lat, lon] = line.split('\t')
+  return { name, province, lat: Number(lat), lon: Number(lon), timezone: 'Asia/Bangkok' }
+})
+
+/** The skies of the fixtures in time order, to move between. */
+const skies = [...fixtures.transits[1]].sort((a, b) => Date.parse(a.moment) - Date.parse(b.moment))
+/** Mean degrees a day, in the order of PLANETS: how often a planet went round between two skies. */
+const MEAN = [0.986, 13.176, 0.524, 0.986, 0.083, 0.986, 0.033, -0.053, -0.53, 0.012]
+function longitudes(ms: number): number[] {
+  const i = Math.max(0, Math.min(skies.length - 2, skies.findLastIndex((s) => Date.parse(s.moment) <= ms)))
+  const [a, b] = [skies[i], skies[i + 1]]
+  const [from, to] = [Date.parse(a.moment), Date.parse(b.moment)]
+  return a.placements.map((p, k) => {
+    const mean = (MEAN[k] * (to - from)) / 86_400_000
+    const way = b.placements[k].longitude - p.longitude
+    return (((p.longitude + ((way + 360 * Math.round((mean - way) / 360)) * (ms - from)) / (to - from)) % 360) + 360) % 360
+  })
+}
+function nearestSky(person: string, at: string): Transit {
+  const t = Date.parse(at)
+  const far = (x: Transit) => Math.abs(Date.parse(x.moment) - t)
+  return { ...[...fixtures.transits[person]].sort((x, y) => far(x) - far(y))[0], moment: at }
+}
 
 const listeners: Record<Progress, Set<(done: number) => void>> = { 'scan:progress': new Set(), 'update:progress': new Set() }
 export const onProgress = (event: Progress, back: (done: number) => void) => {
@@ -119,12 +135,14 @@ export const api: Api = {
   Compare: (a, b) => answer('Compare', () => ({
     a: read(a), b: read(b), ...fixtures.compares[`${likeness(a)}-${likeness(b)}`],
   })),
-  TransitAt: (natal, at) => answer('TransitAt', () => {
-    const t = new Date(at).getTime()
-    const far = (x: Transit) => Math.abs(new Date(x.moment).getTime() - t)
-    const near = [...fixtures.transits[likeness(natal)]].sort((x, y) => far(x) - far(y))[0]
-    return { ...near, moment: at }
+  TransitAt: (natal, at) => answer('TransitAt', () => nearestSky(likeness(natal), at)),
+  SkyAt: (at) => answer('SkyAt', () => {
+    const sky = nearestSky('1', at)
+    return { ...sky, lagnaSign: 0, aspects: [], placements: sky.placements.map((p) => ({ ...p, house: 0, lordships: [] })) }
   }),
+  SkyPath: (from, minutes, count) => answer('SkyPath', () => Array.from({ length: count }, (_, i) => longitudes(Date.parse(from) + i * minutes * 60_000))),
+  SkyEvents: (from, to) => answer('SkyEvents', () => (fixtures.scans[1].events ?? []).filter((e) => e.time >= from && e.time <= to)
+    .map((e) => ({ ...e, aspects: [], transit: { ...e.transit, house: 0, lordships: [] } }))),
   async Scan(req) {
     if (running) throw 'กำลังค้นหาอยู่ กรุณารอให้เสร็จหรือกดยกเลิกก่อน'
     const mine = running = ++scanning
@@ -138,6 +156,9 @@ export const api: Api = {
       const all = fixtures.scans[likeness(req.natal)] ?? fixtures.scans[1]
       const events = (all.events ?? []).filter((e) =>
         req.bodies.includes(e.body) && e.time >= req.from && e.time <= req.to)
+      if (!req.natal.timezone) { // the sky alone
+        return { request: req, natal: {} as ScanResult['natal'], events: events.map((e) => ({ ...e, aspects: [], transit: { ...e.transit, house: 0 } })) }
+      }
       return { request: req, natal: read(req.natal).chart, events }
     })
   },
@@ -170,7 +191,8 @@ export const api: Api = {
     skipped: [{ id: 8, name: '', reason: 'ไม่มีชื่อ' }, { id: 15, name: 'ตัวอย่าง ค', reason: 'วันที่ 31 กุมภาพันธ์ไม่มีจริง' }],
     adjusted: [{ id: 21, name: 'ตัวอย่าง ง', reason: 'ปี 2535 ถูกเก็บเป็น ค.ศ. จึงแก้เป็น พ.ศ. 2535' }],
   })),
-  Places: (q) => answer('Places', () => PLACES.filter((p) => (p.name + p.province).includes(q.trim()))),
+  AllPlaces: () => answer('AllPlaces', () => PLACES),
+  Places: (q) => answer('Places', () => PLACES.filter((p) => (p.name + p.province).includes(q.trim())).slice(0, 20)),
   PlacesOnline: (q) => answer('PlacesOnline', () => [
     { name: 'Nowhere', province: 'Nowhere', lat: 0, lon: 0, timezone: '' }, // Go sends no timezone when it is not known
     { name: q.trim(), province: 'England, United Kingdom', lat: 51.5074, lon: -0.1278, timezone: 'Europe/London' },

@@ -13,14 +13,15 @@ const MaxAge = 120
 type Cycle int
 
 const (
-	// CycleNine counts the centre of the table as a ninth step, between the
-	// Sun and the Moon. In a centre year Jupiter stands in as บริวารจร.
-	// Sources: joop-astro, horocrystal, sana-anong5, zodietcwise, vrdee.
+	// CycleNine walks the eight planets from the birth planet and then spends a
+	// ninth year in the centre of the table, where Jupiter stands in as
+	// บริวารจร. This is the owner's rule. The published ones count nine too, but
+	// enter the centre between the Sun and the Moon; see docs/calculation-taksa.md.
 	CycleNine Cycle = 9
 	// CycleEight walks the eight planets only (running age divided by 8).
 	// Source: vzmart.com/274.
 	CycleEight Cycle = 8
-	// DefaultCycle is the rule most sources give.
+	// DefaultCycle is the rule of the program.
 	DefaultCycle = CycleNine
 )
 
@@ -77,11 +78,10 @@ func yearPath(birth model.Body, cycle Cycle) ([]int, error) {
 	}
 	path := make([]int, 0, cycle)
 	for i := range ring {
-		cell := (start + i) % len(ring)
-		path = append(path, cell)
-		if cycle == CycleNine && ring[cell].body == model.Sun {
-			path = append(path, centre)
-		}
+		path = append(path, (start+i)%len(ring))
+	}
+	if cycle == CycleNine {
+		path = append(path, centre)
 	}
 	return path, nil
 }

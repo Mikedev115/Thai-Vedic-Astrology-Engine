@@ -4,9 +4,11 @@
 
 [ดาวน์โหลด](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) · [คู่มือการใช้งาน](docs/guide.md) · [วิธีคำนวณ](docs/calculation.md) · [English](#english)
 
-![หน้าดวงกำเนิด จักรราศีวิภาค ราศีจักร นวางค์จักร และตรียางค์จักร](docs/images/natal.png)
+![หน้าดาวจร ดาวของตอนนี้และแถบเวลา](docs/images/sky.png)
 
-![หน้าดาวจร ผลการค้นหาวันที่ดาวย้ายราศีหรือพักร](docs/images/scan.png)
+![หน้าดวงกำเนิด จักรและตำแหน่งดาว](docs/images/natal.png)
+
+![เลือกวันเกิดและสถานที่เกิดโดยไม่ต้องพิมพ์](docs/images/sheet.png)
 
 ![หน้าทักษา โหมดมืด](docs/images/taksa.png)
 
@@ -14,10 +16,11 @@
 
 ## ทำอะไรได้
 
+- **ดาวจร** เปิดมาเห็นดาวของตอนนี้ทันที ลากแถบเวลาแล้วดาวเลื่อนตาม เทียบกับดวงกำเนิดได้ และค้นหาวันที่ดาวย้ายราศี เริ่มพักร และเลิกพักร
 - **ดวงกำเนิด** ราศีจักร นวางค์จักร ตรียางค์จักร ตำแหน่งดาว นักษัตร ฤกษ์ เรือน มาตรฐานดาว ตนุเศษ มุมสัมพันธ์ โยค และมหาทศา
 - **ดวงสมพงษ์** เทียบสองดวง คะแนนเต็ม 36 และมุมระหว่างดาวของสองคน
-- **ดาวจร** ดูดาวจรของวันเวลาใดก็ได้บนเรือนของดวงกำเนิด หรือค้นหาวันที่ดาวย้ายราศี เริ่มพักร และเลิกพักร
 - **ทักษา** ทักษาเดิม ทักษาจรตามอายุ ทักษาเสวยอายุ และตรวจอักษรในชื่อ
+- **สถานที่เกิด** เลือกภาค จังหวัด และอำเภอ หรือกดบนแผนที่ โดยไม่ต้องพิมพ์
 - **คลังดวง** บันทึก ค้นหา แก้ไข ลบ และนำเข้ารายชื่อจากโปรแกรมเดิม
 - **ส่งออก** PDF, Markdown และ JSON ส่วนผลการค้นหาดาวจรส่งออกเป็นไฟล์ปฏิทิน (ICS) ได้ด้วย
 - โหมดสว่างและโหมดมืด ย่อและขยายหน้าจอได้ตั้งแต่ 70% ถึง 200%
@@ -63,7 +66,7 @@ Get-FileHash .\AetoxAstro.exe -Algorithm SHA256
 
 ## คำนวณอย่างไร
 
-- **ดาว** ใช้สุริยยาตร์อย่างเดียว รวมมฤตยูและเกตุไทย ไม่มีเนปจูนและพลูโต
+- **ดาว** ใช้สุริยยาตร์อย่างเดียว รวมมฤตยูและเกตุไทย ส่วนเนปจูน พลูโต และทศมลัคนาคำนวณตามดาราศาสตร์ เพราะสุริยยาตร์ไม่มีสูตร
 - **ลัคนา** ใช้อายนางศะลาหิรีอย่างเดียว
 - **เรือน** นับหนึ่งราศีเป็นหนึ่งเรือน (whole sign) จากราศีที่ลัคนาอยู่
 - ปรับค่าหรือเลือกวิธีอื่นไม่ได้ ข้อมูลเกิดเดียวกันจึงได้ผลเดียวกันทุกเครื่อง
@@ -127,6 +130,6 @@ Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. T
 - **Needs:** 64-bit Windows 10 or later with Microsoft WebView2 (part of Windows 11). PDF export needs Microsoft Edge or Google Chrome.
 - **Updates:** the program checks GitHub at start, at most once in 24 hours. It downloads a new version only when you ask, and checks its SHA-256 before replacing itself. See [docs/updating.md](docs/updating.md).
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
-- **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
+- **Calculation:** planets by the Suriyayat rules, Neptune, Pluto and the tenth lagna by astronomy (Lahiri), ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
 - **License:** proprietary, built for the Aetox Astrology system. Third-party parts keep their own licenses.
