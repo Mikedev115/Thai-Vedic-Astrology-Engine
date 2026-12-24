@@ -1,4 +1,4 @@
-# Aetox Astro
+# Astro
 
 โปรแกรมโหราศาสตร์ไทยสำหรับ Windows คำนวณดาวตามคัมภีร์สุริยยาตร์ เป็นไฟล์ `.exe` ไฟล์เดียว ไม่ต้องติดตั้ง หน้าจอเป็นภาษาไทยทั้งหมด
 
@@ -114,13 +114,13 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 
 ## สิทธิ์การใช้งาน
 
-โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) สร้างขึ้นสำหรับระบบโหราศาสตร์ Aetox ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
+โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
 
 ---
 
 ## English
 
-Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
+Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
 
 - **Features:** natal chart (D1, D9, D3), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
 - **Download:** `AetoxAstro.exe` from [Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest). The file is not code-signed, so Windows SmartScreen may warn at the first start.
@@ -129,4 +129,4 @@ Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. T
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
 - **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
-- **License:** proprietary, built for the Aetox Astrology system. Third-party parts keep their own licenses.
+- **License:** proprietary. Third-party parts keep their own licenses.
