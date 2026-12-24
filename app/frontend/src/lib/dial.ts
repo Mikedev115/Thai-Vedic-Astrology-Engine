@@ -96,7 +96,7 @@ export class Dial {
     this.#ticks.setAttribute('d', Array.from({ length: 12 }, (_, i) => `M${polar(75 + i * 30, R - T, 0)}L${polar(75 + i * 30, R + T, 0)}`).join(''))
 
     for (const body of ALL) {
-      const node = el('text', { class: 'planet', 'font-size': body === 'Lagna' ? 26 : 31, 'data-body': body }, this.#cross)
+      const node = el('text', { class: body === 'Lagna' ? 'planet lagna' : 'planet', 'font-size': body === 'Lagna' ? 26 : 31, 'data-body': body }, this.#cross)
       node.textContent = names.numerals[body]
       this.#numerals.set(body, { node, x: new Spring(0, 9), y: new Spring(0, 9), size: new Spring(0, 9), shown: new Spring(0, 9) })
     }
@@ -134,7 +134,8 @@ export class Dial {
     const badge = el('g', { class: 'badge', role: 'button', tabindex: -1, 'data-badge': set + body }, badges)
     el('circle', { class: 'back', r: 19 }, badge)
     el('circle', { class: 'ring', r: 25 }, badge)
-    el('text', { class: 'planet', 'font-size': body === 'Lagna' ? 38 : 47, y: -1 }, badge).textContent = this.#names.numerals[body]
+    el('text', { class: body === 'Lagna' ? 'planet lagna' : 'planet', 'font-size': body === 'Lagna' ? 38 : 47, y: -1 }, badge).textContent = this.#names.numerals[body]
+    if (body === 'Lagna') for (const n of [line, dot]) n.classList.add('lagna')
     const m: Mark = {
       set, body, line, dot, badge, label, lon: new Spring(0, 16), at: new Spring(0, 12), r: new Spring(520, 10),
       shown: new Spring(0, 9), labelled: new Spring(0, 9), text: '', written: '', tip: '', wide: false, hover: false, visible: true,
@@ -250,7 +251,7 @@ export class Dial {
     this.#ninth = key
     this.#nines.innerHTML = ringSpots(list as Placement[]).map((s) => {
       const [x, y] = polar(s.angle, s.r)
-      return `<text class="quiet" x="${x}" y="${y}" font-size="${s.size}" font-weight="500" transform="rotate(${tangent(s.angle)} ${x} ${y})">${this.#names.numerals[s.body]}</text>`
+      return `<text class="${s.body === 'Lagna' ? 'planet lagna' : 'quiet'}" x="${x}" y="${y}" font-size="${s.size}" font-weight="500" transform="rotate(${tangent(s.angle)} ${x} ${y})">${this.#names.numerals[s.body]}</text>`
     }).join('')
   }
 

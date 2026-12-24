@@ -33,7 +33,7 @@ type box struct {
 	round                    bool
 }
 
-var svgDisc = regexp.MustCompile(`<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)" fill="#1d1d1f"`)
+var svgDisc = regexp.MustCompile(`<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)" fill="` + red + `"`)
 
 func num(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
 

@@ -192,6 +192,10 @@
   }
   svg:global(.picked) :global(.badge:not(.on) text) { opacity: 0.4; }
   svg :global(.badge:hover text), svg :global(.badge.on text) { scale: 1.22; opacity: 1 !important; fill: var(--ink) !important; }
+  /* After the rules above: ลัคนา stays red when it is quiet, hovered or chosen. */
+  svg :global(text.planet.lagna) { fill: var(--lagna) !important; }
+  svg :global(.lead.lagna) { stroke: var(--lagna); opacity: 1; }
+  svg :global(.dot.lagna) { fill: var(--lagna); }
 
   .dock { flex: none; padding: 0 16px 12px; }
   .controls { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 6px; }

@@ -16,7 +16,7 @@ Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) was
 | Removed | อินทภาส-บาทจันทร์. Owner decision: not used anywhere in the new app. |
 | Stack | Go + Svelte 5 + Vite, packaged with Wails v2 as one Windows `.exe`. Replaces Python, Next.js and Electron. |
 | Web hosting | Not in scope. The rebuild is a desktop app. |
-| UI | Black and white, in the spirit of the Apple online store, light and dark. Google Fonts, bundled with the app. Traditional Thai chart layout modelled on MyHora. Text is 14px, small text 12px or more; the owner found 16px too large. Numerals of planets stand large by themselves, without a circle. |
+| UI | Black and white, in the spirit of the Apple online store, light and dark; ลัคนา alone is red, on screen and in reports. Google Fonts, bundled with the app. Traditional Thai chart layout modelled on MyHora. Text is 14px, small text 12px or more; the owner found 16px too large. Numerals of planets stand large by themselves, without a circle. |
 
 ## Rules for every phase
 

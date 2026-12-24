@@ -44,5 +44,6 @@
   .border { stroke: var(--edge); stroke-width: 1; }
   g { transition: transform 0.55s var(--out), opacity 0.3s; }
   text { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: var(--ink); }
+  text[data-body='Lagna'] { fill: var(--lagna); }
   @media (prefers-reduced-motion: reduce) { g { transition: none; } }
 </style>

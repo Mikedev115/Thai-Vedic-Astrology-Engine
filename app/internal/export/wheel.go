@@ -20,6 +20,7 @@ const (
 	mute  = "#6a6a6f"
 	line  = "#d2d2d7"
 	paper = "#ffffff"
+	red   = "#d70015" // ลัคนา alone
 )
 
 // ringLords are the sign lords on the ตรียางค์ and นวางค์ rings of the dial. By
@@ -309,7 +310,7 @@ func (w cross) draw(d *drawing, p []model.Placement, size, gap float64) {
 		for i, s := range w.spots(bodies, sign, size, gap) {
 			x, y, f := c+s.x, c-s.y, size*s.scale
 			if bodies[i] == model.Lagna {
-				d.circle(x, y, gap*s.scale/2, ink, "none", 0)
+				d.circle(x, y, gap*s.scale/2, red, "none", 0)
 				d.label(chart.Numeral(model.Lagna), x, y+s.scale, f*0.72, 700, paper)
 				continue
 			}
@@ -399,10 +400,11 @@ func dial(outer, inner, ring []model.Placement, lagnaSign int) string {
 		if sin, cos := math.Sincos(a * math.Pi / 180); math.Abs(sin) > 0.5 {
 			lx, ly = polar(a, 510+18*math.Abs(cos), c)
 		}
-		d.circle(x, y, 17, ink, "none", 0)
 		if b.body == model.Lagna {
+			d.circle(x, y, 17, red, "none", 0)
 			d.label(chart.Numeral(b.body), x, y+1, 17, 700, paper)
 		} else {
+			d.circle(x, y, 17, ink, "none", 0)
 			d.label(chart.Numeral(b.body), x, y, 21, 700, paper)
 		}
 		d.label(b.text, lx, ly, 16, 500, ink)
@@ -431,7 +433,7 @@ func (d *drawing) ringBodies(sign int, bodies []model.Body) {
 		for i, b := range row {
 			a := 90 + float64(sign-1)*30 - (float64(i)-float64(len(row)-1)/2)*step
 			if b == model.Lagna {
-				d.arc(chart.Numeral(b), a, radius[r], size*0.85, 700, mute)
+				d.arc(chart.Numeral(b), a, radius[r], size*0.85, 700, red)
 			} else {
 				d.arc(chart.Numeral(b), a, radius[r], size, 500, mute)
 			}
