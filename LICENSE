@@ -1,7 +1,7 @@
 สัญญาอนุญาตของ Astro
 Astro License, version 1.0, 25 December 2026
 
-Copyright (c) 2026 Chayaphon (Mike) Phromsawana. All rights reserved.
+Copyright (c) 2026 Chayaphon Phromsawana. All rights reserved.
 https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
 (English text below.)
@@ -11,7 +11,7 @@ https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
 1. คำที่ใช้
 
-"เจ้าของ"    หมายถึง Chayaphon (Mike) Phromsawana
+"เจ้าของ"    หมายถึง Chayaphon Phromsawana
 "โค้ด"       หมายถึง ซอร์สโค้ด เอกสาร ภาพ งานออกแบบ และไฟล์อื่นทั้งหมดใน repository นี้
              และในหน้าเว็บของโปรเจกต์ ทุกรุ่น
 "โปรแกรม"    หมายถึง ไฟล์โปรแกรม Astro ที่เจ้าของเผยแพร่ในหน้า Releases ของ repository นี้
@@ -41,7 +41,7 @@ https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
 ผู้ที่ได้รับอนุญาตตามข้อ 3 และผู้ที่แสดงภาพตามข้อ 2.4 ต้องแสดงข้อความนี้ในที่ที่ผู้ใช้หรือผู้อ่านเห็นได้ง่าย
 
-    Astro โดย Chayaphon (Mike) Phromsawana
+    Astro โดย Chayaphon Phromsawana
     https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
 ถ้ามีการดัดแปลง ต้องบอกด้วยว่าดัดแปลงจากต้นฉบับ และต้องไม่ทำให้เข้าใจว่าเจ้าของรับรองงานนั้น
@@ -84,7 +84,7 @@ ENGLISH
 The code can be read, but it is not open source. Being able to see it on GitHub
 does not mean that you may use it.
 
-1. Terms. "Owner" is Chayaphon (Mike) Phromsawana. "Code" is all source code,
+1. Terms. "Owner" is Chayaphon Phromsawana. "Code" is all source code,
    documents, pictures, designs and other files in this repository and on the
    web page of the project, in every version. "Program" is the Astro program
    files that the Owner publishes on the Releases page of this repository.
@@ -111,7 +111,7 @@ does not mean that you may use it.
    screenshots under section 2.4, must show this where users or readers easily
    see it:
 
-       Astro by Chayaphon (Mike) Phromsawana
+       Astro by Chayaphon Phromsawana
        https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
    Changed versions must say that they were changed, and nothing may suggest
