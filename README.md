@@ -1,16 +1,21 @@
+<a href="https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/"><img src="docs/images/site-hero.jpg" alt="หน้าเว็บของ Astro ดาวเสาร์ในตำแหน่งจริงบนท้องฟ้า" /></a>
+
 # Astro
 
-โปรแกรมโหราศาสตร์ไทยสำหรับ Windows คำนวณดาวตามคัมภีร์สุริยยาตร์ เป็นไฟล์ `.exe` ไฟล์เดียว ไม่ต้องติดตั้ง หน้าจอเป็นภาษาไทยทั้งหมด
+โปรแกรมโหราศาสตร์ไทยสำหรับ Windows ที่เริ่มทุกดวงจากดาวบนท้องฟ้า คำนวณดาวตามคัมภีร์สุริยยาตร์ เป็นไฟล์ `.exe` ไฟล์เดียว ไม่ต้องติดตั้ง หน้าจอเป็นภาษาไทยทั้งหมด
 
-[ดาวน์โหลด](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) · [คู่มือการใช้งาน](docs/guide.md) · [วิธีคำนวณ](docs/calculation.md) · [English](#english)
+**[เปิดหน้าเว็บ ดูท้องฟ้าวันที่คุณเกิด](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/)** · [ดาวน์โหลด](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) · [คู่มือการใช้งาน](docs/guide.md) · [วิธีคำนวณ](docs/calculation.md) · [English](#english)
 
-![หน้าดวงกำเนิด จักรราศีวิภาค ราศีจักร นวางค์จักร และตรียางค์จักร](docs/images/natal.png)
+> [!IMPORTANT]
+> โค้ดนี้เปิดให้อ่าน แต่ไม่ใช่โอเพนซอร์ส ห้ามคัดลอก ดัดแปลง หรือนำไปใช้โดยไม่ได้รับอนุญาต และเมื่อได้รับอนุญาตแล้วต้องให้เครดิต ดู[สิทธิ์การใช้งาน](#สิทธิ์การใช้งาน)
 
-![หน้าดาวจร ผลการค้นหาวันที่ดาวย้ายราศีหรือพักร](docs/images/scan.png)
+## ท้องฟ้าบนหน้าเว็บ
 
-![หน้าทักษา โหมดมืด](docs/images/taksa.png)
+ใส่วันเกิดแล้วท้องฟ้าจะเลื่อนไปที่นาทีนั้น ดาวแต่ละดวงชี้ลงมาที่ตำแหน่งของมันในดวง สลับดูได้ทั้งตำแหน่งตามสุริยยาตร์และตำแหน่งจริงตามดาราศาสตร์ วันเกิดที่ใส่ไม่ถูกส่งไปไหน
 
-คนในภาพเป็นคนสมมติ
+[![ดาวแต่ละดวงชี้ลงมาที่ตำแหน่งในราศีจักร](docs/images/site-birth.jpg)](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/#birth)
+
+ท้องฟ้าสามมิตินี้จะอยู่ในโปรแกรมรุ่นถัดไป รุ่นที่ดาวน์โหลดได้ตอนนี้ยังไม่มี
 
 ## ทำอะไรได้
 
@@ -21,6 +26,12 @@
 - **คลังดวง** บันทึก ค้นหา แก้ไข ลบ และนำเข้ารายชื่อจากโปรแกรมเดิม
 - **ส่งออก** PDF, Markdown และ JSON ส่วนผลการค้นหาดาวจรส่งออกเป็นไฟล์ปฏิทิน (ICS) ได้ด้วย
 - โหมดสว่างและโหมดมืด ย่อและขยายหน้าจอได้ตั้งแต่ 70% ถึง 200%
+
+| ดวงกำเนิด | ค้นหาดาวจร | ทักษา โหมดมืด |
+| --- | --- | --- |
+| ![หน้าดวงกำเนิด จักรราศีวิภาค ราศีจักร นวางค์จักร และตรียางค์จักร](docs/images/natal.png) | ![หน้าดาวจร ผลการค้นหาวันที่ดาวย้ายราศีหรือพักร](docs/images/scan.png) | ![หน้าทักษา โหมดมืด](docs/images/taksa.png) |
+
+คนในภาพเป็นคนสมมติ
 
 ## ดาวน์โหลดและเปิดครั้งแรก
 
@@ -75,6 +86,8 @@ Get-FileHash .\AetoxAstro.exe -Algorithm SHA256
 
 ## สร้างจากซอร์สโค้ด
 
+ส่วนนี้สำหรับเจ้าของและผู้ที่ได้รับอนุญาตตาม [LICENSE](LICENSE)
+
 ต้องมี Go 1.27 ขึ้นไป, Node.js 22.12 ขึ้นไป, Microsoft Edge สำหรับการทดสอบ และ Wails CLI รุ่นเดียวกับใน `app/go.mod`
 
 ```powershell
@@ -114,13 +127,29 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 
 ## สิทธิ์การใช้งาน
 
-โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
+© 2026 Chayaphon (Mike) Phromsawana สงวนลิขสิทธิ์ ข้อความเต็มอยู่ใน [LICENSE](LICENSE)
+
+| ทำได้เลย | ต้องขออนุญาตก่อน |
+| --- | --- |
+| อ่านโค้ดบน GitHub | คัดลอกโค้ดไปใช้ ทั้งหมดหรือบางส่วน |
+| ใช้โปรแกรมฟรีสำหรับการใช้งานส่วนตัว | ดัดแปลง หรือสร้างงานที่ต่อยอดจากโค้ด |
+| เก็บและเผยแพร่ดวงหรือรายงานที่สร้างเอง | เผยแพร่หรือแจกจ่ายโค้ดหรือโปรแกรมซ้ำ |
+| แสดงภาพหน้าจอ โดยให้เครดิต | ใช้เชิงพาณิชย์ หรือใช้ฝึก AI |
+
+ขออนุญาตได้โดย[เปิด issue](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/issues) เมื่อได้รับอนุญาตแล้วต้องแสดงเครดิตนี้ในที่ที่เห็นได้ง่าย
+
+```text
+Astro โดย Chayaphon (Mike) Phromsawana
+https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
+```
+
+ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
 
 ---
 
 ## English
 
-Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
+Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only. The [web page](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/) shows the real sky of any birth in three dimensions; the program gets this sky in its next version.
 
 - **Features:** natal chart (D1, D9, D3), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
 - **Download:** `AetoxAstro.exe` from [Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest). The file is not code-signed, so Windows SmartScreen may warn at the first start.
@@ -129,4 +158,4 @@ Astro is a Thai astrology program for Windows: one `.exe`, no installer. The int
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
 - **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
-- **License:** proprietary. Third-party parts keep their own licenses.
+- **License:** the code can be read but is not open source. The program is free for personal use. Copying, changing, redistributing or commercial use of the code needs written permission and credit to Chayaphon (Mike) Phromsawana. See [LICENSE](LICENSE). Third-party parts keep their own licenses.
