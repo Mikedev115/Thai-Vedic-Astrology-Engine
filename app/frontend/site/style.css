@@ -1,0 +1,191 @@
+/* The page of Astro: the sky itself, black, with white words on it. Colour belongs to the stars and planets. */
+@font-face { font-family: 'Trirong'; font-weight: 300; font-display: swap; src: url('./fonts/trirong-thai-300-normal.woff2') format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Trirong'; font-weight: 300; font-display: swap; src: url('./fonts/trirong-latin-300-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Noto Sans Thai'; font-weight: 400; font-display: swap; src: url('@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2') format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Noto Sans Thai'; font-weight: 600; font-display: swap; src: url('@fontsource/noto-sans-thai/files/noto-sans-thai-thai-600-normal.woff2') format('woff2'); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+
+:root {
+  --ink: #f3f4f8; --soft: #b9bdca; --edge: rgb(255 255 255 / 0.22); --panel: #0b0c10;
+  --back: rgb(255 122 194); --side: clamp(20px, 5vw, 84px);
+  color-scheme: dark; background: #000; scroll-padding-top: 64px;
+}
+@media (prefers-reduced-motion: no-preference) { :root { scroll-behavior: smooth; } }
+*, ::before, ::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; border: 0; }
+body { color: var(--ink); font: 400 17px/1.75 'Inter', 'Noto Sans Thai', system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: 'Trirong', 'Noto Sans Thai', serif; font-weight: 300; text-wrap: balance; }
+h1 { font-size: clamp(46px, 6.4vw, 108px); line-height: 1.26; white-space: nowrap; }
+h2 { font-size: clamp(32px, 4.1vw, 60px); line-height: 1.4; }
+h3 { font-size: 20px; font-weight: 600; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-color: rgb(255 255 255 / 0.4); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.skip { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 8px 14px; background: #fff; color: #000; border-radius: 8px; translate: 0 -200%; }
+.skip:focus { translate: 0; }
+
+/* The sky. It is wider than the window (taller on a phone), so that a scene can move its middle beside the words. */
+#stage { position: fixed; inset: 0; height: 100lvh; overflow: hidden; touch-action: pan-y; cursor: grab; }
+#stage.held { cursor: grabbing; }
+/* No WebGL 2: a picture instead. */
+#stage.none { background: #000 url('/sky.jpg') center / cover; }
+#stage.none :is(#sky, #beams) { display: none; }
+#sky { position: absolute; top: 0; left: 0; width: 134vw; height: 100%; translate: calc(var(--shift, 0) * -34vw) calc(var(--lift, 0) * -1vh); transition: translate 1.2s cubic-bezier(0.3, 0, 0.1, 1); }
+#canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+/* Isolated: the sky gives its labels a z-index, which goes below zero when the eye is far away. */
+#signs, #marks { position: absolute; inset: 0; isolation: isolate; pointer-events: none; transition: opacity 0.5s; }
+#signs span, #marks button { position: absolute; top: 0; left: 0; white-space: nowrap; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+#signs span { font-size: 15px; font-weight: 600; }
+#marks button { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13px; line-height: 24px; pointer-events: auto; cursor: pointer; }
+#marks b { font-size: 20px; }
+#marks button:hover, #marks .on { background: rgb(40 40 46 / 0.85); }
+#beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+#beams path { fill: none; stroke-width: 1.4; opacity: 0.55; transition: opacity 0.2s; }
+#beams path.light { stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 3 90; opacity: 0.95; }
+#beams.picked path:not(.on) { opacity: 0.1; }
+@media (prefers-reduced-motion: no-preference) { #beams .light { animation: fall 2.6s linear infinite; } }
+@keyframes fall { from { stroke-dashoffset: 93; } to { stroke-dashoffset: 0; } }
+
+[data-now='hero'] :is(#signs, #marks), [data-now='end'] :is(#signs, #marks), [data-now='why'] #marks { opacity: 0; }
+[data-now='hero'] #marks button, [data-now='end'] #marks button, [data-now='why'] #marks button { pointer-events: none; }
+[data-now='birth'] #beams:not(.far) { opacity: 1; }
+
+/* The bar */
+.bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 28px; padding: 12px var(--side); background: linear-gradient(rgb(0 0 0 / 0.75), transparent); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; text-decoration: none; margin-right: auto; }
+.brand img { border-radius: 7px; }
+.bar nav { display: flex; gap: 24px; font-size: 15px; }
+.bar nav a { text-decoration: none; color: var(--soft); }
+.bar nav a:hover { color: #fff; }
+
+.button { display: inline-block; padding: 11px 24px; border: 1px solid #fff; border-radius: 999px; background: #fff; color: #000; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.6; text-decoration: none; text-shadow: none; white-space: nowrap; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.button:hover { background: #d8dbe4; }
+.button.line { background: rgb(0 0 0 / 0.4); color: #fff; border-color: rgb(255 255 255 / 0.45); }
+.button.line:hover { background: rgb(255 255 255 / 0.14); }
+.button.small { padding: 6px 16px; font-size: 14.5px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* The scenes: the words stand still while the sky moves on. */
+main { position: relative; pointer-events: none; }
+.words > *, .solid, footer, #chart, .bar { pointer-events: auto; }
+.scene { height: 170vh; }
+.scene.long { height: 220vh; }
+#download { height: 100vh; height: 100svh; min-height: 620px; }
+.pin { position: sticky; top: 0; display: grid; align-items: center; height: 100vh; height: 100svh; padding: 84px var(--side) 40px; }
+#download .pin { height: 100%; }
+.pin::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 56vw; background: linear-gradient(90deg, rgb(0 0 0 / 0.86) 30%, transparent); }
+#top .pin::before, #download .pin::before { opacity: 0.55; }
+.words { display: grid; gap: 20px; justify-items: start; width: min(480px, 100%); }
+.words p:not(.note, .turn, .error) { color: var(--ink); text-shadow: 0 0 14px #000, 0 0 4px #000; }
+.lead { font-size: 19px; }
+.words .row, .words .clock { margin-top: 8px; }
+.note { font-size: 14.5px; color: var(--soft); }
+.now { position: absolute; right: var(--side); bottom: 40px; text-align: right; font-size: 14.5px; line-height: 1.6; color: var(--soft); font-variant-numeric: tabular-nums; }
+.now span { color: var(--ink); }
+.back { color: var(--back); font-weight: 600; }
+.clock { display: flex; align-items: center; gap: 18px; font-variant-numeric: tabular-nums; }
+.clock time { min-width: 9.5em; font-size: 20px; }
+
+/* Words come and go with the scroll; without support they simply stand there. */
+@supports (animation-timeline: view()) and (animation-range: 0% 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene { view-timeline: --scene block; }
+    .scene:not(#top, #download) .pin > * { animation: come linear both, go linear forwards; animation-timeline: --scene; animation-range: entry 55% entry 100%, exit 0% exit 45%; }
+    #top .pin > * { animation: go linear forwards; animation-timeline: --scene; animation-range: exit 0% exit 45%; }
+  }
+}
+@keyframes come { from { opacity: 0; } }
+@keyframes go { to { opacity: 0; } }
+
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; width: 100%; list-style: none; }
+.list button { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; width: 100%; padding: 5px 10px; border: 0; border-radius: 9px; background: rgb(0 0 0 / 0.45); color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.list button:hover, .list [aria-pressed='true'] { background: rgb(60 62 72 / 0.85); }
+.list b { font-weight: 600; }
+.list span:last-child { font-variant-numeric: tabular-nums; color: var(--soft); }
+
+/* A birth */
+#birth .pin { grid-template-columns: minmax(0, 440px) 1fr; gap: 5vw; align-items: center; }
+form { display: grid; gap: 14px; justify-items: start; }
+.date { display: flex; flex-wrap: wrap; gap: 8px; }
+.date legend, .pick legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.date label { display: grid; gap: 2px; font-size: 13.5px; color: var(--soft); }
+.date :is(select, input) { height: 44px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 10px; background: rgb(14 15 20 / 0.85); color: #fff; font: inherit; font-size: 16px; }
+#year { width: 4.4em; }
+#time { width: 7.2em; }
+.date [aria-invalid='true'] { border-color: #ff8f85; }
+.error:empty { display: none; }
+.error { font-size: 14.5px; line-height: 1.6; color: #ff9f96; }
+.pick { display: flex; border: 1px solid var(--edge); border-radius: 999px; background: rgb(0 0 0 / 0.5); padding: 3px; }
+.pick input { position: absolute; opacity: 0; }
+.pick span { display: block; padding: 4px 16px; border-radius: 999px; font-size: 15px; cursor: pointer; }
+.pick :checked + span { background: #fff; color: #000; font-weight: 600; }
+.pick :focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+#chart { display: grid; grid-template-columns: 1fr min(42vh, 30vw) 1fr; gap: 24px; align-items: end; align-self: end; }
+#chart figcaption { display: grid; grid-column: 3; padding-bottom: 12px; font-size: 15px; line-height: 1.6; }
+#chart figcaption span { min-height: 1.6em; color: var(--soft); }
+#wheel { display: block; grid-column: 2; grid-row: 1; width: 100%; overflow: visible; }
+#wheel .face { fill: rgb(4 5 9 / 0.78); }
+#wheel .lines { fill: none; stroke: #fff; stroke-width: 2.6; }
+#wheel .thin { fill: none; stroke: rgb(255 255 255 / 0.35); stroke-width: 1.6; }
+#wheel text { fill: #fff; text-anchor: middle; dominant-baseline: central; }
+#wheel .sign { font-size: 30px; font-weight: 600; }
+#wheel .body { font-size: 54px; font-weight: 600; cursor: pointer; }
+#wheel g.picked .body:not(.on) { opacity: 0.35; }
+
+/* What science says */
+#why .pin { justify-items: center; align-items: start; padding-top: 16vh; }
+#why .pin::before { width: 100%; background: linear-gradient(rgb(0 0 0 / 0.55) 50%, transparent 75%); }
+#why .words { width: min(900px, 100%); justify-items: center; text-align: center; gap: 28px; }
+#why h2, .turn { text-shadow: 0 0 30px #000, 0 0 10px #000, 0 0 3px #000; }
+.turn { font: 300 clamp(24px, 2.8vw, 40px)/1.5 'Trirong', 'Noto Sans Thai', serif; text-wrap: balance; }
+#why .words p:last-child { max-width: 34em; }
+
+/* The program, on solid ground */
+.solid { position: relative; background: var(--panel); }
+.solid section { max-width: 1240px; margin: auto; padding: 120px var(--side); }
+.solid h2 { margin-bottom: 56px; }
+#program { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 32px; }
+#program > :is(h2, .wide, .note) { grid-column: 1 / -1; }
+#program h2 { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.12); }
+.shot figcaption { margin-top: 18px; }
+.shot figcaption p { color: var(--soft); font-size: 16px; }
+.shot.wide { display: grid; grid-template-columns: 2.1fr 1fr; gap: 40px; align-items: end; }
+#method { padding-top: 20px; }
+dl > div { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid rgb(255 255 255 / 0.14); }
+dt { font-weight: 600; }
+dd { max-width: 40em; color: var(--soft); }
+#method > p { margin-top: 28px; }
+
+#download .pin { align-content: center; grid-template-rows: 1fr auto; }
+footer { display: grid; gap: 4px; font-size: 13.5px; line-height: 1.65; color: var(--soft); text-shadow: 0 0 6px #000; max-width: 62em; }
+
+@media (max-width: 900px) {
+  body { font-size: 16px; }
+  .bar { gap: 14px; }
+  .bar nav { display: none; }
+  /* The sky moves up, the words stand below it. */
+  #sky { width: 100%; height: 100%; translate: 0 calc(var(--rise, 0) * -1lvh); }
+  .pin, #download .pin { align-items: end; gap: 22px; padding: 76px 20px 28px; }
+  .words { width: 100%; gap: 14px; }
+  .scene:not(#why) .pin::before { inset: 40% 0 0; width: auto; opacity: 1; background: linear-gradient(transparent, rgb(0 0 0 / 0.8) 40%); }
+  .lead { font-size: 17px; }
+  .now { top: 76px; bottom: auto; right: 20px; font-size: 13px; }
+  .list { gap: 2px 6px; }
+  .list button { grid-template-columns: 14px 1fr auto; gap: 6px; padding: 4px 6px; font-size: 13.5px; white-space: nowrap; }
+  #signs span { font-size: 12px; }
+  #marks button span { display: none; }
+  #birth { height: auto; }
+  #birth .pin { position: relative; grid-template-columns: 1fr; gap: 0; height: auto; align-content: start; padding: 0 0 28px; }
+  #birth .pin::before { display: none; }
+  #birth .words { padding: 90px 20px 56px; background: linear-gradient(rgb(0 0 0 / 0.9) 88%, transparent); }
+  #chart { display: block; width: min(300px, 80vw); margin-top: 50svh; justify-self: center; }
+  #chart figcaption { padding: 8px 0 0; text-align: center; }
+  #why .pin { align-items: start; padding-top: 18vh; }
+  .solid section { padding: 84px 20px; }
+  #program, .shot.wide { grid-template-columns: 1fr; gap: 44px; }
+  .shot.wide { gap: 18px; }
+  dl > div { grid-template-columns: 1fr; gap: 4px; }
+}
