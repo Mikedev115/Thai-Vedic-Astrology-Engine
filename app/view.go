@@ -13,12 +13,12 @@ import (
 // ChartView is one chart, ready to show, see internal/view.
 type ChartView = view.View
 
-// CompareView is the compatibility of two charts, A being the groom.
+// CompareView is the compatibility of two charts.
 type CompareView struct {
-	A       ChartView        `json:"a"`
-	B       ChartView        `json:"b"`
-	Score   chart.Ashtakoota `json:"score"`
-	Aspects []model.Aspect   `json:"aspects"`
+	A       ChartView      `json:"a"`
+	B       ChartView      `json:"b"`
+	Rules   []chart.Rule   `json:"rules"`
+	Aspects []model.Aspect `json:"aspects"`
 }
 
 // Names are the Thai names the UI shows.
@@ -66,11 +66,11 @@ func compare(a, b model.BirthData) (CompareView, error) {
 	if err != nil {
 		return CompareView{}, about("ดวงที่สอง", err)
 	}
-	// The report makes the score and the aspects, so the screen and the file
+	// The report checks the rules and finds the aspects, so the screen and the file
 	// cannot differ.
 	pair, err := export.NewCompatibility(first.Chart, second.Chart, export.Options{})
 	if err != nil {
 		return CompareView{}, err
 	}
-	return CompareView{A: first, B: second, Score: pair.Score, Aspects: pair.Aspects}, nil
+	return CompareView{A: first, B: second, Rules: pair.Rules, Aspects: pair.Aspects}, nil
 }

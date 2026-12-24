@@ -1,8 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte'
   import { BORIWAN, KALAKINI, TAKSA_GRID, yearPlaces } from '../lib/taksa'
-  import { personName } from '../lib/text'
-  import { birthClock, birthLine, birthdayAfter, clockAt, fullYears, shortDate, step } from '../lib/time'
+    import { birthClock, birthdayAfter, clockAt, fullYears, shortDate, step } from '../lib/time'
   import Icon from '../components/Icon.svelte'
 
   // The nine cells. The planets stay, and the places move from cell to cell with the age.
@@ -27,11 +26,6 @@
   const move = (by: number) => (desk.age = Math.min(oldest, Math.max(1, slider + by)))
   const at = (i: number) => `--x:${i % 3};--y:${Math.floor(i / 3)}`
 </script>
-
-<div class="bar">
-  <h1 class="cut">{birth ? personName(birth) : 'ทักษา'}</h1>
-  {#if birth}<p class="mute cut">{birthLine(birth)}</p>{/if}
-</div>
 
 {#if taksa && birth}
   <div class="body scroll">
@@ -71,17 +65,11 @@
       {/if}
     </div>
   </div>
-{:else}
-  <div class="empty">
-    <p class="mute">{app.natal.busy ? 'กำลังเปิดดวง…' : 'ทักษานับจากวันเกิด เลือกดวงจากคลังด้านซ้าย หรือกดดวงใหม่'}</p>
-    {#if !app.natal.busy}<button type="button" class="pill main" onclick={() => app.startNew()}>ดวงใหม่</button>{/if}
-  </div>
 {/if}
 
 <style>
-  .bar { flex: none; padding: 12px 16px 0; }
   .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 0 12px; }
-  .grid { position: relative; flex: none; width: min(540px, calc(100% - 32px), calc(100dvh - 280px)); min-width: 270px; aspect-ratio: 1.06; margin: auto; }
+  .grid { position: relative; flex: none; width: min(540px, calc(100% - 32px), calc((100cqh - 356px) * 1.06)); min-width: min(360px, calc(100% - 32px)); aspect-ratio: 1.06; margin: auto; }
   .grid > * {
     position: absolute; inset: 0 auto auto 0; width: calc((100% - 16px) / 3); height: calc((100% - 16px) / 3); border-radius: 16px;
     transform: translate(calc(var(--x) * (100% + 8px)), calc(var(--y) * (100% + 8px)));
@@ -103,6 +91,6 @@
   input:active::-webkit-slider-thumb { scale: 1.2; }
   .facts { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px 20px; width: 100%; max-width: 680px; min-height: 62px; margin: 4px auto 0; padding: 0 16px; text-align: center; }
   .note { flex-basis: 100%; }
-  .empty { margin: auto; display: grid; justify-items: center; gap: 12px; padding: 16px; text-align: center; }
+  @container stage (max-height: 740px) { .grid { width: min(540px, calc(100% - 32px), calc((100cqh - 278px) * 1.06)); } }
   @media (prefers-reduced-motion: reduce) { .place { transition: none; } }
 </style>

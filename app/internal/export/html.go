@@ -2,6 +2,7 @@ package export
 
 import (
 	"bytes"
+	"context"
 	"embed"
 	"encoding/base64"
 	"html/template"
@@ -63,6 +64,18 @@ func Fonts() fs.FS {
 func HTML(r Report) ([]byte, error) {
 	b, _, err := htmlPage(r)
 	return b, err
+}
+
+// Preview makes what Bytes makes, but the page itself in place of a PDF, which
+// takes no browser and no time. It refuses what the PDF would refuse.
+func Preview(r Report, f Format) ([]byte, error) {
+	if f != FormatPDF {
+		return Bytes(context.Background(), r, f)
+	}
+	if err := checkLength(r); err != nil {
+		return nil, err
+	}
+	return HTML(r)
 }
 
 // htmlPage also returns the title, which the PDF is later recognised by.

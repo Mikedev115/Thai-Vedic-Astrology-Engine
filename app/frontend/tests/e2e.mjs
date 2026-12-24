@@ -23,22 +23,61 @@ async function run(name, query, act, options) {
   page.setDefaultTimeout(8000)
   const noise = []
   page.on('pageerror', (e) => noise.push(e.message))
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && noise.push(m.text()))
+  // The clock of Playwright is a script, which the frame of the preview refuses like any other.
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/^Blocked script execution in 'about:(srcdoc|blank)'/.test(m.text()) && noise.push(m.text()))
   await page.clock.install({ time: NOW })
   try {
     await page.goto(base + query)
     const ui = {
       page,
-      /** The screen in the middle, the panel on the right, the library on the left, and the open dialog. */
-      s: () => page.locator('main .view.on'),
-      panel: () => page.locator('.panel'),
+      /** The screen in the middle with the bar above it, the panel on the right, the library over them, and the open dialog. */
+      s: () => page.locator('main .view.on, main .topbar'),
+      panel: () => page.locator('section.panel:visible'),
+      /** The page with everything about a birth. */
+      detail: () => page.locator('[data-screen=detail]'),
       library: () => page.locator('aside'),
+      /** The library, opened when it is not there. */
+      async shelf(side = 0) {
+        const opener = page.locator(`.topbar [data-opener="${side}"]`)
+        if (await opener.getAttribute('aria-expanded') === 'false') await opener.click()
+        await this.library().evaluate((e) => Promise.allSettled(e.getAnimations().map((a) => a.finished))) // a forced click does not wait for it
+        return this.library()
+      },
+      fresh: () => page.locator('.topbar').getByRole('button', { name: 'ดวงใหม่' }).click(),
       dialog: () => page.getByRole('dialog'),
       nav: (text) => page.getByRole('navigation').getByRole('button', { name: text }).click(),
-      button: (text, exact = true) => page.locator('main .view.on').getByRole('button', { name: text, exact }),
+      button: (text, exact = true) => page.locator('main .view.on, main .topbar').getByRole('button', { name: text, exact }),
       calls: (what) => page.evaluate((w) => window.mockCalls.filter((c) => c === w).length, what),
       radio: (text) => page.getByRole('radio', { name: text, exact: true }).check({ force: true }),
-      pick: (person) => page.locator('aside button.open', { hasText: person }).click(),
+      /** One of a folded choice: opens its menu and takes it. */
+      async choose(label, text) {
+        await page.getByRole('button', { name: new RegExp(`^${label}: `) }).click()
+        await page.getByRole('menuitemradio', { name: text, exact: true }).click()
+        await page.getByRole('button', { name: `${label}: ${text}`, exact: true }).waitFor()
+      },
+      options: () => page.locator('.topbar').getByRole('button', { name: 'ตัวเลือก', exact: true }).click(),
+      /** How the chart is drawn. */
+      async look(text) {
+        await this.options()
+        await page.getByRole('menuitemradio', { name: text, exact: true }).click()
+      },
+      /** Opens the export: from the options of a chart, or from its own button where there are none. */
+      async send() {
+        if (await this.button('ส่งออก').count()) return this.button('ส่งออก').click()
+        await this.options()
+        await page.getByRole('menuitem', { name: 'ส่งออก', exact: true }).click()
+      },
+      async pick(person, side = 0) { await (await this.shelf(side)).locator('li button.open', { hasText: person }).click() },
+      /** The sky without anybody. */
+      async alone() {
+        await this.nav('ดาวจร')
+        await (await this.shelf()).getByRole('button', { name: 'ดาวจรอย่างเดียว', exact: true }).click()
+      },
+      /** Taksa, or a wheel, of the birth. */
+      async leaf(key) {
+        await this.nav('ดวงกำเนิด')
+        await page.locator(`[data-division=${key}]`).click()
+      },
       async open(person) {
         await this.nav('ดวงกำเนิด')
         await this.pick(person)
@@ -115,7 +154,7 @@ async function pressEscape(ui, dialog, times) {
 const menu = (ui) => ui.page.getByRole('button', { name: 'เมนูเพิ่มเติม' }).click()
 /** Leaves the sheet of a new chart half-way. */
 const halfway = async (ui) => {
-  await ui.s().waitFor()
+  await named(ui, 'ตัวอย่าง ก') // while it opens, the sheet cannot be closed
   await ui.page.keyboard.press('KeyN')
   await ui.dialog().waitFor()
   await ui.fill({ day: 5 })
@@ -123,26 +162,126 @@ const halfway = async (ui) => {
   await ui.dialog().waitFor({ state: 'detached' })
 }
 const shownDate = (ui) => text(ui.s().locator('[data-shown]'))
+/** Whose chart the bar names. */
+const named = (ui, person) => ui.page.locator('.topbar').getByRole('heading', { level: 1, name: person }).waitFor()
 const saved = (ui) => ui.s().locator('[data-save]').waitFor({ state: 'detached' })
 
+step('space: shows the real sky and loads in parts', '?empty', async (ui) => {
+  const { page } = ui
+  const read = () => page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/space/shaders')))
+  await ui.nav('ดาวจร')
+  assert.equal(await read(), false, 'nothing of it is read before it is wanted')
+  await ui.look('3 มิติ')
+  const space = ui.s().locator('.space')
+  await space.locator('canvas').waitFor()
+  assert.equal(await space.locator('[data-world]').count(), 10)
+  await space.locator('[data-world=Jupiter]').press('Enter')
+  await space.getByText(/^70[23]\.\d ล้าน กม\.$/).waitFor() // JPL Horizons: 703.2
+  await space.getByText('สิงห์ 2°3', { exact: false }).waitFor()
+  await space.locator('[data-pace]', { hasText: 'พักร' }).waitFor()
+  await space.getByText(/^มนท์ ใน \d+ วัน$/).waitFor()
+  assert.equal(await space.locator('.paces li').count(), 4)
+  // Suriyayat is there at first; Lahiri is the real sky.
+  assert.match(await text(space.locator('[data-world=Sun]')), /12[34]°/)
+  await ui.choose('ตำแหน่งดาว', 'ลาหิรี')
+  await space.getByText('126°').waitFor()
+  await space.locator('[data-pace]', { hasText: 'พักร' }).waitFor()
+  await ui.choose('มุมมอง', 'ยึดโลก')
+  // The Earth stands still in the middle while the days go by, and the picture turns about it.
+  const earth = async () => { await page.waitForTimeout(2500); const b = await space.locator('.earth').boundingBox(); return [b.x + b.width / 2, b.y] }
+  const held = await earth()
+  await ui.s().locator('[data-step=next]').click()
+  await space.locator('canvas').press('ArrowLeft')
+  const later = await earth()
+  assert.ok(Math.hypot(later[0] - held[0], later[1] - held[1]) < 2, `the Earth stays: ${held} ${later}`)
+  const box = await space.boundingBox()
+  assert.ok(Math.abs(held[0] - box.x - box.width / 2) < 2, 'and in the middle')
+  await ui.choose('มุมมอง', 'จากโลก')
+  await ui.choose('มุมมอง', 'ใกล้ดาว')
+  await space.locator('[data-world=Rahu]').evaluate((e) => e.click())
+  await space.getByText(/ไม่ใช่ดวงดาว/).waitFor()
+  await page.keyboard.press('Escape')
+  await ui.nav('สมพงษ์')
+  await space.waitFor({ state: 'detached' }) // it rests while nobody looks
+  await ui.nav('ดาวจร')
+  await ui.look('ย่อ')
+  await space.waitFor({ state: 'detached' })
+})
+
+step('space: shows the chart itself, never a divided one', '', async (ui) => {
+  await ui.nav('ดวงกำเนิด')
+  await ui.pick('ตัวอย่าง ก')
+  const wheel = (name) => ui.s().locator(`[data-division=${name}]`)
+  /** The wheel that the details tell of; there and back. */
+  const told = async (name) => {
+    await ui.button('รายละเอียด').click()
+    assert.ok(await ui.detail().getByRole('radio', { name, exact: true }).isChecked(), name)
+    await ui.button('กลับไปที่ผัง').click()
+    await ui.detail().waitFor({ state: 'detached' })
+  }
+  await wheel('d9').click()
+  await told('นวางค์จักร')
+  await ui.look('3 มิติ')
+  const space = ui.s().locator('.space')
+  await space.locator('[data-world=Mars]').press('Enter')
+  await space.locator('dt', { hasText: 'สุริยยาตร์' }).waitFor()
+  await space.locator('dt', { hasText: 'ลาหิรี' }).waitFor()
+  assert.equal(await space.getByRole('button', { name: /^ผัง/ }).count(), 0, 'nothing to divide')
+  assert.equal(await wheel('d9').count(), 0)
+  assert.equal(await ui.s().locator('[data-card]').count(), 0, 'space tells of its worlds by itself')
+  await told('ราศีจักร') // the details tell of the same chart
+  await space.waitFor()
+  // The wheel that was chosen is still there.
+  await ui.look('ย่อ')
+  assert.equal(await wheel('d9').getAttribute('aria-pressed'), 'true')
+  // From Taksa a wheel opens as a wheel, even when the sky was in space meanwhile.
+  await wheel('taksa').click()
+  await ui.nav('ดาวจร')
+  await ui.look('3 มิติ')
+  await ui.nav('ดวงกำเนิด')
+  await space.waitFor({ state: 'detached' }) // Taksa is still open
+  await wheel('d3').click()
+  await told('ตรียางค์จักร')
+  assert.equal(await space.count(), 0)
+  // The same with the full look, which has no wheels of its own to go back by.
+  await wheel('taksa').click()
+  await ui.nav('ดาวจร')
+  await ui.look('เต็ม')
+  await ui.nav('ดวงกำเนิด')
+  await wheel('d9').click()
+  await told('นวางค์จักร')
+  assert.equal(await wheel('d9').getAttribute('aria-pressed'), 'true')
+})
+
 step('sky: is there at once, and needs nobody', '?empty', async (ui) => {
+  await ui.s().getByText(/ยังไม่ได้เลือกดวง/).waitFor() // the program opens on the birth chart
+  await ui.nav('ดาวจร')
+  await named(ui, 'ดาวจรอย่างเดียว')
   await ui.s().getByText('พฤหัสบดี 24 ธันวาคม 2569').waitFor()
   await ui.s().getByText('13:17 น. Asia/Bangkok (UTC+07:00)').waitFor()
   await ui.panel().locator('[data-row=Sun]').getByText('ธนู 7°48′').waitFor()
   assert.equal(await ui.panel().locator('[data-row]').count(), 10)
   assert.equal(await ui.panel().getByText(/เรือน/).count(), 0, 'no houses without a lagna')
-  await ui.panel().locator('[data-event]').first().getByText('อังคารเริ่มพักรในสิงห์').waitFor()
   assert.deepEqual([await ui.calls('TransitAt'), await ui.calls('Read')], [0, 0])
-  assert.equal(await ui.s().getByRole('button', { name: 'ส่งออก' }).count(), 0)
+  await ui.options()
+  assert.equal(await ui.page.getByRole('menuitemradio').count(), 3)
+  assert.equal(await ui.page.getByRole('menuitem', { name: 'ส่งออก' }).count(), 0, 'nobody to report on')
+  await ui.page.keyboard.press('Escape')
   await ui.panel().locator('[data-row=Mars]').click()
   assert.equal(await ui.s().locator('[data-badge=tMars]').getAttribute('aria-pressed'), 'true')
   await ui.s().locator('[data-badge=tVenus]').press('Enter')
   assert.equal(await ui.panel().locator('[data-row].on').getAttribute('data-row'), 'Venus')
   await ui.page.keyboard.press('Escape')
   assert.equal(await ui.panel().locator('[data-row].on').count(), 0)
+  await ui.radio('เหตุการณ์')
+  await ui.panel().locator('[data-event]').first().getByText('อังคารเริ่มพักรในสิงห์').waitFor()
+  await ui.radio('มุม')
+  await ui.panel().getByText(/^เลือกดวงที่มุมซ้ายบน/).waitFor()
+  assert.ok(await ui.s().locator('[data-badge]:visible').count() > 0, 'the dial stays beside all of it')
 })
 
 step('sky: steps, keys, a picked date, and back to now', '', async (ui) => {
+  await ui.alone()
   const s = ui.s()
   const at = (date) => s.locator('[data-shown]', { hasText: date }).waitFor()
   await ui.radio('วัน')
@@ -172,7 +311,61 @@ step('sky: steps, keys, a picked date, and back to now', '', async (ui) => {
   assert.ok(await ui.button('ตอนนี้').isDisabled())
 })
 
+step('sky: the button, the wheels, the dial and the table tell one time', '', async (ui) => {
+  await ui.alone()
+  const { page } = ui, s = ui.s()
+  const open = () => s.locator('[data-shown]').click()
+  const wheel = (name) => s.locator('[popover]:popover-open').getByRole('spinbutton', { name, exact: true })
+  /** Everything at rest, compared with the button. */
+  const agree = async (what) => {
+    await page.waitForTimeout(2500)
+    if (!await s.locator('[popover]:popover-open').count()) await open()
+    await page.waitForTimeout(700)
+    const [, ...date] = (await shownDate(ui)).split(' ')
+    const wanted = [...date.slice(0, 3), ...(await text(s.locator('[data-time]'))).slice(0, 5).split(':')]
+    const wheels = await s.locator('[popover]:popover-open [role=spinbutton]').evaluateAll((all) => all.map((w) => {
+      const middle = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 }
+      const row = [...w.querySelectorAll('span')].sort((a, b) => Math.abs(middle(a) - middle(w)) - Math.abs(middle(b) - middle(w)))[0]
+      return [row.textContent, w.getAttribute('aria-valuetext')]
+    }))
+    assert.deepEqual(wheels, wanted.map((x) => [x, x]), what)
+    const dial = await s.locator('[data-badge^=t]').evaluateAll((all) => Object.fromEntries(all.map((b) => [b.dataset.badge.slice(1), b.getAttribute('aria-label').split(' ').slice(-2).join(' ')])))
+    const table = await ui.panel().locator('[data-row]').evaluateAll((all) => Object.fromEntries(all.map((r) => [r.dataset.row, r.querySelector('.end').textContent.trim()])))
+    assert.deepEqual(table, dial, what)
+    return wanted.join(' ')
+  }
+  await s.locator('[data-step=next]').click()
+  await page.waitForTimeout(100)
+  await open()
+  assert.equal(await agree('opened on the way'), '24 มกราคม 2570 13 17')
+  await wheel('วันที่').focus()
+  for (const digit of '05') await page.keyboard.press(digit)
+  assert.equal(await agree('one wheel turned'), '5 มกราคม 2570 13 17')
+  const box = await page.locator('canvas[role=slider]').boundingBox()
+  await page.mouse.move(box.x + 60, box.y + 30)
+  await page.mouse.wheel(0, 300)
+  await agree('the timeline moved under open wheels')
+  await page.keyboard.press('Escape')
+  await s.locator('[data-play]').click()
+  await open()
+  await page.waitForTimeout(500)
+  await wheel('เดือน').press('ArrowDown')
+  await agree('turned while it played')
+  await wheel('ปี พ.ศ.').focus()
+  for (const digit of '2943') await page.keyboard.press(digit)
+  await ui.wheel(s.locator('[popover]:popover-open'), 'เดือน', 12)
+  await ui.wheel(s.locator('[popover]:popover-open'), 'วันที่', 31)
+  assert.match(await agree('beyond the last day'), /^30 ธันวาคม 2943/)
+  await ui.wheel(s.locator('[popover]:popover-open'), 'ปี พ.ศ.', 2570)
+  await ui.wheel(s.locator('[popover]:popover-open'), 'วันที่', 31)
+  await wheel('เดือน').press('ArrowDown') // January
+  await wheel('เดือน').press('ArrowDown')
+  await wheel('เดือน').press('ArrowDown')
+  assert.match(await agree('February on the way'), /^31 มีนาคม 2570/)
+})
+
 step('sky: the hand, the wheel and playing move the time', '', async (ui) => {
+  await ui.alone()
   const before = await shownDate(ui)
   const box = await ui.page.locator('canvas[role=slider]').boundingBox()
   const [x, y] = [box.x + box.width / 2, box.y + 45]
@@ -196,42 +389,73 @@ step('sky: the hand, the wheel and playing move the time', '', async (ui) => {
   assert.equal(await shownDate(ui), stopped)
   await ui.button('ตอนนี้').click()
   await ui.s().locator('[data-shown]', { hasText: '24 ธันวาคม 2569' }).waitFor()
+  await ui.radio('เหตุการณ์')
   await ui.panel().locator('[data-event]').first().click()
   await ui.s().locator('[data-shown]', { hasText: 'ศุกร์ 1 มกราคม 2570' }).waitFor()
-  await ui.s().getByText('01:06 น.').waitFor()
+  await ui.s().locator('[data-time]', { hasText: '01:06 น.' }).waitFor()
 })
 
 step('sky: compared with a person, and alone again', '', async (ui) => {
-  await ui.pick('ตัวอย่าง ก')
-  await ui.s().getByText('เทียบกับ ตัวอย่าง ก').waitFor()
-  await ui.panel().locator('[data-row=Sun]').getByText(/เรือนปุตตะ/).waitFor()
+  await named(ui, 'ตัวอย่าง ก') // the first chart is there from the start
+  await ui.nav('ดาวจร')
+  await named(ui, 'ตัวอย่าง ก')
+  await ui.panel().locator('[data-row=Sun]').getByText('ปุตตะ').waitFor()
+  await ui.s().locator('[data-badge]:visible').nth(20).waitFor() // both rings
+  await ui.radio('มุม')
   await ui.panel().getByText('มุมถึงดวงกำเนิด').waitFor()
-  assert.equal(await ui.s().locator('[data-badge]:visible').count(), 21, 'both rings')
-  await ui.button('ส่งออก').click()
+  assert.ok(await ui.panel().locator('[data-aspect]').count() > 3)
+  await ui.radio('ดาว')
+  await ui.send()
   await ui.page.locator('[data-run]').click()
   await ui.page.getByText('ส่งออกเรียบร้อย').waitFor()
   assert.deepEqual(await ui.page.evaluate(() => [window.exports[0].report, window.exports[0].at]), ['transit', '2026-12-24T06:17:00.000Z'])
   await ui.dialog().getByRole('button', { name: 'ปิด', exact: true }).click()
-  await ui.s().getByRole('button', { name: 'ดูดาวจรอย่างเดียว' }).click()
+  await ui.alone()
   await ui.panel().getByText(/เรือน/).first().waitFor({ state: 'detached' })
   assert.equal(await ui.library().locator('[aria-current]').count(), 0)
-  await ui.button('เทียบกับ ตัวอย่าง ก').click() // still open
-  await ui.panel().locator('[data-row=Sun]').getByText(/เรือนปุตตะ/).waitFor()
-  await ui.pick('ตัวอย่าง ก') // the same person once more
-  await ui.panel().getByText(/เรือน/).first().waitFor({ state: 'detached' })
+  await ui.pick('ตัวอย่าง ก') // still open
+  await ui.panel().locator('[data-row=Sun]').getByText('ปุตตะ').waitFor()
   assert.equal(await ui.calls('Read'), 1)
+
+  // One who is not in the library can be taken away and brought back too.
+  await ui.fresh()
+  await ui.fill({ name: 'ไม่ได้บันทึก', year: 2530 })
+  await ui.press('ดูอย่างเดียว')
+  await ui.dialog().waitFor({ state: 'detached' })
+  await ui.alone()
+  await named(ui, 'ดาวจรอย่างเดียว')
+  await (await ui.shelf()).getByRole('button', { name: 'เทียบกับ ไม่ได้บันทึก' }).click()
+  await named(ui, 'ไม่ได้บันทึก')
+})
+
+step('panel: put away and brought back', '', async (ui) => {
+  await named(ui, 'ตัวอย่าง ก')
+  await ui.nav('ดาวจร')
+  const wide = async () => (await ui.page.locator('main').boundingBox()).width
+  const before = await wide()
+  await ui.page.keyboard.press('KeyP')
+  await ui.panel().waitFor({ state: 'hidden' })
+  assert.ok(await wide() > before + 300)
+  await ui.nav('ดวงกำเนิด')
+  await ui.nav('ดาวจร')
+  await ui.panel().waitFor({ state: 'hidden' })
+  await ui.button('รายละเอียด').click()
+  await ui.panel().waitFor()
+  assert.equal(await wide(), before)
 })
 
 step('sky: birth zones other than Bangkok', '', async (ui) => {
+  await ui.nav('ดาวจร')
   await ui.pick('เอมิลี ทดลอง')
   await ui.s().getByText('06:17 น. Europe/London (UTC+00:00)').waitFor()
   await ui.pick('ปีใหม่ สมมติ') // the same moment, read in another zone
   await ui.s().getByText('01:17 น. America/New_York (UTC−05:00)').waitFor()
-  await ui.s().getByRole('button', { name: 'ดูดาวจรอย่างเดียว' }).click()
+  await ui.alone()
   await ui.s().getByText('13:17 น. Asia/Bangkok').waitFor()
 })
 
 step('sky: the last request wins', '?jitter', async (ui) => {
+  await ui.alone()
   await ui.radio('วัน')
   for (let i = 0; i < 5; i++) await ui.s().locator('[data-step=next]').click()
   await ui.page.waitForTimeout(1500)
@@ -239,18 +463,25 @@ step('sky: the last request wins', '?jitter', async (ui) => {
   assert.ok(await ui.panel().locator('[data-row=Sun]').getByText('ธนู').isVisible())
 })
 
-step('sky: errors are told, with a retry', '?fail=SkyAt,SkyEvents', async (ui) => {
-  await ui.panel().getByRole('alert').nth(1).waitFor()
+step('sky: errors are told, with a retry', '?empty&fail=SkyAt,SkyEvents', async (ui) => {
+  await ui.nav('ดาวจร')
+  for (const tab of ['ดาว', 'เหตุการณ์']) {
+    await ui.radio(tab)
+    await ui.panel().getByRole('alert').waitFor()
+  }
   await ui.page.evaluate(() => window.mockFailing.splice(0))
-  for (let i = 0; i < 2; i++) await ui.panel().getByRole('button', { name: 'ลองอีกครั้ง' }).first().click()
-  await ui.panel().getByRole('alert').first().waitFor({ state: 'detached' })
-  await ui.panel().locator('[data-event]').first().waitFor()
+  for (const tab of ['เหตุการณ์', 'ดาว']) {
+    await ui.radio(tab)
+    await ui.panel().getByRole('button', { name: 'ลองอีกครั้ง' }).click()
+    await ui.panel().getByRole('alert').waitFor({ state: 'detached' })
+    await ui.panel().locator('.item').first().waitFor()
+  }
 })
 
 step('sheet: a new chart without typing a place', '?empty', async (ui) => {
   await ui.nav('ดวงกำเนิด')
   await ui.s().getByText(/ยังไม่ได้เลือกดวง/).waitFor()
-  await ui.button('ดวงใหม่').click()
+  await ui.s().locator('.message').getByRole('button', { name: 'ดวงใหม่' }).click()
   const d = ui.dialog()
   await d.getByText(/^ลัคนา/).waitFor() // the chart of what is picked is there at once
   await d.getByRole('button', { name: 'เหนือ' }).click()
@@ -280,13 +511,13 @@ step('sheet: a new chart without typing a place', '?empty', async (ui) => {
   await ui.dialog().locator('[data-field=name]').press('Enter')
   await ui.page.locator('.notice.shown').waitFor()
   await saved(ui)
-  await ui.library().getByText('บันทึกไว้ 1 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 1 ดวง').waitFor()
   assert.equal(await ui.calls('SavePerson'), 1)
   await ui.page.locator('.notice.shown').waitFor({ state: 'detached' })
 })
 
 step('sheet: the mouse turns the wheels, the map picks the place', '', async (ui) => {
-  await ui.library().getByRole('button', { name: 'ดวงใหม่' }).click()
+  await ui.fresh()
   const d = ui.dialog()
   const value = (name) => d.getByRole('spinbutton', { name, exact: true }).getAttribute('aria-valuetext')
   const month = await d.getByRole('spinbutton', { name: 'เดือน' }).boundingBox()
@@ -298,17 +529,37 @@ step('sheet: the mouse turns the wheels, the map picks the place', '', async (ui
   assert.equal(await value('เดือน'), 'เมษายน', 'a click takes the number under it')
   await d.getByRole('spinbutton', { name: 'นาที' }).press('ArrowUp')
   assert.equal(await value('นาที'), '59', 'it goes round')
-  const map = await d.locator('canvas').boundingBox()
+  const map = await d.locator('canvas.over').boundingBox()
   await ui.page.waitForTimeout(300)
-  await ui.page.mouse.click(map.x + map.width * 0.75, map.y + map.height * 0.38) // the north-east
+  const free = await d.locator('.room').boundingBox() // the part of the map that no card covers
+  assert.ok(map.width > free.width, 'the map goes on behind the cards')
+  assert.equal(await d.locator('canvas').first().evaluate((c) => c.getContext('webgl')?.isContextLost()), false, 'the graphics card draws the points')
+  await ui.page.mouse.move(free.x + free.width * 0.75, free.y + free.height * 0.3) // the north-east
+  const named = await d.locator('.tip span').innerText()
+  await ui.page.mouse.down()
+  await ui.page.mouse.up()
   await ui.page.waitForTimeout(200)
   const place = await d.getByRole('listbox', { name: 'จังหวัด' }).locator('[aria-selected=true]').innerText()
   assert.notEqual(place, 'กรุงเทพมหานคร')
+  assert.equal(place, named, 'what the mouse showed is what it picks')
   assert.match(await text(d.locator('.live')), new RegExp(place))
+
+  await ui.page.waitForTimeout(900)
+  const middle = [free.x + free.width / 2, free.y + free.height / 2]
+  await ui.page.mouse.move(...middle)
+  await ui.page.mouse.down()
+  await ui.page.mouse.move(middle[0] + 60, middle[1] + 40, { steps: 4 })
+  await ui.page.mouse.up()
+  assert.equal(await d.getByRole('listbox', { name: 'จังหวัด' }).locator('[aria-selected=true]').innerText(), place, 'dragging picks nothing')
+  await d.getByRole('button', { name: 'ดูทั้งประเทศ' }).click()
+  await d.getByRole('button', { name: 'ดูทั้งประเทศ' }).waitFor({ state: 'detached' })
+  await ui.page.mouse.move(...middle)
+  await ui.page.mouse.wheel(0, -300)
+  await d.getByRole('button', { name: 'ดูทั้งประเทศ' }).waitFor() // the mouse wheel goes nearer
 })
 
 step('sheet: searching, the internet, and coordinates by hand', '', async (ui) => {
-  await ui.library().getByRole('button', { name: 'ดวงใหม่' }).click()
+  await ui.fresh()
   const d = ui.dialog(), search = d.locator('[data-field=place-search]')
   await search.fill('เฉลิม')
   await d.getByText('ข้อมูลอำเภอจาก GeoNames').waitFor()
@@ -340,7 +591,7 @@ step('sheet: searching, the internet, and coordinates by hand', '', async (ui) =
 })
 
 step('sheet: closed half-way, it is still there', '', async (ui) => {
-  const start = async () => { await ui.library().getByRole('button', { name: 'ดวงใหม่' }).click(); await ui.dialog().waitFor() }
+  const start = async () => { await ui.fresh(); await ui.dialog().waitFor() }
   await start()
   await ui.fill({ name: 'ยังไม่เสร็จ', year: 2510 })
   await ui.page.keyboard.press('Escape')
@@ -359,42 +610,127 @@ step('sheet: closed half-way, it is still there', '', async (ui) => {
 
 step('natal: selection, divisions, lists', '', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  const [s, panel] = [ui.s(), ui.panel()]
+  const s = ui.s()
+  const card = s.locator('[data-card]')
+  assert.equal(await ui.panel().count(), 0, 'the chart stands alone')
   await s.locator('[data-badge=nMars]').click()
-  assert.equal(await panel.locator('[data-row].on').getAttribute('data-row'), 'Mars')
-  await panel.locator('[data-row=Venus]').click()
+  assert.equal(await card.getAttribute('data-card'), 'Mars')
+  await card.getByText('ราศีพฤษภเป็นราชาโชคของอังคาร').waitFor()
+  await card.getByText('อยู่เรือนที่ 10 (เรือนเกณฑ์คือ 1 4 7 10)').waitFor()
+  await s.locator('.dial text[data-body=Venus]').click() // the numeral inside the wheel
   assert.equal(await s.locator('[data-badge][aria-pressed=true]:visible').getAttribute('data-badge'), 'nVenus')
-  await panel.locator('.fold.open').getByText('นักษัตร').waitFor()
+  await card.getByText('12 × 11 = 132 หารด้วย 7 เหลือเศษ 6').waitFor()
   await s.locator('[data-badge=nVenus]').press('Enter')
-  assert.equal(await panel.locator('[data-row].on').count(), 0)
+  await card.waitFor({ state: 'detached' })
+  // The lagna leads to its lord and to who stands with it.
+  await s.locator('[data-badge=nLagna]').click()
+  await card.getByText('ตนุลัคน์สถิตวินาศ').waitFor()
+  await card.getByRole('button', { name: 'พฤหัสบดี' }).waitFor()
+  await card.getByRole('button', { name: 'อาทิตย์' }).click()
+  assert.equal(await card.getAttribute('data-card'), 'Sun')
+  // It closes by Esc, by its button and by a click elsewhere.
+  await ui.page.keyboard.press('Escape')
+  await card.waitFor({ state: 'detached' })
+  await s.locator('[data-badge=nSun]').click()
+  await card.getByRole('button', { name: 'ปิด' }).click()
+  await card.waitFor({ state: 'detached' })
+  await s.locator('[data-badge=nSun]').click()
+  await ui.page.mouse.click(700, 100)
+  await card.waitFor({ state: 'detached' })
 
-  await ui.radio('มุม')
-  const list = () => panel.locator('[data-aspect]').evaluateAll((all) => all.map((x) => x.dataset.aspect).join())
-  const before = await list()
-  await s.locator('[data-division=d9]').click()
-  assert.notEqual(await list(), before)
-  await ui.button('จักรเต็ม').click()
-  await ui.radio('ราศี')
-  assert.equal(await list(), before)
-  await ui.button('จักรย่อ').click()
+  // Wherever the body is, its card is inside the window and not over it.
+  for (const [width, height] of [[1280, 820], [960, 640], [1920, 1080]]) {
+    await ui.page.setViewportSize({ width, height })
+    await ui.page.waitForTimeout(900)
+    for (const body of ['Lagna', 'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu', 'Uranus']) {
+      const badge = s.locator(`[data-badge=n${body}]`)
+      await badge.press('Enter')
+      await ui.page.waitForTimeout(350)
+      const [c, b] = [await card.boundingBox(), await badge.locator('.back').boundingBox()]
+      assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.width <= width && c.y + c.height <= height, `${body} at ${width}: the card is cut`)
+      assert.ok(c.x >= b.x + b.width || c.x + c.width <= b.x || c.y >= b.y + b.height || c.y + c.height <= b.y, `${body} at ${width}: the card covers it`)
+      await ui.page.keyboard.press('Escape')
+    }
+  }
+  await ui.page.setViewportSize({ width: 1280, height: 820 })
+
+  assert.deepEqual(await s.locator('[data-division]').evaluateAll((all) => all.map((x) => x.dataset.division)), ['d1', 'd3', 'd9', 'taksa'], 'in the order of the tradition')
+  // The card follows the wheel, down to the degrees on the dial.
+  await s.locator('[data-badge=nSun]').press('Enter')
+  const inD1 = await text(card)
+  for (const d of ['d3', 'd9']) {
+    await s.locator(`[data-division=${d}]`).click()
+    assert.notEqual(await text(card), inD1)
+  }
+  await s.locator('[data-division=d1]').click()
+  assert.equal(await text(card), inD1)
   // The three small wheels show three different divisions.
-  const wheels = await s.locator('.thumbs svg').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label').split(': ')[1]))
+  const wheels = await s.locator('.thumbs svg[role=img]').evaluateAll((all) => all.map((x) => x.getAttribute('aria-label').split(': ')[1]))
   assert.equal(new Set(wheels).size, 3)
-
-  await ui.radio('ตาราง')
-  const table = () => text(panel.locator('table').first())
-  const d1 = await table()
+  // The full look is of the chart itself and offers no other; the chosen wheel comes back with the small one.
   await s.locator('[data-division=d9]').click()
-  assert.notEqual(await table(), d1)
+  await ui.look('เต็ม')
+  await s.locator('[data-division]').first().waitFor({ state: 'detached' })
+  await s.locator('[data-badge=nSun]').press('Enter')
+  assert.equal(await text(card), inD1)
+  await ui.look('ย่อ')
+  assert.equal(await s.locator('[data-division=d9]').getAttribute('aria-pressed'), 'true')
   await s.locator('[data-division=d1]').click()
 
+  // Everything at once, on a page of its own.
+  await s.locator('[data-badge=nSun]').press('Enter')
+  await card.getByRole('button', { name: 'รายละเอียดทั้งหมด' }).click()
+  const page = ui.detail()
+  const table = () => text(page.locator('table'))
+  assert.equal(await page.locator('[data-row]').count(), 14, 'with Neptune, Pluto and the tenth lagna')
+  await page.getByText('ตนุเศษคือศุกร์').waitFor()
+  for (const tab of ['ดาว', 'เรือน']) {
+    await ui.radio(tab)
+    const d1 = await table()
+    await ui.radio('นวางค์จักร')
+    assert.notEqual(await table(), d1)
+    assert.equal(await page.getByText('ตนุเศษคือ').count(), 0)
+    await ui.radio('ราศีจักร')
+    assert.equal(await table(), d1)
+  }
+  await ui.radio('มุม')
+  const list = () => page.locator('[data-aspect]').evaluateAll((all) => all.map((x) => x.dataset.aspect).join())
+  const before = await list()
+  await ui.radio('นวางค์จักร')
+  assert.notEqual(await list(), before)
   await ui.radio('โยค')
-  assert.ok(await panel.locator('.yogas li').count() > 3)
+  // The first one is chosen; another one moves the wheel and the reasons.
+  const why = page.locator('[data-why]')
+  const lit = () => page.locator('[data-cell].here').evaluateAll((all) => all.map((x) => x.dataset.cell).join())
+  assert.ok(await page.locator('[data-yoga]').count() > 3)
+  assert.equal(await page.locator('[data-yoga][aria-pressed=true]').count(), 1)
+  const first = [await why.innerText(), await lit()]
+  await page.locator('[data-yoga]').last().click()
+  assert.equal(await page.locator('[data-yoga]').last().getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.locator('[data-yoga][aria-pressed=true]').count(), 1)
+  assert.notEqual(await why.innerText(), first[0])
+  assert.ok(await why.locator('li').count() > 0 && await lit())
+  const names = await page.locator('.yoga h4').allInnerTexts()
+  assert.equal(new Set(names).size, names.length, 'a yoga is named once')
   await ui.radio('ทศา')
-  const period = panel.locator('.period').nth(1)
+  const period = page.locator('.period').nth(1)
   await period.click()
   assert.equal(await period.getAttribute('aria-expanded'), 'true')
-  assert.equal(await panel.locator('.fold.open dt').count(), 9)
+  assert.equal(await page.locator('.fold.open dt').count(), 9)
+  // There and back; the tab and the wheel are kept.
+  await ui.button('กลับไปที่ผัง').click()
+  await page.waitFor({ state: 'detached' })
+  assert.equal(await s.locator('[data-division=d9]').getAttribute('aria-pressed'), 'true')
+  await ui.page.keyboard.press('KeyP')
+  await page.locator('.period').first().waitFor()
+  await ui.pick('ตัวอย่าง ข') // another person, on the same page
+  await ui.s().getByRole('heading', { level: 1, name: 'ตัวอย่าง ข' }).waitFor()
+  await page.locator('.period').first().waitFor()
+  await ui.page.keyboard.press('Escape')
+  await page.waitFor({ state: 'detached' })
+  await ui.button('รายละเอียด').click()
+  await ui.nav('ดวงกำเนิด') // the menu leads to the chart
+  await page.waitFor({ state: 'detached' })
 })
 
 step('natal: the first chart opens by itself, and a double click saves once', '', async (ui) => {
@@ -403,43 +739,93 @@ step('natal: the first chart opens by itself, and a double click saves once', ''
   await ui.open('ตัวอย่าง ข')
   await ui.change({ hour: 7 }, 'ดูอย่างเดียว')
   await ui.s().getByText('เวลา 07:45 น.').waitFor()
-  await ui.nav('ทักษา')
-  await ui.nav('ดวงกำเนิด')
+  await ui.leaf('taksa')
+  await ui.leaf('d1')
   await ui.s().getByText('เวลา 07:45 น.').waitFor()
   await ui.button('บันทึกการแก้ไข').dblclick()
   await saved(ui)
   assert.equal(await ui.calls('SavePerson'), 1)
-  await ui.library().getByText('บันทึกไว้ 7 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 7 ดวง').waitFor()
 })
 
 const side = (ui, i) => ui.s().locator(`[data-side="${i}"]`)
-const choose = async (ui, i, person) => {
-  await side(ui, i).locator('.slot').click()
-  await ui.s().locator('[popover]:popover-open').getByRole('button', { name: person }).click()
-}
+const choose = (ui, i, person) => ui.pick(person, i)
 const pickTwo = async (ui) => {
-  await ui.nav('ดวงสมพงษ์')
+  await ui.nav('สมพงษ์')
   await choose(ui, 0, /ตัวอย่าง ก/)
   await choose(ui, 1, /ตัวอย่าง ข/)
-  await ui.s().locator('.points').first().waitFor()
+  await ui.panel().locator('.rule').first().waitFor()
 }
 
 step('compare: saved and typed people, swap', '', async (ui) => {
-  await ui.nav('ดวงสมพงษ์')
+  await ui.nav('สมพงษ์')
   await choose(ui, 0, /ตัวอย่าง ก/)
-  await choose(ui, 1, 'กรอกเอง')
+  await (await ui.shelf(1)).getByRole('button', { name: 'กรอกเอง' }).click()
   await ui.fill({ name: 'คู่ทดสอบ', year: 2538, month: 11, day: 8, hour: 19, minute: 45 })
   await ui.press('ใช้ข้อมูลนี้')
-  await ui.s().locator('.points').first().waitFor()
-  assert.equal(await ui.s().locator('.points').count(), 8)
-  const sum = (await ui.s().locator('.points').allInnerTexts()).reduce((n, t) => n + parseFloat(t), 0)
-  await ui.s().locator('.score b').getByText(String(sum), { exact: true }).waitFor()
+  await ui.panel().locator('.rule').first().waitFor()
+  assert.equal(await ui.panel().locator('.rule').count(), 5)
+  assert.equal(await ui.s().locator('.rules li').count(), 4, 'the stage has those of the wheel on screen')
+  assert.equal(await ui.s().locator('.rules .met').count(), await ui.panel().locator('.rule:not([data-rule=moonNavamsa])[data-met=true]').count())
   await ui.button('สลับฝ่าย').click()
   await side(ui, 0).getByText('คู่ทดสอบ').waitFor()
+  await ui.radio('มุม')
   assert.ok(await ui.panel().locator('[data-aspect]').count() > 3)
   assert.equal(await ui.calls('SavePerson'), 0)
   await ui.pick('ดาวรวมกลุ่ม') // from the library, on the first side
   await side(ui, 0).getByText('ดาวรวมกลุ่ม').waitFor()
+})
+
+const wheel = (ui, i) => side(ui, i).locator('svg[role=img]').getAttribute('aria-label')
+
+step('compare: one person already has a wheel', '', async (ui) => {
+  await ui.nav('สมพงษ์')
+  await choose(ui, 0, /ตัวอย่าง ก/)
+  await side(ui, 0).locator('.wheel:not(.vacant, .busy)').waitFor()
+  assert.match(await wheel(ui, 0), /^ราศีจักร ตัวอย่าง ก: ลัคนา /)
+  assert.match(await wheel(ui, 1), /: $/)
+  assert.equal(await ui.calls('Compare'), 0)
+  const alone = (await wheel(ui, 0)).split(': ')[1]
+  await ui.button('สลับฝ่าย').click()
+  await side(ui, 1).locator('.wheel:not(.vacant, .busy)').waitFor()
+  assert.equal((await wheel(ui, 1)).split(': ')[1], alone)
+  assert.match(await wheel(ui, 0), /: $/)
+  await choose(ui, 0, /ตัวอย่าง ข/)
+  await ui.panel().locator('.rule').first().waitFor()
+  assert.equal((await wheel(ui, 1)).split(': ')[1], alone, 'the comparison has the same chart')
+})
+
+step('compare: one person who cannot be read', '', async (ui) => {
+  await ui.nav('สมพงษ์')
+  await ui.page.evaluate(() => window.mockFailing.push('Read'))
+  await choose(ui, 0, /ตัวอย่าง ก/)
+  await ui.s().getByRole('alert').waitFor()
+  await ui.page.evaluate(() => window.mockFailing.splice(0))
+  await ui.button('ลองอีกครั้ง').click()
+  await side(ui, 0).locator('.wheel:not(.vacant, .busy)').waitFor()
+  assert.equal(await ui.s().getByRole('alert').count(), 0)
+})
+
+step('compare: three wheels of both people', '', async (ui) => {
+  await pickTwo(ui)
+  const rules = await ui.panel().locator('.rule').allInnerTexts()
+  const onStage = []
+  const seen = [new Set(), new Set()]
+  for (const name of ['ราศีจักร', 'นวางค์จักร', 'ตรียางค์จักร']) {
+    await ui.s().getByRole('radio', { name, exact: true }).check() // not forced: the library may still be closing over it
+    for (const i of [0, 1]) {
+      const [head, bodies] = (await wheel(ui, i)).split(': ')
+      assert.ok(head.startsWith(`${name} `), head)
+      seen[i].add(bodies)
+    }
+    onStage.push(await ui.s().locator('.rules').innerText())
+  }
+  assert.deepEqual(seen.map((s) => s.size), [3, 3], 'every wheel is another one')
+  assert.equal(await ui.calls('Compare'), 1, 'another wheel needs no new answer')
+  assert.deepEqual(await ui.panel().locator('.rule').allInnerTexts(), rules)
+  assert.match(onStage[0], /ลัคนาสมพงศ์[^]*จันทร์สมพงศ์/)
+  assert.match(onStage[2], /ยังไม่พบเกณฑ์/)
+  assert.match(onStage[1], /จันทร์ร่วมนวางค์/)
 })
 
 step('compare: follows edited and deleted people', '', async (ui) => {
@@ -447,24 +833,24 @@ step('compare: follows edited and deleted people', '', async (ui) => {
   await ui.open('ตัวอย่าง ก')
   await ui.change({ name: 'ตัวอย่าง ก แก้', hour: 23, year: 2540 })
   await saved(ui)
-  await ui.nav('ดวงสมพงษ์')
+  await ui.nav('สมพงษ์')
   await side(ui, 0).getByText('ตัวอย่าง ก แก้').waitFor()
   await side(ui, 0).getByText('25 กรกฎาคม 2540 เวลา 23:20 น.').waitFor()
   assert.equal(await ui.calls('Compare'), 2)
-  await ui.button('ส่งออก').click()
+  await ui.send()
   await ui.page.locator('[data-run]').click()
   await ui.page.getByText('ส่งออกเรียบร้อย').waitFor()
   assert.equal(await ui.page.evaluate(() => `${window.exports[0].a.year} ${window.exports[0].a.hour}`), '1997 23')
   await ui.dialog().getByRole('button', { name: 'ปิด', exact: true }).click()
 
-  await ui.library().getByRole('button', { name: 'ลบ ตัวอย่าง ข' }).click({ force: true })
+  await (await ui.shelf()).getByRole('button', { name: 'ลบ ตัวอย่าง ข' }).click({ force: true })
   await ui.dialog().getByRole('button', { name: 'ลบดวง' }).click()
-  await ui.library().getByText('บันทึกไว้ 6 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 6 ดวง').waitFor()
   await side(ui, 1).getByText('ตัวอย่าง ข ถูกลบออกจากคลังแล้ว เลือกคนใหม่').waitFor()
-  assert.equal(await ui.s().locator('.points').count(), 0)
+  assert.equal(await ui.panel().locator('.rule').count(), 0)
   assert.ok(await ui.button('ส่งออก').isDisabled())
   await choose(ui, 1, /ปีใหม่/)
-  await ui.s().locator('.points').first().waitFor()
+  await ui.panel().locator('.rule').first().waitFor()
   assert.equal(await side(ui, 1).getByText('ถูกลบออกจากคลังแล้ว').count(), 0)
 })
 
@@ -473,14 +859,14 @@ step('compare: a failure leaves no old pair', '', async (ui) => {
   await ui.page.evaluate(() => window.mockFailing.push('Compare'))
   await ui.button('สลับฝ่าย').click()
   await ui.s().getByRole('alert').waitFor()
-  assert.equal(await ui.s().locator('.points').count(), 0)
+  assert.equal(await ui.panel().locator('.rule').count(), 0)
   assert.ok(await ui.button('ส่งออก').isDisabled())
   await ui.button('ลองอีกครั้ง').click()
   await ui.s().getByRole('alert').waitFor()
   assert.equal(await ui.calls('Compare'), 3)
 })
 
-const searching = async (ui) => { await ui.nav('ดาวจร'); await ui.radio('ค้นหาเหตุการณ์') }
+const searching = async (ui) => { await ui.nav('ดาวจร'); await ui.radio('ค้นหา') }
 const found = (ui) => ui.panel().getByRole('heading', { name: /^พบ \d+ เหตุการณ์/ })
 const start = (ui) => ui.panel().getByRole('button', { name: 'เริ่มค้นหา' })
 
@@ -498,7 +884,7 @@ step('scanner: cancel, run, open one, export ICS', '?slow=40', async (ui) => {
   await ui.panel().getByText('24 ธ.ค. 2569 ถึง 24 มี.ค. 2570', { exact: true }).waitFor()
   await ui.panel().getByRole('button', { name: 'ส่งออก' }).click()
   const dialog = ui.dialog()
-  await dialog.getByRole('radio', { name: 'ปฏิทิน (ICS)' }).check({ force: true })
+  await dialog.getByRole('radio', { name: 'ICS' }).check({ force: true })
   await dialog.locator('[data-run]').click()
   await dialog.getByText('ส่งออกเรียบร้อย').waitFor()
   const [sent] = await ui.page.evaluate(() => window.exports)
@@ -506,9 +892,10 @@ step('scanner: cancel, run, open one, export ICS', '?slow=40', async (ui) => {
   assert.ok(sent.scan.events.length > 0)
   await dialog.getByRole('button', { name: 'ปิด', exact: true }).click()
   await ui.panel().getByRole('button', { name: /^ดูบนจักร/ }).first().click()
+  await ui.s().locator('[data-badge]:visible').first().waitFor() // the dial is beside the results
   await ui.s().getByText('01:06 น.').waitFor()
-  await ui.radio('ดาวและเหตุการณ์')
-  await ui.radio('ค้นหาเหตุการณ์')
+  await ui.radio('เหตุการณ์')
+  await ui.radio('ค้นหา')
   assert.equal(await found(ui).count(), 1, 'the results are still there')
 
   // The last day cannot be before the first one.
@@ -523,6 +910,7 @@ step('scanner: cancel, run, open one, export ICS', '?slow=40', async (ui) => {
 })
 
 step('scanner: the sky without a person', '', async (ui) => {
+  await ui.alone()
   await searching(ui)
   await start(ui).click()
   await found(ui).waitFor()
@@ -559,7 +947,7 @@ step('scanner: saving goes on, a new chart cancels', '?slow=250', async (ui) => 
 })
 
 step('taksa: ages, centre years, name check', '', async (ui) => {
-  await ui.nav('ทักษา')
+  await ui.leaf('taksa')
   await ui.s().getByRole('heading', { level: 1, name: 'ตัวอย่าง ก' }).waitFor()
   const s = ui.s(), slider = s.locator('[data-field=age]')
   const cellOf = (place) => s.locator(`[data-place=${place}]`).getAttribute('data-cell')
@@ -579,6 +967,14 @@ step('taksa: ages, centre years, name check', '', async (ui) => {
   await ui.button('ทักษาเดิม').click()
   assert.equal(await cellOf('บริวาร'), birth)
 
+  const place = ui.panel().locator('[data-row=กาลกิณี]')
+  assert.equal(await ui.panel().locator('.fold.open').count(), 0, 'one line for each place')
+  await place.click()
+  await ui.panel().getByText('อุปสรรค ศัตรู ความเสื่อมเสีย และสิ่งที่ควรเลี่ยง').waitFor()
+  assert.match(await text(ui.panel().locator('.fold.open .letters')), /ณ/)
+  await place.click()
+  assert.equal(await ui.panel().locator('.fold.open').count(), 0)
+
   await ui.radio('ตรวจชื่อ')
   await ui.panel().locator('[data-field=check-name]').fill('ณัฐ X')
   await ui.panel().getByText('มีอักษรกาลกิณี ณ ฐ').waitFor()
@@ -595,7 +991,7 @@ step('taksa: ages, centre years, name check', '', async (ui) => {
 
 step('saving keeps results, typed names and ages; another person does not', '', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.nav('ทักษา')
+  await ui.leaf('taksa')
   await ui.radio('ตรวจชื่อ')
   await ui.panel().locator('[data-field=check-name]').fill('ชื่อลูกที่คิดไว้')
   await ui.s().locator('[data-field=age]').fill('50')
@@ -607,7 +1003,7 @@ step('saving keeps results, typed names and ages; another person does not', '', 
   await ui.change({ name: 'ตัวอย่าง ก แก้' }, 'ดูอย่างเดียว')
   await ui.button('บันทึกเป็นดวงใหม่').click()
   await saved(ui)
-  await ui.library().getByText('บันทึกไว้ 8 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 8 ดวง').waitFor()
   await ui.nav('ดาวจร')
   assert.equal(await found(ui).count(), 1, 'the results are still there')
   await ui.panel().getByRole('button', { name: 'ส่งออก' }).click()
@@ -615,7 +1011,7 @@ step('saving keeps results, typed names and ages; another person does not', '', 
   await ui.page.getByText('ส่งออกเรียบร้อย').waitFor()
   assert.deepEqual(await ui.page.evaluate(() => [window.exports[0].a.name, window.exports[0].scan.natal.birth.name]), ['ตัวอย่าง ก แก้', 'ตัวอย่าง ก แก้'], 'under the new name')
   await ui.dialog().getByRole('button', { name: 'ปิด', exact: true }).click()
-  await ui.nav('ทักษา')
+  await ui.leaf('taksa')
   assert.equal(await ui.panel().locator('[data-field=check-name]').inputValue(), 'ชื่อลูกที่คิดไว้')
   assert.equal(await text(ui.s().locator('[data-age]')), '50')
 
@@ -632,7 +1028,7 @@ step('twins: the same birth is still another person', '', async (ui) => {
   await ui.change({ name: 'แฝดน้อง' }, 'ดูอย่างเดียว')
   await ui.button('บันทึกเป็นดวงใหม่').click()
   await saved(ui)
-  await ui.nav('ทักษา')
+  await ui.leaf('taksa')
   await ui.radio('ตรวจชื่อ')
   await ui.panel().locator('[data-field=check-name]').fill('ชื่อที่คิดไว้')
   await ui.pick('ตัวอย่าง ก')
@@ -642,7 +1038,7 @@ step('twins: the same birth is still another person', '', async (ui) => {
 
 step('library: search, delete, import', '', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  const l = ui.library()
+  const l = await ui.shelf()
   await l.locator('[data-field=search]').fill('สงขลา')
   await l.getByText('พบ 1 ดวง').waitFor()
   await l.locator('[data-field=search]').fill('ไม่มีแน่')
@@ -671,23 +1067,31 @@ step('library: search, delete, import', '', async (ui) => {
   assert.deepEqual(await d.locator('.counts dd').allInnerTexts(), ['12', '3', '2', '1'])
 })
 
-step('library: a drawer in a small window', '', async (ui) => {
-  await ui.page.setViewportSize({ width: 960, height: 640 })
-  const opener = ui.page.getByRole('button', { name: 'คลังดวง' })
+for (const [width, height] of [[1280, 820], [960, 640]]) step(`library: hidden until asked for, ${width} wide`, '', async (ui) => {
+  await ui.page.setViewportSize({ width, height })
+  const opener = ui.page.locator('#open-library')
   await ui.library().waitFor({ state: 'hidden' })
   await opener.click()
   await ui.pick('ตัวอย่าง ข')
-  await ui.s().getByText('เทียบกับ ตัวอย่าง ข').waitFor()
+  await named(ui, 'ตัวอย่าง ข')
   await ui.library().waitFor({ state: 'hidden' })
   await opener.click()
   await ui.library().waitFor()
-  await ui.page.mouse.click(500, 300)
+  await ui.page.mouse.click(600, 300)
   await ui.library().waitFor({ state: 'hidden' })
+  // The search field has the focus at once. Esc empties it, then closes, and gives the focus back.
+  await opener.click()
+  await ui.page.keyboard.type('สงขลา')
+  await ui.library().getByText('พบ 1 ดวง').waitFor()
+  await ui.page.keyboard.press('Escape')
+  await ui.library().getByText('บันทึกไว้ 7 ดวง').waitFor()
+  await ui.page.keyboard.press('Escape')
+  await ui.library().waitFor({ state: 'hidden' })
+  assert.equal(await ui.page.evaluate(() => document.activeElement.id), 'open-library')
 })
 
 step('errors: shown as they are, with a retry', '?fail=Read,CheckName', async (ui) => {
-  await ui.pick('ตัวอย่าง ก')
-  await ui.s().getByRole('alert').getByText('ทำงานไม่สำเร็จ').waitFor()
+  await ui.s().getByRole('alert').getByText('ทำงานไม่สำเร็จ').waitFor() // the first chart opens by itself
   await ui.s().getByRole('heading', { level: 1, name: 'ตัวอย่าง ก' }).waitFor()
   await ui.button('ลองอีกครั้ง').click()
   await ui.s().getByRole('alert').waitFor()
@@ -699,7 +1103,7 @@ step('errors: shown as they are, with a retry', '?fail=Read,CheckName', async (u
   await ui.page.evaluate(() => window.mockFailing.shift())
   await ui.button('ลองอีกครั้ง').click()
   await ui.s().getByText('เสาร์ 25 กรกฎาคม 2535').waitFor()
-  await ui.nav('ทักษา')
+  await ui.leaf('taksa')
   await ui.radio('ตรวจชื่อ')
   await ui.panel().getByRole('alert').waitFor()
 })
@@ -708,7 +1112,7 @@ step('errors: start failure', '?fail=Names', async (ui) => {
   await ui.page.getByRole('alert').getByText('ทำงานไม่สำเร็จ').waitFor()
   await ui.page.evaluate(() => window.mockFailing.shift())
   await ui.page.getByRole('button', { name: 'ลองอีกครั้ง' }).click()
-  await ui.s().getByText('24 ธันวาคม 2569').waitFor()
+  await named(ui, 'ตัวอย่าง ก')
 })
 
 step('natal: a save error belongs to one chart', '?fail=SavePerson', async (ui) => {
@@ -719,7 +1123,7 @@ step('natal: a save error belongs to one chart', '?fail=SavePerson', async (ui) 
   assert.equal(await ui.s().getByRole('alert').count(), 0)
 })
 
-step('natal: a save that ends after the next person was opened', '?late=SavePerson:900', async (ui) => {
+step('natal: a save that ends after the next person was opened', '?late=SavePerson:2000', async (ui) => {
   await ui.open('ตัวอย่าง ก')
   await ui.change({ hour: 9 }, 'ดูอย่างเดียว')
   await ui.button('บันทึกการแก้ไข').click()
@@ -729,13 +1133,13 @@ step('natal: a save that ends after the next person was opened', '?late=SavePers
   await ui.change({ hour: 10 }, 'ดูอย่างเดียว')
   await ui.button('บันทึกการแก้ไข').click()
   await saved(ui)
-  await ui.library().getByText('บันทึกไว้ 7 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 7 ดวง').waitFor()
   await ui.s().getByText('เวลา 10:45 น.').waitFor()
   await ui.open('ตัวอย่าง ก')
   await ui.s().getByText('เวลา 09:20 น.').waitFor()
 })
 
-step('natal: a save that fails after the next person was opened is still told', '?late=SavePerson:700&fail=SavePerson', async (ui) => {
+step('natal: a save that fails after the next person was opened is still told', '?late=SavePerson:2000&fail=SavePerson', async (ui) => {
   await ui.open('ตัวอย่าง ก')
   await ui.change({ hour: 9 }, 'ดูอย่างเดียว')
   await ui.button('บันทึกการแก้ไข').click()
@@ -769,7 +1173,7 @@ step('time: the offsets of Go, not of the browser', '', async (ui) => {
 })
 
 step('time: no chart is shown in a timezone that could not be read', '', async (ui) => {
-  await ui.library().getByText('บันทึกไว้ 7 ดวง').waitFor()
+  await (await ui.shelf()).getByText('บันทึกไว้ 7 ดวง').waitFor()
   await ui.page.evaluate(() => window.mockFailing.push('ZoneOffsets'))
   await ui.pick('เอมิลี ทดลอง')
   await ui.s().getByRole('alert').getByText('ทำงานไม่สำเร็จ').waitFor()
@@ -799,7 +1203,9 @@ step('library: a damaged file', '?library=damaged', async (ui) => {
   await l.getByText(/Aetox Astro\\charts\.db$/).waitFor()
   assert.equal(await l.getByRole('alert').count(), 1, 'said once')
   assert.deepEqual(await unreadable(ui.page), [])
+  await ui.nav('ดาวจร')
   await ui.panel().locator('[data-row=Sun]').getByText('ธนู').waitFor() // the sky does not need it
+  await ui.shelf() // a click beside the library closed it
   const reset = l.getByRole('button', { name: 'เก็บไฟล์เดิมและเริ่มคลังใหม่' })
   await reset.click()
   await ui.dialog().getByRole('button', { name: 'ยกเลิก' }).click()
@@ -829,17 +1235,18 @@ step('library: a file that breaks later, from the save button', '', async (ui) =
   // Calculating and exporting go on.
   await ui.change({ hour: 10 }, 'ดูอย่างเดียว')
   await ui.s().getByText('เวลา 10:20 น.').waitFor()
-  await ui.button('ส่งออก').click()
+  await ui.send()
   await ui.page.locator('[data-run]').click()
   await ui.page.getByText('ส่งออกเรียบร้อย').waitFor()
   await ui.page.keyboard.press('Escape')
-  await l.getByRole('button', { name: 'เก็บไฟล์เดิมและเริ่มคลังใหม่' }).click()
+  await (await ui.shelf()).getByRole('button', { name: 'เก็บไฟล์เดิมและเริ่มคลังใหม่' }).click()
   await ui.dialog().getByRole('button', { name: 'เริ่มคลังใหม่' }).click()
   await l.getByText(/charts-damaged-/).waitFor()
+  await ui.page.keyboard.press('Escape')
   await ui.button('บันทึก').click() // a new person of the new library
   await saved(ui)
-  await l.getByText('บันทึกไว้ 1 ดวง').waitFor()
-  await ui.nav('ดวงสมพงษ์') // chosen people stay, but have no place in the new library
+  await (await ui.shelf()).getByText('บันทึกไว้ 1 ดวง').waitFor()
+  await ui.nav('สมพงษ์') // chosen people stay, but have no place in the new library
   await side(ui, 0).getByText('เวลา 09:20 น.').waitFor()
 })
 
@@ -862,6 +1269,7 @@ for (const [state, title] of Object.entries({
     await ui.page.evaluate(() => { window.mockLibrary.state = 'ok' })
     await l.getByRole('button', { name: 'ลองอีกครั้ง' }).click()
     await l.getByRole('heading', { name: title }).waitFor({ state: 'detached' })
+    await ui.page.keyboard.press('Escape') // the library lies over the button
     await ui.button('บันทึกการแก้ไข').click()
     await saved(ui)
     assert.equal(await ui.page.getByRole('alert').count(), 0)
@@ -871,10 +1279,10 @@ for (const [state, title] of Object.entries({
 
 step('keys: the menu and a new chart, also on a Thai keyboard', '', async (ui) => {
   const press = (code, key) => ui.page.evaluate(([code, key]) => document.body.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true })), [code, key])
-  await ui.s().waitFor()
-  await press('Digit4', 'ภ')
-  await ui.s().getByRole('heading', { level: 1, name: 'ตัวอย่าง ก' }).waitFor()
-  await press('Digit1', 'ๅ')
+  await named(ui, 'ตัวอย่าง ก')
+  await press('Digit3', '-')
+  await ui.s().locator('.duo').waitFor()
+  await press('Digit2', '/')
   await ui.s().locator('[data-shown]').waitFor()
   await press('KeyN', 'ื')
   await ui.dialog().waitFor()
@@ -886,6 +1294,7 @@ step('keys: the menu and a new chart, also on a Thai keyboard', '', async (ui) =
 })
 
 step('motion: none when Windows asks for none', '', async (ui) => {
+  await ui.alone()
   await ui.radio('ปี')
   await ui.s().locator('[data-step=next]').click()
   await ui.page.waitForTimeout(80)
@@ -894,7 +1303,7 @@ step('motion: none when Windows asks for none', '', async (ui) => {
 
 step('export: options, double click, open', '', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   const dialog = ui.page.getByRole('dialog')
   await dialog.getByRole('checkbox', { name: 'โยค' }).uncheck()
   await dialog.getByRole('checkbox', { name: 'องศา' }).uncheck()
@@ -912,15 +1321,59 @@ step('export: options, double click, open', '', async (ui) => {
   await ui.page.waitForTimeout(150)
   assert.equal(await ui.calls('OpenFile') + await ui.calls('ShowInFolder'), 2)
   await dialog.getByRole('button', { name: 'ปิด', exact: true }).click()
-  await ui.button('ส่งออก').click()
+  await ui.send()
   assert.ok(!(await dialog.getByRole('checkbox', { name: 'โยค' }).isChecked()), 'choices are remembered')
   for (const box of await dialog.locator('fieldset').filter({ hasText: 'ส่วนที่ต้องการ' }).getByRole('checkbox').all()) await box.uncheck()
   assert.ok(await dialog.locator('[data-run]').isDisabled(), 'an empty report cannot be sent')
 })
 
+step('export: the preview follows the choices', '', async (ui) => {
+  await ui.open('ตัวอย่าง ก')
+  await ui.send()
+  const dialog = ui.dialog(), area = dialog.locator('[data-sheets]'), page = dialog.frameLocator('iframe')
+  await area.waitFor()
+  const count = async () => Number(await area.getAttribute('data-sheets'))
+  const all = await count()
+  assert.ok(all > 8, `${all} sheets`)
+  // The first sheet is all in view, with the three wheels and the Taksa on it.
+  const [sheet, box] = [await dialog.locator('.sheet').first().boundingBox(), await area.boundingBox()]
+  assert.ok(sheet.y >= box.y && sheet.y + sheet.height <= box.y + box.height, 'a whole sheet')
+  for (const name of ['ราศีจักร', 'ตรียางค์จักร', 'นวางค์จักร', 'ทักษา']) {
+    const at = await page.locator(`.cover svg[aria-label="${name}"]`).boundingBox()
+    assert.ok(at.y > sheet.y && at.y + at.height < sheet.y + sheet.height, `${name} is on the first sheet`)
+  }
+  // Every page that a table runs over has its head again, at the top.
+  assert.ok(await page.locator('tr.again').count() > 0)
+  await dialog.getByRole('button', { name: 'หน้าถัดไป' }).click()
+  await dialog.locator('[data-page] b', { hasText: '2' }).waitFor()
+
+  await dialog.getByRole('checkbox', { name: 'มหาทศา' }).uncheck()
+  await page.locator('[data-part=dasha]').waitFor({ state: 'detached' })
+  assert.ok(await count() < all, 'fewer sheets')
+  await dialog.getByRole('checkbox', { name: 'มหาทศา' }).check()
+  await page.locator('[data-part=dasha] h2').waitFor()
+  await ui.page.waitForFunction(() => document.querySelector('[data-sheets]').scrollTop > 2000) // it goes there
+  assert.equal(await count(), all)
+
+  await dialog.getByRole('radio', { name: 'Markdown' }).check({ force: true })
+  await dialog.locator('pre', { hasText: '# ตัวอย่าง ก' }).waitFor()
+  await dialog.getByRole('radio', { name: 'PDF' }).check({ force: true })
+  await area.waitFor()
+  await ui.page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
+})
+
+step('errors: a preview that fails does not stop the export', '?fail=ExportPreview', async (ui) => {
+  await ui.open('ตัวอย่าง ก')
+  await ui.send()
+  await ui.dialog().getByRole('alert').getByText('ทำงานไม่สำเร็จ').waitFor()
+  await ui.dialog().locator('[data-run]').click()
+  await ui.dialog().getByText('ส่งออกเรียบร้อย').waitFor()
+})
+
 step('export: cancelled in the save window', '?export=cancel', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   await ui.page.locator('[data-run]').click()
   await ui.page.getByText(/ยังไม่ได้ส่งออก/).waitFor()
   assert.equal(await ui.page.getByRole('dialog').getByRole('alert').count(), 0)
@@ -928,7 +1381,7 @@ step('export: cancelled in the save window', '?export=cancel', async (ui) => {
 
 step('export: stopped while it works', '?export=long', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   const dialog = ui.page.getByRole('dialog')
   await dialog.locator('[data-run]').click()
   await dialog.getByText(/^กำลังส่งออก… เลือก/).waitFor()
@@ -941,7 +1394,7 @@ step('export: stopped while it works', '?export=long', async (ui) => {
 
 step('errors: a failed export can be tried again', '?fail=Export', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   await ui.page.locator('[data-run]').click()
   await ui.page.getByRole('dialog').getByRole('alert').waitFor()
   await ui.page.getByRole('dialog').getByRole('button', { name: 'ลองอีกครั้ง' }).click()
@@ -957,7 +1410,7 @@ step('errors: start failure', '?fail=Names', async (ui) => {
 
 step('export: Esc cannot close a running export', '?export=long', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   const dialog = ui.page.getByRole('dialog')
   await dialog.locator('[data-run]').click()
   await dialog.getByText(/^กำลังส่งออก… เลือก/).waitFor()
@@ -972,14 +1425,14 @@ step('export: Esc cannot close a running export', '?export=long', async (ui) => 
   assert.equal((await ui.page.evaluate(() => window.exports)).length, 1)
   await ui.page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'detached' })
-  assert.equal(await ui.page.evaluate(() => document.activeElement.innerText), 'ส่งออก', 'the focus is back on the button')
-  await ui.button('ส่งออก').click()
+  assert.equal(await ui.page.evaluate(() => document.activeElement.innerText.trim()), 'ตัวเลือก', 'the focus is back on the button')
+  await ui.send()
   assert.equal(await dialog.getByText('ส่งออกเรียบร้อย').count(), 0, 'the old result is not shown again')
 })
 
 step('export: Esc after stopping, and without closedby', '?export=long', async (ui) => {
   await ui.open('ตัวอย่าง ก')
-  await ui.button('ส่งออก').click()
+  await ui.send()
   const dialog = ui.page.getByRole('dialog')
   await dialog.locator('[data-run]').click()
   await dialog.getByText(/^กำลังส่งออก… เลือก/).waitFor()
@@ -1143,7 +1596,7 @@ for (const colorScheme of ['light', 'dark']) {
     const check = async (name) => {
       await ui.page.mouse.move(700, 2) // nothing is just turning into its hovered colour
       await ui.page.waitForTimeout(450)
-      for (const width of [720, 960, 1280, 2560]) {
+      for (const width of [720, 780, 960, 1280, 2560]) {
         await ui.page.setViewportSize({ width, height: width === 960 ? 640 : 820 })
         const over = await ui.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
         assert.ok(over <= 0, `${name} scrolls sideways at ${width}`)
@@ -1154,20 +1607,30 @@ for (const colorScheme of ['light', 'dark']) {
       assert.deepEqual(unnamed, [], `${name}: every control has a label`)
       await ui.page.setViewportSize({ width: 1280, height: 820 })
     }
-    for (const tab of ['ดาว', 'ตาราง', 'มุม', 'โยค', 'ทศา']) { await ui.radio(tab); await check(tab) }
-    await ui.nav('ดวงสมพงษ์')
+    await ui.s().locator('[data-badge=nLagna]').press('Enter')
+    await check('ลัคนา')
+    await ui.button('รายละเอียด').click()
+    for (const tab of ['ดาว', 'เรือน', 'มุม', 'โยค', 'ทศา']) { await ui.radio(tab); await check(tab) }
+    await ui.shelf()
+    await check('คลังดวง')
+    await ui.page.keyboard.press('Escape')
+    await ui.nav('สมพงษ์')
     await choose(ui, 1, /ปิ่น/)
-    await ui.s().locator('.points').first().waitFor()
-    await check('ดวงสมพงษ์')
-    await ui.nav('ทักษา')
+    await ui.panel().locator('.rule').first().waitFor()
+    await check('สมพงษ์')
+    await ui.leaf('taksa')
     await ui.button('อายุปัจจุบัน').click()
     for (const tab of ['ภูมิ', 'เสวยอายุ', 'ตรวจชื่อ']) { await ui.radio(tab); await check(tab) }
     await searching(ui)
     await start(ui).click()
     await found(ui).waitFor()
-    await check('ค้นหาเหตุการณ์')
-    await ui.radio('ดาวและเหตุการณ์')
-    await check('ดาวจร')
+    await check('ค้นหา')
+    for (const tab of ['เหตุการณ์', 'มุม', 'ดาว']) { await ui.radio(tab); await check(`ดาวจร ${tab}`) }
+    await ui.look('เต็ม')
+    await check('เต็ม')
+    await ui.options()
+    await check('ตัวเลือก')
+    await ui.page.keyboard.press('Escape')
     await ui.button('แก้ไข').count()
     await ui.page.keyboard.press('KeyN')
     for (const tab of ['ไทย', 'ต่างประเทศ', 'พิกัด']) { await ui.radio(tab); await check(tab) }
@@ -1189,8 +1652,12 @@ for (const colorScheme of ['light', 'dark']) {
   }, { colorScheme })
 }
 
+// The first page waits for Vite to read every file.
+const first = await browser.newPage()
+await first.goto(base)
+await first.close()
 // A few at a time; no step knows of another.
-await Promise.all([1, 2, 3, 4].map(async () => { for (let next; (next = steps.shift());) await next() }))
+await Promise.all(Array.from({ length: 8 }, async () => { for (let next; (next = steps.shift());) await next() }))
 await browser.close()
 await server.close()
 console.log(failed ? `${failed} failed` : 'all passed')

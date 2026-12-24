@@ -12,8 +12,14 @@ import { loadZone } from './time'
 import { Updater } from './updater.svelte'
 import type { BirthData, Body, ChartView, LibraryStatus, Names } from './types'
 
-export type Screen = 'sky' | 'natal' | 'pair' | 'taksa'
+export type Screen = 'natal' | 'sky' | 'pair'
 export type Division = 'd1' | 'd3' | 'd9'
+/** The wheels in the order of the tradition, the same wherever one is chosen. */
+export const divisions: { value: Division; text: string }[] = [{ value: 'd1', text: 'ราศีจักร' }, { value: 'd3', text: 'ตรียางค์จักร' }, { value: 'd9', text: 'นวางค์จักร' }]
+/** What the natal page shows: one of the wheels, or the table of Taksa. */
+export type Leaf = Division | 'taksa'
+/** How the chart is drawn: the dial, the dial with every ring, or the sky in three dimensions. */
+export type Look = 'small' | 'full' | 'space'
 
 const blank: Names = {
   signs: [], houses: [], nakshatras: [], rerks: [],
@@ -27,19 +33,25 @@ interface Opened { who: number; view: ChartView; stored: BirthData | null }
 export interface Sheet { kind: 'new' | 'edit' | 'side'; side: Side; form: Form; needName: boolean }
 
 class AppState {
-  screen = $state<Screen>('sky')
+  screen = $state<Screen>('natal')
   names = $state.raw<Names>(blank)
-  mock = $state(false)
 
-  /** The person on the natal and Taksa screens, and the one the sky is compared with. */
+  /** The person on the natal screen, and the one the sky is compared with. */
   natal = new Task<Opened>({ keep: true })
   #who = 0
   /** A person who could not be opened. */
   lost = $state.raw<BirthData | null>(null)
   /** The sky is read on the houses of the person. */
   against = $state(true)
-  division = $state<Division>('d1')
-  full = $state(false)
+  #division = $state<Division>('d1')
+  #taksa = $state(false)
+  look = $state<Look>('small')
+  /** The details of the birth are open in place of its chart. */
+  #detail = $state(false)
+  /** The panel to read in is put away. */
+  wide = $state(false)
+  /** The events of the Moon are shown too. */
+  moon = $state(false)
   selected = $state<Body | null>(null)
   saving = $state(false)
   #failed = $state.raw<{ birth: BirthData; text: string } | null>(null)
@@ -61,8 +73,10 @@ class AppState {
   /** Where a damaged chart file was put. */
   kept = $state('')
   importing = $state(false)
-  /** The library lies over the page in a narrow window. */
+  /** The library lies over the page. */
   drawer = $state(false)
+  /** The side of the comparison that it was opened for. */
+  side = $state<Side>(0)
 
   notice = $state('')
   #noticeTimer: ReturnType<typeof setTimeout> | undefined
@@ -72,6 +86,27 @@ class AppState {
   /** The person as stored, to know whether there is anything to save. */
   get stored() { return this.natal.value?.stored ?? null }
   get saved() { return !!this.birth && !!this.stored && this.stored.id === this.birth.id && sameBirth(this.stored, this.birth) }
+  /** The wheel on screen. Only the small look has others to choose from; the full one and space show the chart itself. */
+  get division(): Division { return this.look === 'small' ? this.#division : 'd1' }
+  get leaf(): Leaf { return this.#taksa ? 'taksa' : this.division }
+  set leaf(leaf) {
+    this.#taksa = leaf === 'taksa'
+    if (leaf === 'taksa') return
+    this.#division = leaf
+    this.look = 'small' // a wheel was asked for
+  }
+  /** Taksa is on screen. */
+  get inTaksa() { return this.#taksa && this.screen === 'natal' && !!this.view }
+  get full() { return this.look === 'full' }
+  /** The sky in three dimensions is on screen. */
+  get inSpace() { return this.look === 'space' && (this.screen === 'sky' || (this.screen === 'natal' && !!this.view && !this.#taksa && !this.#detail)) }
+  /** A chart of a birth stands alone, without the panel: its details are a page of their own. */
+  get alone() { return this.screen === 'natal' && !this.inTaksa }
+  get inDetail() { return this.#detail && this.alone && !!this.view }
+  showDetail(on: boolean) {
+    this.#detail = on
+    this.selected = null
+  }
   /** Whose houses the sky is read on. */
   get companion() { return this.against ? this.birth : null }
   /** Something would be lost if the program closed now. */
@@ -88,7 +123,9 @@ class AppState {
 
   go(screen: Screen) {
     this.screen = screen
+    this.#detail = false
     this.selected = null
+    this.side = 0
     if (screen !== 'sky' && this.sky.playing) this.sky.play(false)
     if (screen === 'pair' && !this.pair.people[0] && !this.pair.people[1] && this.birth) this.pair.choose(0, this.birth)
     this.#openFirst()
@@ -97,7 +134,7 @@ class AppState {
   /** A screen that needs a person starts with the newest one of the library. */
   #openFirst() {
     const first = this.people.value?.[0]
-    if (first && (this.screen === 'natal' || this.screen === 'taksa') && !this.view && !this.natal.busy && !this.lost && !this.find) void this.open(first)
+    if (first && this.screen === 'natal' && !this.view && !this.natal.busy && !this.lost && !this.find) void this.open(first)
   }
 
   say(text: string, ms = 3000) {
@@ -183,7 +220,7 @@ class AppState {
     this.sheet = null
     if (!edited) this.#unfinished = null
     this.against = true
-    if (!edited && this.screen !== 'taksa') this.screen = 'natal'
+    if (!edited) this.screen = 'natal'
     if (save) await this.save(false)
   }
 
@@ -232,6 +269,12 @@ class AppState {
     if (this.lost?.id === id) this.lost = null
   }
 
+  /** Opens the library, in a comparison for one of its sides. */
+  browse(side: Side = 0) {
+    this.side = side
+    this.drawer = true
+  }
+
   async loadPeople() {
     const search = this.find
     await this.people.run(() => api.People(search))
@@ -241,7 +284,7 @@ class AppState {
 
   async checkLibrary() {
     await this.library.run(() => api.LibraryStatus())
-    if (this.trouble) this.drawer = true // in a narrow window nobody would see it
+    if (this.trouble) this.browse() // nobody would see it otherwise
   }
 
   /** Puts a damaged chart file aside. The new library is empty, so nobody is saved any more. */

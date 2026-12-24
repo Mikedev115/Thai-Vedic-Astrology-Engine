@@ -2,6 +2,7 @@ package export
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -13,7 +14,8 @@ import (
 
 type parsedCalendar struct {
 	head   map[string]string
-	events []map[string]string
+	events []map[string]string // at a moment
+	days   []map[string]string // whole days
 }
 
 // parseICS is a small strict reader for RFC 5545: CRLF, 75 octets a line,
@@ -52,6 +54,7 @@ func parseICS(t *testing.T, data []byte) parsedCalendar {
 	seen := map[string]bool{}
 	for _, l := range lines {
 		name, value, ok := strings.Cut(l, ":")
+		name, day := strings.CutSuffix(name, ";VALUE=DATE")
 		if !ok || name == "" || strings.Trim(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZ-") != "" {
 			t.Fatalf("not a content line: %q", l)
 		}
@@ -83,6 +86,10 @@ func parseICS(t *testing.T, data []byte) parsedCalendar {
 			t.Fatalf("%s is given twice", name)
 		}
 		into[name] = unescapeICS(t, name, value)
+		if day {
+			into[name] += "T000000Z"
+			into["day"] = "yes"
+		}
 	}
 	if len(stack) != 0 {
 		t.Fatalf("not closed: %v", stack)
@@ -107,6 +114,13 @@ func parseICS(t *testing.T, data []byte) parsedCalendar {
 			t.Fatalf("bad times in %v", e)
 		}
 	}
+	whole := func(e map[string]string) bool { return e["day"] != "" }
+	for _, e := range c.events {
+		if whole(e) {
+			c.days = append(c.days, e)
+		}
+	}
+	c.events = slices.DeleteFunc(c.events, whole)
 	return c
 }
 
@@ -174,6 +188,31 @@ func TestICS(t *testing.T) {
 	}
 	if n := len(parseICS(t, data).events); n != 2 {
 		t.Errorf("%d events, want 2", n)
+	}
+}
+
+// Each change of the Taksa inside the scan is a whole day, and each event tells the places of its planet.
+func TestTaksaInICS(t *testing.T) {
+	data, err := ICS(Scan{yearScan(), Options{Generated: generated}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := parseICS(t, data)
+	found := false
+	for _, d := range c.days {
+		if d["SUMMARY"] == "ทักษาจร อายุย่าง 36 เปลี่ยนเป็นพฤหัสบดี" {
+			found = d["DTSTART"] == "20270725T000000Z" && d["DTEND"] == "20270726T000000Z" &&
+				strings.Contains(d["DESCRIPTION"], "กาลกิณีจร: เสาร์") && strings.Contains(d["DESCRIPTION"], "ตกกลางตาราง")
+		}
+	}
+	if !found {
+		t.Errorf("no year from the birthday on: %v", c.days)
+	}
+	for i, e := range yearScan().Events {
+		has := strings.Contains(c.events[i]["DESCRIPTION"], "ภูมิทักษา: เดิม")
+		if want := e.Body != model.Ketu && e.Body != model.Uranus; has != want {
+			t.Errorf("places of %s: %v, want %v", e.Body, has, want)
+		}
 	}
 }
 

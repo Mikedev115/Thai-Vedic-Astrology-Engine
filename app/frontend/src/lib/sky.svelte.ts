@@ -1,11 +1,16 @@
 // The sky on the transit screen: one moment, the way to other moments, and what
 // happens around it. It needs nobody's chart.
+//
+// There is one time and nobody keeps a copy of it. `t` is the moment that is drawn:
+// the dial, the timeline and the table. `goal` is the moment that was chosen: the
+// date on the button and on the wheels, and the list of what comes next. They
+// differ only while the sky glides there.
 import { api, messageOf } from './api'
 import { birthKey } from './birth'
 import { Loop, still } from './motion'
 import { FIRST, LAST, Path, inside, spotOf, type Level, type Spot } from './path'
 import { Task } from './task.svelte'
-import { BANGKOK, clockAt, isClock, momentNear, step, type Clock, type Unit } from './time'
+import { BANGKOK, clockAt, isClock, momentNear, offsetAt, step, type Clock, type Unit } from './time'
 import type { BirthData, Transit, TransitEvent } from './types'
 
 const DAY = 86_400_000
@@ -14,10 +19,12 @@ const thisMinute = () => Math.floor(Date.now() / MINUTE) * MINUTE
 
 /** How far a second of playing goes. */
 const SPEED: Record<Unit, number> = { day: DAY / 8, month: DAY * 4, year: DAY * 45 }
+/** The wheels of the date may turn on for so long before the sky follows. */
+const PAUSE = 160
 const LEVEL: Record<Unit, Level> = { day: 0, month: 1, year: 2 }
 
 export class Sky {
-  /** The moment on screen, UTC. */
+  /** The moment that is drawn, UTC. */
   t = $state(thisMinute())
   /** It follows the clock of the computer. */
   live = $state(true)
@@ -36,7 +43,8 @@ export class Sky {
   eventsError = $state('')
 
   #path = new Path((from, minutes, count) => api.SkyPath(from, minutes, count), () => this.#place())
-  #tween: { from: number; to: number; start: number; ms: number } | null = null
+  /** The way to a chosen moment; start can lie ahead. */
+  #tween = $state.raw<{ from: number; to: number; start: number; ms: number } | null>(null)
   #fling = 0
   #late = 0
   #timer: ReturnType<typeof setTimeout> | undefined
@@ -44,9 +52,14 @@ export class Sky {
   #watch: ReturnType<typeof setInterval> | undefined
 
   get zone() { return this.person?.timezone ?? BANGKOK }
-  get clock(): Clock { return clockAt(this.t, this.zone) }
-  /** The reading belongs to the moment and the person on screen. */
-  get settled() { return !this.moving && !this.reading.busy && !!this.reading.value && Date.parse(this.reading.value.moment) === this.t }
+  /** The chosen moment: where it is going, or where it is. */
+  get goal() { return this.#tween?.to ?? this.t }
+  /** The chosen moment on the clock of the person. */
+  get clock(): Clock { return clockAt(this.goal, this.zone) }
+  /** The reading is that of the moment that is drawn. */
+  get #exact() { return !!this.reading.value && Date.parse(this.reading.value.moment) === this.t }
+  /** The reading belongs to the moment and the person on screen, and nothing moves. */
+  get settled() { return !this.moving && !this.#tween && !this.reading.busy && this.#exact }
 
   /** Starts to follow the time of day. */
   start() {
@@ -76,6 +89,12 @@ export class Sky {
     void this.reading.run(() => (person ? api.TransitAt(person, at) : api.SkyAt(at))).then(() => this.#place())
   }
 
+  /** The nearest whole minute on the clock of the person. Old local times are not whole minutes from UTC. */
+  #align(ms: number) {
+    const shift = offsetAt(ms, this.zone) * 1000
+    return inside(Math.round((ms + shift) / MINUTE) * MINUTE - shift)
+  }
+
   #jump(ms: number) {
     this.t = inside(ms)
     this.#place()
@@ -84,9 +103,8 @@ export class Sky {
 
   /** Puts the planets where they are at this moment. The exact answer comes before the one in between. */
   #place() {
-    const r = this.reading.value
-    if (r && Date.parse(r.moment) === this.t) {
-      this.spots = r.placements.map((p) => spotOf(p.body, (p.sign - 1) * 30 + Math.min(p.degreeInSign, 29.9999)))
+    if (this.#exact) {
+      this.spots = this.reading.value!.placements.map((p) => spotOf(p.body, (p.sign - 1) * 30 + Math.min(p.degreeInSign, 29.9999)))
       return
     }
     const far = this.#tween && Math.abs(this.#tween.to - this.#tween.from) > 60 * DAY
@@ -98,7 +116,7 @@ export class Sky {
     let t = this.t
     if (this.#tween) {
       const { from, to, start, ms } = this.#tween
-      const p = still() ? 1 : Math.min(1, (now - start) / ms)
+      const p = now < start ? 0 : still() ? 1 : Math.min(1, (now - start) / ms)
       const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2
       t = p < 1 ? from + (to - from) * eased : to
       if (p >= 1) this.#tween = null
@@ -111,37 +129,36 @@ export class Sky {
       if (Math.abs(this.#fling) < SPEED[this.unit] / 40) this.#fling = 0
     }
     const more = !!this.#tween || this.playing || !!this.#fling
-    this.t = inside(more || this.#held ? t : Math.round(t / MINUTE) * MINUTE)
+    this.t = more || this.#held ? inside(t) : this.#align(t)
     this.moving = more || this.#held
     this.#place()
     if (!this.moving) this.read()
-    else if (now - this.#late > 160 && !this.reading.busy) this.read() // the marks follow at their own pace
+    else if (now - this.#late > 160 && !this.reading.busy && !this.#exact) this.read() // the marks follow at their own pace
     return more
   }
 
-  /** Glides to a moment. */
-  goTo(ms: number, live = false) {
+  /** Glides to a moment, after a wait in milliseconds. It is the goal at once. */
+  goTo(ms: number, { live = false, wait = 0 } = {}) {
     this.live = live
     this.playing = false
     this.#fling = 0
-    const to = inside(ms)
-    this.#tween = { from: this.t, to, start: performance.now(), ms: Math.min(1100, 380 + (Math.abs(to - this.t) / DAY) * 3) }
+    const to = this.#align(ms)
+    this.#tween = { from: this.t, to, start: performance.now() + wait, ms: Math.min(1100, 380 + (Math.abs(to - this.t) / DAY) * 3) }
     this.#loop.wake()
   }
-  goToClock(c: Clock) { this.goTo(momentNear(c, this.zone).getTime()) }
-  now() { this.goTo(thisMinute(), true) }
+  goToClock(c: Clock, wait = 0) { this.goTo(momentNear(c, this.zone).getTime(), { wait }) }
+  /** A date from the wheels, which are often still turning. */
+  pick(c: Clock) { this.goToClock(c, PAUSE) }
+  now() { this.goTo(thisMinute(), { live: true }) }
 
-  /** Where it is, or where it is going. */
-  get #goal() { return this.#tween?.to ?? this.t }
   canStep(by: number) {
-    void this.t
-    const c = step(clockAt(this.#goal, this.zone), this.unit, by)
+    const c = step(this.clock, this.unit, by)
     if (!isClock(c)) return false
     const ms = momentNear(c, this.zone).getTime()
     return ms >= FIRST && ms <= LAST
   }
   step(by: number) {
-    if (this.canStep(by)) this.goToClock(step(clockAt(this.#goal, this.zone), this.unit, by))
+    if (this.canStep(by)) this.goToClock(step(this.clock, this.unit, by))
   }
 
   play(on = !this.playing) {
@@ -201,9 +218,9 @@ export class Sky {
     if (this.#asked.has(year)) return
     this.#asked.add(year)
     const from = new Date(inside(Date.UTC(year, 0, 1))), to = new Date(inside(Date.UTC(year + 1, 0, 1) - MINUTE))
+    // An answer does not take back the error of another year: that one is still missing until the retry.
     api.SkyEvents(from.toISOString(), to.toISOString()).then((list) => {
       this.#years = { ...this.#years, [year]: list ?? [] }
-      this.eventsError = ''
     }, (e) => (this.eventsError = messageOf(e)))
   }
   retryEvents() {

@@ -5,8 +5,8 @@
   import Popover from './Popover.svelte'
 </script>
 
-<Popover kind="tool" name="เมนูเพิ่มเติม" title="เมนูเพิ่มเติม" align="end">
-  {#snippet button()}<Icon name="more" />{/snippet}
+<Popover kind="low" name="เมนูเพิ่มเติม" title="เมนูเพิ่มเติม">
+  {#snippet button()}<Icon name="more" /><span>เพิ่มเติม</span>{/snippet}
   {#snippet children(close)}
     <div class="menu">
       <div class="line" role="group" aria-label="ขนาดหน้าจอ">ขนาดหน้าจอ

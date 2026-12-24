@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import data from '../src/fixtures/data.json'
-import { bodiesIn, decanateLord, dialAngle, navamsaLord, polar, ringSpots, signAngle, signAt, spots, spread } from '../src/lib/geometry'
+import { bodiesIn, cellPath, decanateLord, dialAngle, navamsaLord, polar, ringSpots, signAngle, signAt, spots, spread } from '../src/lib/geometry'
 import type { ChartView, Placement, Transit } from '../src/lib/types'
 
 const charts = Object.values(data.charts) as unknown as ChartView[]
@@ -64,6 +64,16 @@ describe('square wheel', () => {
           }
         }
       }
+    }
+  })
+
+  it('shades the cell that the numerals of a sign stand in', () => {
+    const cross = { r: 128, h: 27 }
+    for (let sign = 1; sign <= 12; sign++) {
+      const corners = [...cellPath(cross, sign, 0).matchAll(/(-?[\d.]+) (-?[\d.]+)(?=[LAZ])/g)].map((m) => [Number(m[1]), -Number(m[2])])
+      expect(corners).toHaveLength(sign % 3 === 1 ? 4 : 3)
+      const middle = [0, 1].map((i) => corners.reduce((sum, c) => sum + c[i], 0) / corners.length)
+      expect(signAt(cross, middle[0], middle[1], 1)).toBe(sign)
     }
   })
 

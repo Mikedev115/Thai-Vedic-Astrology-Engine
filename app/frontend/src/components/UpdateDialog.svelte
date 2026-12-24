@@ -31,7 +31,7 @@
   <div class="form">
     <div class="who">
       <img src={icon} alt="" width="56" height="56" />
-      <div><b>Aetox Astro</b><p class="mute">รุ่น {updater.version}</p></div>
+      <div><b>Astro</b><p class="mute">รุ่น {updater.version}</p></div>
       <button type="button" class="pill" disabled={check.busy || updater.locked} onclick={() => void updater.look()}>ตรวจหารุ่นใหม่</button>
     </div>
     <div class="look" role="status">

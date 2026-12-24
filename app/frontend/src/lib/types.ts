@@ -57,6 +57,12 @@ export interface Yoga {
   house: number
   good: boolean
   description: string
+  thai: boolean // a rule of the Thai books; the others are Indian
+  effect: string // the same for every match of one rule
+  reasons: string[] // step by step, how the rule is met
+  note: string
+  lords: number[] // houses that take part through their lords
+  with: Body[] // what the rule looks at beside bodies
 }
 
 export interface Division {
@@ -130,6 +136,7 @@ export interface Period {
 export interface Mark {
   text: string
   tone: string // strong, weak or plain
+  why?: string // the rule that gave it, in the planet table only
 }
 
 export interface PlanetRow {
@@ -140,6 +147,7 @@ export interface PlanetRow {
   degree: string
   drekkana: string
   poison: string // ตรียางค์พิษ, "" when none
+  poisonWhy: string // which decanate it is
   navamsa: string
   nakshatra: string
   rerk: string
@@ -153,7 +161,8 @@ export interface ChartView {
   chart: Chart
   tanuSet: TanuSet
   lifePeriods: Period[]
-  rows: PlanetRow[]
+  rows: PlanetRow[] // of D1
+  divided: Record<'d3' | 'd9', PlanetRow[]> // the same table for the other wheels
   tables: Record<'d1' | 'd3' | 'd9', WheelTable>
 }
 
@@ -183,25 +192,22 @@ export interface HouseRow {
   lords: string[]
 }
 
-export interface Koota {
+/** One Thai rule of ดวงสมพงศ์. Not met says nothing about the two people. */
+export interface Rule {
   key: string
   name: string
+  division: 'd1' | 'd9'
   a: string
   b: string
-  score: number
-  max: number
-}
-
-export interface Ashtakoota {
-  total: number
-  max: number
-  kootas: Koota[]
+  relation: string // "" when there is nothing to name
+  met: boolean
+  text: string // "" unless met
 }
 
 export interface CompareView {
   a: ChartView
   b: ChartView
-  score: Ashtakoota
+  rules: Rule[]
   aspects: Aspect[] | null
 }
 
@@ -322,3 +328,6 @@ export interface ZoneOffset {
   from: number // Unix seconds from which it holds
   seconds: number // east of UTC
 }
+
+/** How a planet moves as the Earth sees it: ปกติ, พักร, มนท์ or เสริด. */
+export type Pace = 'usual' | 'back' | 'slow' | 'fast'

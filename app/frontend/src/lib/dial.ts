@@ -42,6 +42,8 @@ interface Mark {
   lon: Spring; at: Spring; r: Spring; shown: Spring; labelled: Spring
   text: string; written: string; tip: string; wide: boolean; hover: boolean; visible: boolean
 }
+/** The middle of the dial on the page, and the size of one of its units there. */
+interface Box { x: number; y: number; unit: number }
 interface Numeral { node: SVGElement; x: Spring; y: Spring; size: Spring; shown: Spring }
 
 export class Dial {
@@ -67,6 +69,11 @@ export class Dial {
   #middle = new Spring(1.9)
   #signR = new Spring(390)
   #side = new Spring(0)
+  /** Where the page had the dial before it gave it another place, and what is left of the way from there. */
+  #held: Box | null = null
+  #dx = new Spring(0)
+  #dy = new Spring(0)
+  #grow = new Spring(1)
 
   constructor(private svg: SVGSVGElement, names: Names, private pick: (body: Body | null) => void) {
     this.#names = names
@@ -98,6 +105,8 @@ export class Dial {
     for (const body of ALL) {
       const node = el('text', { class: body === 'Lagna' ? 'planet lagna' : 'planet', 'font-size': body === 'Lagna' ? 26 : 31, 'data-body': body }, this.#cross)
       node.textContent = names.numerals[body]
+      // For the mouse alone: the numeral beside the dial is the button for everybody.
+      node.addEventListener('click', () => this.pick(this.#view.selected === body ? null : body))
       this.#numerals.set(body, { node, x: new Spring(0, 9), y: new Spring(0, 9), size: new Spring(0, 9), shown: new Spring(0, 9) })
     }
     this.#signs = names.signs.map((text) => {
@@ -157,9 +166,42 @@ export class Dial {
 
   stop() { this.#loop.stop() }
 
+  /** Where the badge of a planet of the chart comes to rest, from the middle of the dial. */
+  spot(body: Body): { x: number; y: number } {
+    const { at, r } = this.#marks.find((m) => m.set === 'n' && m.body === body)!
+    const a = dialAngle(at.to)
+    return { x: r.to * cos(a), y: -r.to * sin(a) }
+  }
+
+  #box(): Box | null {
+    const r = this.svg.getBoundingClientRect()
+    return r.width ? { x: r.x + r.width / 2, y: r.y + r.height / 2, unit: Math.min(r.width / 1280, r.height / 1112) } : null
+  }
+
+  /** Call it before the page gives the dial another place: the next show glides there from here. */
+  hold() { this.#held = this.#box() }
+
+  #settle() {
+    const from = this.#held
+    this.#held = null
+    if (!from) return
+    this.svg.style.transform = ''
+    const to = this.#box()
+    if (!to) return
+    this.#dx.x = from.x - to.x
+    this.#dy.x = from.y - to.y
+    this.#grow.x = from.unit / to.unit
+    this.#move() // before anything is painted
+  }
+  #move() {
+    const [x, y, k] = [this.#dx.x, this.#dy.x, this.#grow.x]
+    this.svg.style.transform = x || y || k !== 1 ? `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${k.toFixed(4)})` : ''
+  }
+
   /** Sets the goal of every spring. */
   show(view: DialView) {
     this.#view = view
+    this.#settle()
     const { chart, sky, full, selected } = view
     const both = !!chart && !!sky
     this.#scale.set(full ? (both ? 0.78 : 1.05) : both ? 0.92 : 1.16)
@@ -231,7 +273,10 @@ export class Dial {
   /** The numerals in the square and cross. */
   #inner(list: readonly (Spot | Placement)[], full: boolean) {
     const gap = full ? 28 : 23
-    for (const n of this.#numerals.values()) n.shown.set(0)
+    for (const n of this.#numerals.values()) {
+      n.shown.set(0)
+      n.node.style.pointerEvents = 'none'
+    }
     for (let sign = 1; sign <= 12; sign++) {
       const bodies = bodiesIn(list as Placement[], sign)
       spots(CROSS, sign, bodies.length, gap).forEach((s, i) => {
@@ -241,6 +286,7 @@ export class Dial {
         n.y.set(-s.y, fresh)
         n.size.set(((full ? 1.1 : 0.86) * s.gap) / gap)
         n.shown.set(1)
+        n.node.style.pointerEvents = ''
       })
     }
   }
@@ -261,6 +307,8 @@ export class Dial {
       if (s.step(dt)) busy = true
       return s.x
     }
+    for (const s of [this.#dx, this.#dy, this.#grow]) go(s)
+    this.#move()
     const k = go(this.#scale)
     const rim = RIM * k
     for (const ring of this.#rings) ring.setAttribute('transform', `scale(${k.toFixed(4)}) translate(-500 -500)`)

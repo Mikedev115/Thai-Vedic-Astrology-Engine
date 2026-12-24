@@ -91,7 +91,8 @@ func TestExportEverything(t *testing.T) {
 						}
 					}
 				case "ics":
-					if got := bytes.Count(data, []byte("BEGIN:VEVENT")); got != len(req.Scan.Events) || got == 0 {
+					// The changes of the Taksa are whole days beside the events.
+					if got := bytes.Count(data, []byte("DTSTART:")); got != len(req.Scan.Events) || got == 0 {
 						t.Errorf("%d events in the calendar, %d found", got, len(req.Scan.Events))
 					}
 				case "pdf":
@@ -110,6 +111,32 @@ func TestExportEverything(t *testing.T) {
 	}
 	if len(d.opened) != len(d.revealed) || len(d.opened) < 9 {
 		t.Errorf("opened %v, shown %v", d.opened, d.revealed)
+	}
+}
+
+func TestExportPreview(t *testing.T) {
+	a, d := testApp(t)
+	d.save = func(string, string, fileFilter) (string, error) {
+		t.Error("a preview asks for no file")
+		return "", nil
+	}
+	for report, req := range requests(t, a) {
+		for format, want := range map[string]string{"pdf": "<!doctype html>", "md": "# ", "json": "{", "ics": "BEGIN:VCALENDAR"} {
+			req.Format = format
+			text, err := a.ExportPreview(req)
+			if format == "ics" && report != "scan" {
+				wantError(t, report+" as a calendar", err, "ชนิดนี้ไม่ได้")
+				continue
+			}
+			if err != nil || !strings.HasPrefix(strings.TrimSpace(text), want) || !strings.Contains(text, "สมชาย") {
+				t.Errorf("%s/%s: %v, %.80q", report, format, err, text)
+			}
+		}
+	}
+	req := ExportRequest{Report: "natal", Format: "pdf", A: somchai, Options: ExportOptions{Sections: []string{"yogas"}}}
+	text, err := a.ExportPreview(req)
+	if err != nil || strings.Count(text, "<section data-part=") != 1 || !strings.Contains(text, `<section data-part="yogas">`) {
+		t.Errorf("one section: %v", err)
 	}
 }
 

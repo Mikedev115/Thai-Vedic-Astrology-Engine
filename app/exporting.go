@@ -75,6 +75,31 @@ func namesOf[T ~string](list []string) []T {
 	return out
 }
 
+func formatOf(req ExportRequest) (export.Format, error) {
+	format := export.Format(req.Format)
+	if _, ok := fileFilters[format]; !ok || format == export.FormatICS && req.Report != "scan" {
+		return "", say("ส่งออกเป็นไฟล์ชนิดนี้ไม่ได้")
+	}
+	return format, nil
+}
+
+// ExportPreview returns what Export would write, without a file: the page a PDF
+// is printed from, or the text of any other format.
+func (a *App) ExportPreview(req ExportRequest) (string, error) {
+	return call(a, "ExportPreview", func() (string, error) {
+		format, err := formatOf(req)
+		if err != nil {
+			return "", err
+		}
+		report, err := reportOf(req)
+		if err != nil {
+			return "", err
+		}
+		data, err := export.Preview(report, format)
+		return string(data), err
+	})
+}
+
 // Export asks where to save a report and writes it.
 func (a *App) Export(req ExportRequest) (ExportResult, error) {
 	return call(a, "Export", func() (ExportResult, error) {
@@ -89,10 +114,9 @@ func (a *App) Export(req ExportRequest) (ExportResult, error) {
 			cancel()
 		}()
 
-		format := export.Format(req.Format)
-		filter, ok := fileFilters[format]
-		if !ok || format == export.FormatICS && req.Report != "scan" {
-			return ExportResult{}, say("ส่งออกเป็นไฟล์ชนิดนี้ไม่ได้")
+		format, err := formatOf(req)
+		if err != nil {
+			return ExportResult{}, err
 		}
 		report, err := reportOf(req)
 		if err != nil {
@@ -103,7 +127,7 @@ func (a *App) Export(req ExportRequest) (ExportResult, error) {
 			return ExportResult{}, &export.Error{Kind: export.NoEvents}
 		}
 
-		path, err := a.ui.askSave(a.exportFolder(), export.FileName(report, format), filter)
+		path, err := a.ui.askSave(a.exportFolder(), export.FileName(report, format), fileFilters[format])
 		if err != nil {
 			return ExportResult{}, err
 		}

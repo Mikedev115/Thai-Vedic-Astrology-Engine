@@ -1,6 +1,6 @@
 {
   "$schema": "https://wails.io/schemas/config.v2.json",
-  "name": "Aetox Astro",
+  "name": "Astro",
   "outputfilename": "AetoxAstro",
   "frontend:install": "npm install",
   "frontend:build": "npm run build",
@@ -8,7 +8,7 @@
   "frontend:dev:serverUrl": "auto",
   "info": {
     "companyName": "Aetox",
-    "productName": "Aetox Astro",
+    "productName": "Astro",
     "productVersion": "2.1.0",
     "copyright": "Aetox",
     "comments": "โหราศาสตร์ไทย สุริยยาตร์"

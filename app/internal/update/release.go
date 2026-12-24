@@ -48,6 +48,9 @@ const (
 	Page = "https://github.com/" + repo + "/releases/latest"
 
 	assetName = "AetoxAstro.exe"
+
+	// CommandLine is the name of the command line program in a release.
+	CommandLine = "astro.exe"
 )
 
 // For a test against a server of one's own a build can change these with
@@ -69,6 +72,7 @@ const (
 // Source asks GitHub for the releases.
 type Source struct {
 	Transport http.RoundTripper // replaced in tests
+	Asset     string            // the file of a release to install
 	api       string
 	apiHosts  []string
 	fileHosts []string
@@ -87,7 +91,7 @@ func NewSource(version string) *Source {
 			trustAlso(t, cert)
 		}
 	}
-	s := &Source{Transport: t, api: apiBase, fileHosts: strings.Split(fileHosts, ","),
+	s := &Source{Transport: t, Asset: assetName, api: apiBase, fileHosts: strings.Split(fileHosts, ","),
 		agent: "AetoxAstro/" + version, limit: 15 * time.Second, stall: 30 * time.Second}
 	if u, err := url.Parse(apiBase); err == nil {
 		s.apiHosts = []string{u.Host}
@@ -139,10 +143,10 @@ func (s *Source) Latest(ctx context.Context) (*Release, error) {
 	if len(data) > maxAnswer {
 		return nil, fmt.Errorf("%w: the answer is too long", ErrService)
 	}
-	return parse(data)
+	return parse(data, s.Asset)
 }
 
-func parse(data []byte) (*Release, error) {
+func parse(data []byte, asset string) (*Release, error) {
 	var answer struct {
 		Tag        string `json:"tag_name"`
 		Body       string `json:"body"`
@@ -165,7 +169,7 @@ func parse(data []byte) (*Release, error) {
 	r := &Release{Version: version, Notes: plain(answer.Body)}
 	for _, a := range answer.Assets {
 		sum, ok := parseDigest(a.Digest)
-		if a.Name == assetName && ok && a.Size > 0 && a.Size <= maxFile && a.URL != "" {
+		if a.Name == asset && ok && a.Size > 0 && a.Size <= maxFile && a.URL != "" {
 			r.Size, r.url, r.sum = a.Size, a.URL, sum
 			break
 		}

@@ -86,6 +86,19 @@ type Yoga struct {
 	House       int    `json:"house"`
 	Good        bool   `json:"good"`
 	Description string `json:"description"`
+
+	// Thai marks a rule of the Thai books; the others come from Indian ones.
+	Thai bool `json:"thai"`
+	// Effect is what the yoga does, or in short what it is where no source for
+	// an effect was found. It is the same for every match of one rule.
+	Effect string `json:"effect"`
+	// Reasons say step by step how the rule is met, Note what else to know.
+	Reasons []string `json:"reasons"`
+	Note    string   `json:"note"`
+	// Lords are the houses that take part through their lords, and With the
+	// bodies the rule looks at beside Bodies, such as the one it counts from.
+	Lords []int  `json:"lords"`
+	With  []Body `json:"with"`
 }
 
 // Division is one complete wheel.
@@ -150,6 +163,16 @@ type ScanRequest struct {
 	To     time.Time `json:"to"`
 	Bodies []Body    `json:"bodies"`
 }
+
+// Pace is how a planet moves as the Earth sees it.
+type Pace string
+
+const (
+	PaceUsual Pace = "usual" // ปกติ
+	PaceBack  Pace = "back"  // พักร, backward
+	PaceSlow  Pace = "slow"  // มนท์, slower than usual
+	PaceFast  Pace = "fast"  // เสริด, faster than usual
+)
 
 // EventKind is what happened to a transiting body.
 type EventKind string

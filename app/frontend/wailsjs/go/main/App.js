@@ -50,6 +50,10 @@ export function ExportOptions() {
   return window['go']['main']['App']['ExportOptions']();
 }
 
+export function ExportPreview(arg1) {
+  return window['go']['main']['App']['ExportPreview'](arg1);
+}
+
 export function ImportOld(arg1) {
   return window['go']['main']['App']['ImportOld'](arg1);
 }
@@ -120,6 +124,10 @@ export function SkyAt(arg1) {
 
 export function SkyEvents(arg1, arg2) {
   return window['go']['main']['App']['SkyEvents'](arg1, arg2);
+}
+
+export function SkyPaces(arg1, arg2) {
+  return window['go']['main']['App']['SkyPaces'](arg1, arg2);
 }
 
 export function SkyPath(arg1, arg2, arg3) {

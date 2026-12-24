@@ -18,8 +18,15 @@ type View struct {
 	Chart       model.Chart    `json:"chart"`
 	TanuSet     chart.TanuSet  `json:"tanuSet"`     // of D1
 	LifePeriods []taksa.Period `json:"lifePeriods"` // ทักษาเสวยอายุ, ages in years; empty without Taksa
-	Rows        []Row          `json:"rows"`        // the planet table, lagna first
+	Rows        []Row          `json:"rows"`        // the planet table of D1, lagna first
+	Divided     Divided        `json:"divided"`     // the planet table of the other wheels
 	Tables      Tables         `json:"tables"`      // every wheel as a table
+}
+
+// Divided holds the planet table of D3 and of D9, in the order of View.Rows.
+type Divided struct {
+	D3 []Row `json:"d3"`
+	D9 []Row `json:"d9"`
 }
 
 // Tables holds one table for each wheel.
@@ -57,28 +64,31 @@ type HouseRow struct {
 	Lords []string `json:"lords"`
 }
 
-// Row is one line of the planet table.
+// Row is one line of the planet table of one wheel. Sign, degree, house,
+// lordships and marks are those of the wheel; the rest belongs to the birth.
 type Row struct {
 	Body      model.Body `json:"body"`
 	Name      string     `json:"name"`
 	Numeral   string     `json:"numeral"` // ๑..๙, ๐, ลั
 	Sign      string     `json:"sign"`
-	Degree    string     `json:"degree"` // 18°18′
+	Degree    string     `json:"degree"` // 18°18′; in D3 and D9 the stretched one, as on the dial
 	Drekkana  string     `json:"drekkana"`
-	Poison    string     `json:"poison"` // ตรียางค์พิษ: พิษนาค, พิษครุฑ, พิษสุนัข, or ""
+	Poison    string     `json:"poison"`    // ตรียางค์พิษ: พิษนาค, พิษครุฑ, พิษสุนัข, or ""; always "" in D9
+	PoisonWhy string     `json:"poisonWhy"` // which decanate it is, "" without Poison
 	Navamsa   string     `json:"navamsa"`
 	Nakshatra string     `json:"nakshatra"`
 	Rerk      string     `json:"rerk"`
 	Pada      int        `json:"pada"`
 	House     string     `json:"house"`
 	Lordships []string   `json:"lordships"`
-	Marks     []Mark     `json:"marks"` // dignities, พักร, ดับ, ตนุลัคน์, ตนุเศษ, เรือนเกณฑ์
+	Marks     []Mark     `json:"marks"` // dignities, พักร, ดับ, ตนุลัคน์, ตนุเศษ (D1 only), เรือนเกณฑ์
 }
 
 // Mark is a remark in the last column of the planet table.
 type Mark struct {
 	Text string `json:"text"`
-	Tone string `json:"tone"` // strong, weak or plain
+	Tone string `json:"tone"`          // strong, weak or plain
+	Why  string `json:"why,omitempty"` // the rule that gave it, in the planet table only
 }
 
 // Of reads a complete chart.
@@ -93,7 +103,20 @@ func Of(c model.Chart) (View, error) {
 			return View{}, err
 		}
 	}
-	return View{Chart: c, TanuSet: tanuSet, LifePeriods: periods, Rows: rows(c, tanuSet), Tables: TablesOf(c)}, nil
+	v := View{Chart: c, TanuSet: tanuSet, LifePeriods: periods, Rows: rows(c, c.D1, tanuSet), Tables: TablesOf(c)}
+	for _, w := range []struct {
+		from model.Division
+		to   *[]Row
+	}{{c.D3, &v.Divided.D3}, {c.D9, &v.Divided.D9}} {
+		// Only the lagna lord: ตนุเศษ is counted in D1.
+		set, err := chart.FindTanuSet(w.from)
+		if err != nil {
+			return View{}, err
+		}
+		set.Body = ""
+		*w.to = rows(c, w.from, set)
+	}
+	return v, nil
 }
 
 // TablesOf reads the three wheels of a chart as tables.
@@ -137,7 +160,7 @@ func lords(sign int) []string {
 func status(p model.Placement) []Mark {
 	out := []Mark{}
 	if p.Body != model.Lagna && p.Body != model.Tenth && !slices.ContainsFunc(p.Dignities, isStandard) {
-		out = append(out, Mark{modern(p.Body, "ปกติ"), plain})
+		out = append(out, Mark{Text: modern(p.Body, "ปกติ"), Tone: plain})
 	}
 	for _, d := range p.Dignities {
 		out = append(out, dignityMark(p.Body, d))
@@ -155,7 +178,7 @@ func dignityMark(b model.Body, d string) Mark {
 	if isStandard(d) {
 		d = modern(b, d)
 	}
-	return Mark{d, tone}
+	return Mark{Text: d, Tone: tone}
 }
 
 // modern marks a standard of a planet that no old text knows.
@@ -166,18 +189,24 @@ func modern(b model.Body, d string) string {
 	return d
 }
 
-func rows(c model.Chart, tanuSet chart.TanuSet) []Row {
-	out := make([]Row, len(c.D1.Placements))
-	for i, p := range c.D1.Placements { // the same order in every wheel
+// rows reads the planet table of d, one of the wheels of c. set is that of the
+// wheel; its Body is empty where ตนุเศษ is not to be marked.
+func rows(c model.Chart, d model.Division, set chart.TanuSet) []Row {
+	out := make([]Row, len(d.Placements))
+	for i, p := range d.Placements { // the same order in every wheel
 		r := Row{
 			Body: p.Body, Name: chart.BodyName(p.Body), Numeral: chart.Numeral(p.Body),
 			Sign: chart.SignName(p.Sign), Degree: degrees(p.DegreeInSign),
 			Drekkana:  chart.SignName(c.D3.Placements[i].Sign),
-			Poison:    p.Poison,
 			Navamsa:   chart.SignName(c.D9.Placements[i].Sign),
 			Nakshatra: chart.NakshatraName(p.Nakshatra), Rerk: chart.RerkName(p.Nakshatra), Pada: p.Pada,
 			House: chart.HouseName(p.House), Lordships: []string{},
-			Marks: marks(p, tanuSet),
+			Marks: marks(p, set),
+		}
+		if d.Name != "D9" { // it is a decanate, so it says nothing about D9
+			if r.Poison = c.D1.Placements[i].Poison; r.Poison != "" {
+				r.PoisonWhy = chart.PoisonReason(c.D1.Placements[i].Longitude)
+			}
 		}
 		for _, h := range p.Lordships {
 			r.Lordships = append(r.Lordships, chart.HouseName(h))
@@ -201,24 +230,29 @@ var tones = map[string]string{
 	chart.Pra: weak, chart.Nij: weak, chart.MahaNij: weak,
 }
 
-func marks(p model.Placement, tanuSet chart.TanuSet) []Mark {
+func marks(p model.Placement, set chart.TanuSet) []Mark {
 	out := []Mark{}
-	add := func(when bool, text, tone string) {
+	add := func(when bool, text, tone, why string) {
 		if when {
-			out = append(out, Mark{text, tone})
+			out = append(out, Mark{text, tone, why})
 		}
 	}
 	for _, d := range p.Dignities {
-		out = append(out, dignityMark(p.Body, d))
+		m := dignityMark(p.Body, d)
+		m.Why = chart.DignityReason(p.Body, p.Sign, d)
+		out = append(out, m)
 	}
 	// Rahu and Ketu always move backward, so that says nothing about them.
-	add(p.Retrograde && p.Body != model.Rahu && p.Body != model.Ketu, "พักร", plain)
-	add(p.Combust, "ดับ", weak)
-	add(p.Body == tanuSet.LagnaLord, "ตนุลัคน์", plain)
-	add(p.Body == tanuSet.Body, "ตนุเศษ", plain)
-	add(p.Body != model.Lagna && p.House%3 == 1, "เรือนเกณฑ์", plain)
+	add(p.Retrograde && p.Body != model.Rahu && p.Body != model.Ketu, "พักร", plain, "เดินถอยหลังในเวลาเกิด")
+	add(p.Combust, "ดับ", weak, chart.CombustReason(p.Body, p.Retrograde))
+	add(p.Body == set.LagnaLord, "ตนุลัคน์", plain, "เป็นเจ้าเรือนของราศีลัคนา ("+chart.SignName(set.LagnaSign)+")")
+	add(p.Body == set.Body, "ตนุเศษ", plain, fmt.Sprintf("%d × %d = %d หารด้วย 7 เหลือเศษ %d", set.FirstCount, set.SecondCount, set.Product, set.Remainder))
+	add(p.Body != model.Lagna && p.House%3 == 1, "เรือนเกณฑ์", plain, fmt.Sprintf("อยู่เรือนที่ %d (เรือนเกณฑ์คือ 1 4 7 10)", p.House))
 	return out
 }
+
+// Degrees writes degrees in a sign as everywhere in the program: 18°18′.
+func Degrees(x float64) string { return degrees(x) }
 
 // degrees cuts to the whole minute, so a planet never shows as 30°00′.
 func degrees(x float64) string {

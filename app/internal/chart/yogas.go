@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"aetoxastro/internal/model"
 )
@@ -47,8 +48,14 @@ func findYogas(lagnaSign int, p []model.Placement) []model.Yoga {
 	return w.yogas
 }
 
-func (w *wheel) add(name string, good bool, house int, desc string, bodies ...model.Body) {
-	w.yogas = append(w.yogas, model.Yoga{Name: name, Bodies: bodies, House: house, Good: good, Description: desc})
+func (w *wheel) add(y model.Yoga) {
+	if y.Lords == nil {
+		y.Lords = []int{}
+	}
+	if y.With == nil {
+		y.With = []model.Body{}
+	}
+	w.yogas = append(w.yogas, y)
 }
 
 func (w *wheel) lord(house int) model.Body { return signLords[mod12(w.lagna+house-2)] }
@@ -60,6 +67,46 @@ func isKendra(house int) bool   { return house == 1 || house == 4 || house == 7 
 func isTrikona(house int) bool  { return house == 1 || house == 5 || house == 9 }
 func isDusthana(house int) bool { return house == 6 || house == 8 || house == 12 }
 func isUpachaya(house int) bool { return house == 3 || house == 6 || house == 10 || house == 11 }
+
+// The words of the reasons. A house is named with its number, because the rules
+// count and the tables name.
+func inHouse(h int) string { return fmt.Sprintf("เรือน%s (%d)", HouseName(h), h) }
+
+func stands(b model.Body, h int) string { return BodyName(b) + "อยู่" + inHouse(h) }
+
+func (w *wheel) lagnaIn() string {
+	return "ลัคนาอยู่ราศี" + SignName(w.lagna)
+}
+
+func numbers(n []int) string { return strings.Trim(fmt.Sprint(n), "[]") }
+
+func names(bodies []model.Body) string {
+	out := make([]string, len(bodies))
+	for i, b := range bodies {
+		out[i] = BodyName(b)
+	}
+	return strings.Join(out, " ")
+}
+
+// rulerOf says which houses b is the lord of, "เรือนปัตนิ (7) และเรือนกัมมะ (10)".
+func rulerOf(b model.Body, houses []int) string {
+	out := make([]string, len(houses))
+	for i, h := range houses {
+		out[i] = inHouse(h)
+	}
+	return BodyName(b) + "เป็นเจ้า" + strings.Join(out, " และ")
+}
+
+// ruled lists the houses of one kind that have b as their lord.
+func (w *wheel) ruled(b model.Body, kind func(int) bool) []int {
+	var out []int
+	for h := 1; h <= 12; h++ {
+		if kind(h) && w.lord(h) == b {
+			out = append(out, h)
+		}
+	}
+	return out
+}
 
 var tanuReadings = [12]string{
 	"มีความเชื่อมั่นในตัวเองสูง พึ่งพาตัวเองได้ดี",
@@ -81,13 +128,19 @@ var tanuReadings = [12]string{
 func (w *wheel) tanuLord() {
 	b := w.lord(1)
 	h := w.house[b]
-	w.add("ตนุลัคน์สถิต"+HouseName(h), !isDusthana(h), h, tanuReadings[h-1], b)
+	w.add(model.Yoga{
+		Name: "ตนุลัคน์สถิต" + HouseName(h), Bodies: []model.Body{b}, House: h, Good: !isDusthana(h), Thai: true,
+		Description: tanuReadings[h-1], Effect: tanuReadings[h-1],
+		Reasons: []string{w.lagnaIn() + " เจ้าเรือนคือ" + BodyName(b), stands(b, h)},
+		Lords:   []int{1}, With: []model.Body{model.Lagna},
+	})
 }
 
 // The four sign classes used by องค์เกณฑ์ and อุดมเกณฑ์. Sources agree on them:
 // sanook.com/horoscope/86661, astroneemo.net zodiac-15, vrdee.com and
 // punnapron2013.blogspot.com.
 type signClass struct {
+	name       string
 	ongName    string
 	signs      []int
 	ongHouse   int
@@ -98,22 +151,22 @@ type signClass struct {
 
 var signClasses = []signClass{
 	{
-		"นระเกณฑ์", []int{3, 6, 7, 9, 11},
+		"นระ", "นระเกณฑ์", []int{3, 6, 7, 9, 11},
 		1, []model.Body{model.Sun, model.Jupiter, model.Saturn},
 		[]int{1, 3, 4, 7, 11}, []model.Body{model.Mercury, model.Jupiter, model.Venus},
 	},
 	{
-		"อัมพุเกณฑ์", []int{4, 10, 12},
+		"อัมพุ", "อัมพุเกณฑ์", []int{4, 10, 12},
 		4, []model.Body{model.Moon, model.Mercury, model.Jupiter, model.Venus},
 		[]int{4, 5, 9}, []model.Body{model.Mars, model.Jupiter, model.Saturn, model.Rahu},
 	},
 	{
-		"กีฏะเกณฑ์", []int{8},
+		"กีฏะ", "กีฏะเกณฑ์", []int{8},
 		7, []model.Body{model.Mars, model.Rahu},
 		[]int{3, 7, 9, 12}, []model.Body{model.Mars, model.Rahu},
 	},
 	{
-		"ปัสวะเกณฑ์", []int{1, 2, 5},
+		"ปัสวะ", "ปัสวะเกณฑ์", []int{1, 2, 5},
 		10, []model.Body{model.Sun, model.Moon, model.Mars, model.Jupiter},
 		[]int{6, 10}, []model.Body{model.Sun, model.Moon, model.Mars, model.Venus},
 	},
@@ -124,11 +177,27 @@ func (w *wheel) class() signClass {
 	return signClasses[i]
 }
 
+// kane adds one body of องค์เกณฑ์ or อุดมเกณฑ์. bodies and houses are the row of
+// the table that it was found in.
+func (w *wheel) kane(name string, b model.Body, desc, effect string, bodies []model.Body, houses []int) {
+	h, c := w.house[b], w.class().name
+	w.add(model.Yoga{
+		Name: name, Bodies: []model.Body{b}, House: h, Good: true, Thai: true, Description: desc, Effect: effect,
+		Reasons: []string{
+			w.lagnaIn() + " จัดเป็น" + c,
+			fmt.Sprintf("%sใช้ %s เมื่ออยู่เรือน %s", c, names(bodies), numbers(houses)),
+			stands(b, h),
+		},
+		With: []model.Body{model.Lagna},
+	})
+}
+
 func (w *wheel) ongKane() {
 	c := w.class()
 	for _, b := range c.ongBodies {
 		if h := w.house[b]; h == c.ongHouse {
-			w.add(c.ongName, true, h, fmt.Sprintf("%sเป็นองค์เกณฑ์ในภพ%s ส่งเสริมยศ เกียรติ และความก้าวหน้า", BodyName(b), HouseName(h)), b)
+			const effect = "ส่งเสริมยศ เกียรติ และความก้าวหน้า"
+			w.kane(c.ongName, b, fmt.Sprintf("%sเป็นองค์เกณฑ์ในภพ%s %s", BodyName(b), HouseName(h), effect), effect, c.ongBodies, []int{c.ongHouse})
 		}
 	}
 }
@@ -137,7 +206,8 @@ func (w *wheel) udomKane() {
 	c := w.class()
 	for _, b := range c.udomBodies {
 		if h := w.house[b]; slices.Contains(c.udomHouses, h) {
-			w.add("อุดมเกณฑ์", true, h, fmt.Sprintf("%sเป็นอุดมเกณฑ์ในภพ%s ส่งเสริมความอุดมสมบูรณ์", BodyName(b), HouseName(h)), b)
+			const effect = "ส่งเสริมความอุดมสมบูรณ์"
+			w.kane("อุดมเกณฑ์", b, fmt.Sprintf("%sเป็นอุดมเกณฑ์ในภพ%s %s", BodyName(b), HouseName(h), effect), effect, c.udomBodies, c.udomHouses)
 		}
 	}
 }
@@ -153,8 +223,23 @@ func (w *wheel) mahapurusha() {
 		{model.Venus, "มาลวยโยค"}, {model.Saturn, "ศศโยค"},
 	} {
 		h, s := w.house[r.b], w.sign[r.b]
-		if isKendra(h) && (rules(r.b, s) || isExalted(r.b, s)) {
-			w.add(r.name, true, h, fmt.Sprintf("ปัญจมหาบุรุษโยค: %sเป็นเกษตรหรืออุจจ์ในภพ%s", BodyName(r.b), HouseName(h)), r.b)
+		var held []string
+		if rules(r.b, s) {
+			held = append(held, "เกษตร")
+		}
+		if isExalted(r.b, s) {
+			held = append(held, "อุจจ์")
+		}
+		if isKendra(h) && len(held) > 0 {
+			w.add(model.Yoga{
+				Name: r.name, Bodies: []model.Body{r.b}, House: h, Good: true,
+				Description: fmt.Sprintf("ปัญจมหาบุรุษโยค: %sเป็นเกษตรหรืออุจจ์ในภพ%s", BodyName(r.b), HouseName(h)),
+				Effect:      "ปัญจมหาบุรุษโยคของ" + BodyName(r.b),
+				Reasons: []string{
+					fmt.Sprintf("%sเป็น%sในราศี%s", BodyName(r.b), strings.Join(held, "และ"), SignName(s)),
+					stands(r.b, h) + " ซึ่งเป็นเรือนเกณฑ์ 1 4 7 10",
+				},
+			})
 		}
 	}
 }
@@ -173,14 +258,30 @@ func (w *wheel) raja() {
 				continue
 			}
 			ha, hb := w.house[a], w.house[b]
+			y := model.Yoga{
+				Name: "ราชาโยค", Bodies: []model.Body{a, b}, House: ha, Good: true,
+				Description: fmt.Sprintf("%s เจ้าเรือนตรีโกณ สัมพันธ์กับ%s เจ้าเรือนเกณฑ์", BodyName(a), BodyName(b)),
+				Effect:      "เจ้าเรือนตรีโกณสัมพันธ์กับเจ้าเรือนเกณฑ์",
+			}
+			ts, ks := []int{t}, []int{k}
+			var last string
 			switch {
 			case a == b:
-				w.add("ราชาโยค", true, ha, fmt.Sprintf("%s เป็นทั้งเจ้าเรือนตรีโกณ%sและเจ้าเรือนเกณฑ์%s", BodyName(a), HouseName(t), HouseName(k)), a)
-			case ha == hb || (ha == k && hb == t):
-				w.add("ราชาโยค", true, ha, fmt.Sprintf("%s เจ้าเรือนตรีโกณ สัมพันธ์กับ%s เจ้าเรือนเกณฑ์", BodyName(a), BodyName(b)), a, b)
+				y.Bodies = []model.Body{a}
+				y.Description = fmt.Sprintf("%s เป็นทั้งเจ้าเรือนตรีโกณ%sและเจ้าเรือนเกณฑ์%s", BodyName(a), HouseName(t), HouseName(k))
+				last = "ดาวดวงเดียวเป็นทั้งสองฝ่าย และ" + stands(a, ha)
+			case ha == hb:
+				// Every house counts here, not only the pair that was met first.
+				ts, ks = w.ruled(a, isTrikona), w.ruled(b, isKendra)
+				last = "ทั้งสองดวงอยู่ร่วมกันใน" + inHouse(ha)
+			case ha == k && hb == t:
+				last = "ทั้งสองดวงสลับเรือนกัน"
 			default:
 				continue
 			}
+			y.Reasons = []string{rulerOf(a, ts) + " ฝ่ายตรีโกณ", rulerOf(b, ks) + " ฝ่ายเกณฑ์", last}
+			y.Lords = append(ts, ks...)
+			w.add(y)
 			seen[pair{a, b}] = true
 		}
 	}
@@ -194,7 +295,17 @@ func (w *wheel) dhana() {
 		return
 	}
 	if ha, hb := w.house[a], w.house[b]; ha == hb || (ha == 11 && hb == 2) {
-		w.add("ธนะโยค", true, ha, "เจ้าเรือนกดุมภะสัมพันธ์กับเจ้าเรือนลาภะ ส่งเสริมรายได้และการสะสมทรัพย์", a, b)
+		last := "ทั้งสองดวงสลับเรือนกัน"
+		if ha == hb {
+			last = "ทั้งสองดวงอยู่ร่วมกันใน" + inHouse(ha)
+		}
+		const effect = "ส่งเสริมรายได้และการสะสมทรัพย์"
+		w.add(model.Yoga{
+			Name: "ธนะโยค", Bodies: []model.Body{a, b}, House: ha, Good: true,
+			Description: "เจ้าเรือนกดุมภะสัมพันธ์กับเจ้าเรือนลาภะ " + effect, Effect: effect,
+			Reasons: []string{rulerOf(a, []int{2}), rulerOf(b, []int{11}), last},
+			Lords:   []int{2, 11},
+		})
 	}
 }
 
@@ -209,8 +320,18 @@ func (w *wheel) exchange() {
 				continue
 			}
 			good := !isDusthana(h1) && !isDusthana(h2)
-			w.add("เกษตรสลับเรือน", good, h1, fmt.Sprintf("%sกับ%sสลับเรือนกันระหว่างภพ%sและภพ%s",
-				BodyName(a), BodyName(b), HouseName(h1), HouseName(h2)), a, b)
+			reasons := []string{
+				rulerOf(a, []int{h1}) + " ไปอยู่" + inHouse(h2),
+				rulerOf(b, []int{h2}) + " ไปอยู่" + inHouse(h1),
+			}
+			if !good {
+				reasons = append(reasons, "มีเรือน 6 8 หรือ 12 เกี่ยวข้อง จึงควรระวัง")
+			}
+			w.add(model.Yoga{
+				Name: "เกษตรสลับเรือน", Bodies: []model.Body{a, b}, House: h1, Good: good,
+				Description: fmt.Sprintf("%sกับ%sสลับเรือนกันระหว่างภพ%sและภพ%s", BodyName(a), BodyName(b), HouseName(h1), HouseName(h2)),
+				Effect:      "เจ้าเรือนสองเรือนสลับที่กัน", Reasons: reasons, Lords: []int{h1, h2},
+			})
 		}
 	}
 }
@@ -221,7 +342,13 @@ func (w *wheel) viparita() {
 	for _, h := range []int{6, 8, 12} {
 		b := w.lord(h)
 		if at := w.house[b]; isDusthana(at) {
-			w.add("วิปรีตราชาโยค", true, at, fmt.Sprintf("%s เจ้าเรือน%s สถิตภพ%s ร้ายกลายเป็นดี", BodyName(b), HouseName(h), HouseName(at)), b)
+			const effect = "ร้ายกลายเป็นดี"
+			w.add(model.Yoga{
+				Name: "วิปรีตราชาโยค", Bodies: []model.Body{b}, House: at, Good: true,
+				Description: fmt.Sprintf("%s เจ้าเรือน%s สถิตภพ%s %s", BodyName(b), HouseName(h), HouseName(at), effect), Effect: effect,
+				Reasons: []string{rulerOf(b, []int{h}) + " ซึ่งเป็นเรือนร้าย 6 8 12", stands(b, at) + " ซึ่งเป็นเรือนร้ายเช่นกัน"},
+				Lords:   []int{h},
+			})
 		}
 	}
 }
@@ -230,30 +357,77 @@ func (w *wheel) viparita() {
 // are both in a kendra from the lagna or the Moon (Phaladeepika ch. 7). It is an
 // Indian rule, so it covers the seven planets and not Rahu.
 func (w *wheel) neechaBhanga() {
-	strong := func(b model.Body) bool { return isKendra(w.house[b]) || isKendra(w.from(model.Moon, b)) }
+	// from is the body that b stands in a kendra of, "" when there is none.
+	from := func(b model.Body) model.Body {
+		switch {
+		case isKendra(w.house[b]):
+			return model.Lagna
+		case isKendra(w.from(model.Moon, b)):
+			return model.Moon
+		}
+		return ""
+	}
+	reason := func(b model.Body, what string) string {
+		ref, n := from(b), w.house[b]
+		if ref == model.Moon {
+			n = w.from(model.Moon, b)
+		}
+		return fmt.Sprintf("%s เจ้าเรือน%s อยู่ที่ %d จาก%s เข้าเกณฑ์ 1 4 7 10", BodyName(b), what, n, BodyName(ref))
+	}
 	for _, b := range model.Planets[:7] {
 		s := w.sign[b]
 		if !isDebilitated(b, s) {
 			continue
 		}
 		dispositor, ujLord := signLords[s-1], signLords[opposite(s)-1]
-		if strong(dispositor) && strong(ujLord) {
-			w.add("นิจภังคราชาโยค", true, w.house[b], fmt.Sprintf("%sเป็นนิจ แต่เจ้าเรือนนิจและเจ้าเรือนอุจจ์อยู่ในเกณฑ์จากลัคนาหรือจันทร์ จึงพ้นนิจ", BodyName(b)), b)
+		if from(dispositor) == "" || from(ujLord) == "" {
+			continue
 		}
+		with := []model.Body{}
+		for _, x := range []model.Body{dispositor, ujLord, from(dispositor), from(ujLord)} {
+			if x != b && !slices.Contains(with, x) {
+				with = append(with, x)
+			}
+		}
+		w.add(model.Yoga{
+			Name: "นิจภังคราชาโยค", Bodies: []model.Body{b}, House: w.house[b], Good: true,
+			Description: fmt.Sprintf("%sเป็นนิจ แต่เจ้าเรือนนิจและเจ้าเรือนอุจจ์อยู่ในเกณฑ์จากลัคนาหรือจันทร์ จึงพ้นนิจ", BodyName(b)),
+			Effect:      "ดาวนิจที่พ้นนิจ",
+			Reasons: []string{
+				fmt.Sprintf("%sเป็นนิจในราศี%s", BodyName(b), SignName(s)),
+				reason(dispositor, "นิจ"), reason(ujLord, "อุจจ์"),
+			},
+			With: with,
+		})
 	}
+}
+
+func countFrom(b model.Body) string {
+	return "นับราศีที่" + BodyName(b) + "อยู่เป็น 1"
 }
 
 // gajaKesari: Jupiter in a kendra from the Moon.
 func (w *wheel) gajaKesari() {
 	if isKendra(w.from(model.Moon, model.Jupiter)) {
-		w.add("คชเกสรีโยค", true, w.house[model.Jupiter], "พฤหัสบดีอยู่ในเกณฑ์จากจันทร์ ส่งเสริมสติปัญญาและชื่อเสียง", model.Moon, model.Jupiter)
+		const effect = "ส่งเสริมสติปัญญาและชื่อเสียง"
+		w.add(model.Yoga{
+			Name: "คชเกสรีโยค", Bodies: []model.Body{model.Moon, model.Jupiter}, House: w.house[model.Jupiter], Good: true,
+			Description: "พฤหัสบดีอยู่ในเกณฑ์จากจันทร์ " + effect, Effect: effect,
+			Reasons: []string{countFrom(model.Moon), fmt.Sprintf("พฤหัสบดีอยู่ที่ %d จากจันทร์ เข้าเกณฑ์ 1 4 7 10", w.from(model.Moon, model.Jupiter))},
+		})
 	}
 }
 
 // chandraMangala: the Moon and Mars together.
 func (w *wheel) chandraMangala() {
 	if w.from(model.Moon, model.Mars) == 1 {
-		w.add("จันทรมังคลโยค", true, w.house[model.Moon], "จันทร์กุมอังคาร ส่งเสริมการเงินและแรงผลักดัน", model.Moon, model.Mars)
+		const effect = "ส่งเสริมการเงินและแรงผลักดัน"
+		h := w.house[model.Moon]
+		w.add(model.Yoga{
+			Name: "จันทรมังคลโยค", Bodies: []model.Body{model.Moon, model.Mars}, House: h, Good: true,
+			Description: "จันทร์กุมอังคาร " + effect, Effect: effect,
+			Reasons: []string{"จันทร์และอังคารอยู่ร่วมกันใน" + inHouse(h)},
+		})
 	}
 }
 
@@ -264,7 +438,13 @@ var benefics = []model.Body{model.Mercury, model.Jupiter, model.Venus}
 func (w *wheel) adhi() {
 	for _, b := range benefics {
 		if h := w.from(model.Moon, b); h >= 6 && h <= 8 {
-			w.add("อธิโยค", true, w.house[b], fmt.Sprintf("%sอยู่ที่ %d จากจันทร์ ส่งเสริมตำแหน่งและผู้สนับสนุน", BodyName(b), h), b)
+			const effect = "ส่งเสริมตำแหน่งและผู้สนับสนุน"
+			at := fmt.Sprintf("%sอยู่ที่ %d จากจันทร์ ", BodyName(b), h)
+			w.add(model.Yoga{
+				Name: "อธิโยค", Bodies: []model.Body{b}, House: w.house[b], Good: true, Description: at + effect, Effect: effect,
+				Reasons: []string{"ใช้ " + names(benefics) + " ดวงใดดวงหนึ่ง", countFrom(model.Moon), at + "เข้าเกณฑ์ 6 7 8"},
+				With:    []model.Body{model.Moon},
+			})
 		}
 	}
 }
@@ -274,7 +454,12 @@ func (w *wheel) adhi() {
 func (w *wheel) vasumati() {
 	for _, b := range benefics {
 		if h := w.house[b]; isUpachaya(h) {
-			w.add("วสุมาติโยค", true, h, fmt.Sprintf("%sอยู่ในภพอุปจัย ส่งเสริมฐานะ", BodyName(b)), b)
+			const effect = "ส่งเสริมฐานะ"
+			w.add(model.Yoga{
+				Name: "วสุมาติโยค", Bodies: []model.Body{b}, House: h, Good: true,
+				Description: BodyName(b) + "อยู่ในภพอุปจัย " + effect, Effect: effect,
+				Reasons: []string{"ใช้ " + names(benefics) + " ดวงใดดวงหนึ่ง", stands(b, h) + " ซึ่งเป็นเรือนอุปจัย 3 6 10 11"},
+			})
 		}
 	}
 }
@@ -283,12 +468,22 @@ func (w *wheel) vasumati() {
 // 12th from the Moon, nor in a kendra from it. The Sun and the nodes do not
 // count (BPHS ch. 37; Phaladeepika ch. 6 for the cancelling kendra).
 func (w *wheel) kemadruma() {
-	for _, b := range []model.Body{model.Mars, model.Mercury, model.Jupiter, model.Venus, model.Saturn} {
+	company := []model.Body{model.Mars, model.Mercury, model.Jupiter, model.Venus, model.Saturn}
+	for _, b := range company {
 		if h := w.from(model.Moon, b); h == 2 || h == 12 || isKendra(h) {
 			return
 		}
 	}
-	w.add("เกมทรุมโยค", false, w.house[model.Moon], "จันทร์โดดเดี่ยว ไม่มีดาวขนาบหรืออยู่ในเกณฑ์จากจันทร์ ควรดูแลจิตใจ", model.Moon)
+	w.add(model.Yoga{
+		Name: "เกมทรุมโยค", Bodies: []model.Body{model.Moon}, House: w.house[model.Moon],
+		Description: "จันทร์โดดเดี่ยว ไม่มีดาวขนาบหรืออยู่ในเกณฑ์จากจันทร์ ควรดูแลจิตใจ",
+		Effect:      "จันทร์โดดเดี่ยว ควรดูแลจิตใจ",
+		Reasons: []string{
+			"ดูจาก " + names(company),
+			"ไม่มีดวงใดอยู่ที่ 2 หรือ 12 จากจันทร์",
+			"ไม่มีดวงใดอยู่ที่ 1 4 7 10 จากจันทร์",
+		},
+	})
 }
 
 // pintubat (พินทุบาทว์): fixed houses from the lagna taken from two Thai verses,
@@ -305,10 +500,22 @@ func (w *wheel) pintubat() {
 		{model.Saturn, 7}, {model.Rahu, 7}, {model.Mars, 8}, {model.Rahu, 8},
 	} {
 		if w.house[r.b] == r.house {
-			w.add(name, false, r.house, fmt.Sprintf("%sสถิตภพ%s ควรระวังเรื่องของภพนี้ บางตำราให้ผลเฉพาะเมื่อตรงกับดาววันเกิด", BodyName(r.b), HouseName(r.house)), r.b)
+			const note = "บางตำราให้ผลเฉพาะเมื่อตรงกับดาววันเกิด"
+			w.add(model.Yoga{
+				Name: name, Bodies: []model.Body{r.b}, House: r.house, Thai: true,
+				Description: fmt.Sprintf("%sสถิตภพ%s ควรระวังเรื่องของภพนี้ %s", BodyName(r.b), HouseName(r.house), note),
+				Effect:      "ควรระวังเรื่องของเรือนที่ดาวอยู่",
+				Reasons:     []string{stands(r.b, r.house), "กลอนพินทุบาทว์ให้ระวัง" + BodyName(r.b) + "ในเรือนนี้"},
+				Note:        note, With: []model.Body{model.Lagna},
+			})
 		}
 	}
 	if w.from(model.Rahu, model.Moon) == 11 {
-		w.add(name, false, w.house[model.Moon], "จันทร์เป็น 11 แก่ราหู ควรระวังเรื่องเงินและการถูกเอาเปรียบ", model.Moon, model.Rahu)
+		const effect = "ควรระวังเรื่องเงินและการถูกเอาเปรียบ"
+		w.add(model.Yoga{
+			Name: name, Bodies: []model.Body{model.Moon, model.Rahu}, House: w.house[model.Moon], Thai: true,
+			Description: "จันทร์เป็น 11 แก่ราหู " + effect, Effect: effect,
+			Reasons: []string{countFrom(model.Rahu), "จันทร์อยู่ที่ 11 จากราหู"},
+		})
 	}
 }

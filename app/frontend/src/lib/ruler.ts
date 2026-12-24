@@ -8,7 +8,8 @@ const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** Pixels for each day. */
 const SIZE: Record<Unit, number> = { day: 480, month: 17, year: 1.5 }
-const BASE = 40
+/** Where the ticks stand. Above them are two rows of numerals, under them the dates. */
+const BASE = 52
 /** Bodies that would bury the others when a year is as wide as the window. */
 const FAST = ['Moon', 'Sun', 'Mercury', 'Venus']
 
@@ -90,7 +91,7 @@ export class Ruler {
     this.sky.release()
     const event = this.#hit(e)
     const ms = event ? Date.parse(event.time) : this.sky.t + ((e.offsetX - this.#width / 2) / this.#day.x) * DAY
-    this.sky.goTo(Math.round(ms / 60_000) * 60_000)
+    this.sky.goTo(ms)
   }
   #wheel = (e: WheelEvent) => {
     if (e.ctrlKey) return // the size of the page
@@ -105,7 +106,7 @@ export class Ruler {
     const x = (ms: number) => middle + ((ms - t) / DAY) * size
     const [from, to] = [t - (middle / size) * DAY, t + (middle / size) * DAY]
     const { ink, mute, line, edge } = this.#colour
-    c.clearRect(0, 0, width, 60)
+    c.clearRect(0, 0, width, this.canvas.clientHeight)
     c.textAlign = 'center'
     c.lineWidth = 1
     c.font = '500 12px Inter, "Noto Sans Thai"'
@@ -116,10 +117,12 @@ export class Ruler {
       c.lineTo(Math.round(at) + 0.5, BASE)
       c.stroke()
     }
+    /** Fades out at both ends. */
+    const fade = (at: number) => { c.globalAlpha = Math.max(0, Math.min(1, Math.min(at, width - at) / 50)) }
     const label = (text: string | number, at: number, strong = false) => {
-      c.globalAlpha = Math.max(0, Math.min(1, Math.min(at, width - at) / 50)) // fades out at both ends
+      fade(at)
       c.fillStyle = strong ? ink : mute
-      c.fillText(String(text), at, 54)
+      c.fillText(String(text), at, BASE + 15)
       c.globalAlpha = 1
     }
 
@@ -157,13 +160,16 @@ export class Ruler {
     for (const e of this.sky.events(from, to)) {
       if (unit === 'year' ? FAST.includes(e.body) : e.body === 'Moon' && !this.#moon) continue
       const at = x(Date.parse(e.time))
-      low = at - last < 17 && !low
+      const near = at - last < 17
+      const crossed = near && low // its line would run through the numeral below
+      low = near && !low
       last = at
-      const y = low ? 26 : 9.5
-      if (!low) {
+      const y = low ? 31 : 13.5
+      fade(at)
+      if (!low && !crossed) {
         c.strokeStyle = line
         c.beginPath()
-        c.moveTo(at, 18)
+        c.moveTo(at, 23)
         c.lineTo(at, BASE - 13)
         c.stroke()
       }
@@ -171,6 +177,7 @@ export class Ruler {
       c.fillText(this.names.numerals[e.body], at, y + 5.5)
       this.#hits.push({ x: at, y, event: e })
     }
+    c.globalAlpha = 1
 
     c.fillStyle = ink
     c.fillRect(middle - 1, 0, 2, BASE + 2)

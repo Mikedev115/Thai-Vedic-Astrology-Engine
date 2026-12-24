@@ -82,6 +82,10 @@ func (s *Source) Download(ctx context.Context, r *Release, dir string, progress 
 			return "", fail(readErr)
 		}
 	}
+	// A stopped request can end like a whole answer.
+	if err := context.Cause(timed); err != nil && done < r.Size {
+		return "", fail(err)
+	}
 	if done != r.Size || !bytes.Equal(sum.Sum(nil), r.sum[:]) {
 		return "", fmt.Errorf("%w: %d bytes with another checksum", ErrDamaged, done)
 	}

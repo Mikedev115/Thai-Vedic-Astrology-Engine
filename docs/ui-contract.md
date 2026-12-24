@@ -13,7 +13,8 @@ type ChartView struct {
 	Chart       model.Chart    `json:"chart"`
 	TanuSet     chart.TanuSet  `json:"tanuSet"`     // of D1
 	LifePeriods []taksa.Period `json:"lifePeriods"` // ทักษาเสวยอายุ, ages in years
-	Rows        []PlanetRow    `json:"rows"`        // the planet table, lagna first
+	Rows        []PlanetRow    `json:"rows"`        // the planet table of D1, lagna first
+	Divided     Divided        `json:"divided"`     // the same table for d3 and d9
 	Tables      Tables         `json:"tables"`      // every wheel as a table: d1, d3 and d9
 }
 
@@ -47,27 +48,29 @@ type PlanetRow struct { // one line of the table, ready to show
 	Name      string     `json:"name"`
 	Numeral   string     `json:"numeral"` // ๑..๙, ๐, ลั
 	Sign      string     `json:"sign"`
-	Degree    string     `json:"degree"` // 18°18′
+	Degree    string     `json:"degree"` // 18°18′; in d3 and d9 the stretched one, as on the dial
 	Drekkana  string     `json:"drekkana"`
 	Poison    string     `json:"poison"` // ตรียางค์พิษ: พิษนาค, พิษครุฑ, พิษสุนัข, or ""
+	PoisonWhy string     `json:"poisonWhy"` // which decanate it is, "" without Poison
 	Navamsa   string     `json:"navamsa"`
 	Nakshatra string     `json:"nakshatra"`
 	Rerk      string     `json:"rerk"`
 	Pada      int        `json:"pada"`
 	House     string     `json:"house"`
 	Lordships []string   `json:"lordships"`
-	Marks     []Mark     `json:"marks"` // dignities, พักร, ดับ, ตนุลัคน์, ตนุเศษ, เรือนเกณฑ์
+	Marks     []Mark     `json:"marks"` // dignities, พักร, ดับ, ตนุลัคน์, ตนุเศษ (d1 only), เรือนเกณฑ์
 }
 
 type Mark struct {
 	Text string `json:"text"`
 	Tone string `json:"tone"` // strong, weak or plain
+	Why  string `json:"why"`  // the rule that gave it, only in PlanetRow.Marks; left out elsewhere
 }
 
 type CompareView struct {
 	A       ChartView        `json:"a"`
 	B       ChartView        `json:"b"`
-	Score   chart.Ashtakoota `json:"score"`
+	Rules   []chart.Rule     `json:"rules"`
 	Aspects []model.Aspect   `json:"aspects"`
 }
 
@@ -133,10 +136,11 @@ type ZoneOffset struct { // in time order, the first one starts a day before the
 | --- | --- |
 | `Names() Names` | Thai names, read once at start |
 | `Read(b BirthData) ChartView` | calculates one chart; saves nothing |
-| `Compare(a, b BirthData) CompareView` | compatibility, a is the groom |
+| `Compare(a, b BirthData) CompareView` | compatibility of two people |
 | `TransitAt(natal BirthData, at time) scan.Transit` | sky of one moment on the natal houses |
 | `SkyAt(at time) scan.Transit` | sky of one moment without a chart: `lagnaSign` and every `house` are 0, no lordships, no aspects |
 | `SkyPath(from time, minutes, count int) [][]float64` | longitudes at `count` moments (1000 at most), `minutes` apart, in the order of `model.Planets`; the UI moves the planets along them. Outside the years of the engine it repeats the nearest moment |
+| `SkyPaces(from time, count int) [][]string` | for `count` days in a row (1000 at most) how each planet moves by Suriyayat, in the order of `model.Planets`: `usual`, `back` (พักร), `slow` (มนท์) or `fast` (เสริด) |
 | `SkyEvents(from, to time) []model.TransitEvent` | every event of up to two years without a chart, for the timeline. It works beside `Scan` and emits nothing |
 | `Scan(req ScanRequest) ScanResult` | transit scanner; emits `scan:progress` (0 to 1). An empty `natal` reads the sky as `SkyAt` does |
 | `CancelScan()` | stops the running scan; `Scan` then rejects with the text `ยกเลิกแล้ว` |
@@ -153,6 +157,7 @@ type ZoneOffset struct { // in time order, the first one starts a day before the
 | `Places(query string) []Place` | offline Thai places, best match first, at most 20 |
 | `PlacesOnline(query string) []Place` | only when the user presses search online |
 | `ExportOptions() ExportOptions` | the default options |
+| `ExportPreview(req ExportRequest) string` | what `Export` would write, without a file: the HTML page a PDF is printed from, or the text of another format |
 | `Export(req ExportRequest) ExportResult` | asks where to save, then writes the file |
 | `CancelExport()` | stops the running export; `Export` then rejects with the text `ยกเลิกการส่งออกแล้ว` and an existing file stays as it was |
 | `OpenFile(path string)`, `ShowInFolder(path string)` | only for files exported in this session |

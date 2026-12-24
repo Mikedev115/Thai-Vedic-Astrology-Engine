@@ -1,5 +1,5 @@
-// Package export turns finished charts into files: PDF, Markdown, JSON and, for
-// the scanner, ICS. It calculates no positions itself.
+// Package export turns finished charts into files: PDF, Markdown, plain text,
+// JSON and, for the scanner, ICS. It calculates no positions itself.
 //
 // Every report builds one neutral document (document.go) that both the HTML and
 // the Markdown are written from, so the two can never say different things. The
@@ -25,7 +25,7 @@ const (
 	SectionBasicInfo   Section = "basicInfo"
 	SectionWheels      Section = "wheels"
 	SectionPlanetTable Section = "planetTable"
-	SectionScore       Section = "score" // compatibility only
+	SectionRules       Section = "rules" // compatibility only
 	SectionYogas       Section = "yogas"
 	SectionAspects     Section = "aspects"
 	SectionDasha       Section = "dasha"
@@ -34,7 +34,7 @@ const (
 
 // Sections lists every section in the order it is printed.
 var Sections = []Section{
-	SectionBasicInfo, SectionWheels, SectionPlanetTable, SectionScore,
+	SectionBasicInfo, SectionWheels, SectionPlanetTable, SectionRules,
 	SectionYogas, SectionAspects, SectionDasha, SectionTaksa,
 }
 
@@ -106,11 +106,10 @@ type Natal struct {
 	Options Options
 }
 
-// Compatibility is the report of two birth charts. By tradition A is the groom
-// and B the bride, which only matters for the varna part of the score.
+// Compatibility is the report of two birth charts.
 type Compatibility struct {
 	A, B    model.Chart
-	Score   chart.Ashtakoota
+	Rules   []chart.Rule
 	Aspects []model.Aspect // A of each aspect belongs to chart A, B to chart B
 	Options Options
 }
@@ -118,15 +117,15 @@ type Compatibility struct {
 // SynastryOrb is the orb in degrees between two birth charts, as in the old app.
 const SynastryOrb = 5.0
 
-// NewCompatibility scores two charts and finds the aspects between their
+// NewCompatibility checks the Thai rules on two charts and finds the aspects between their
 // planets. The lagnas are left out, as in the old app.
 func NewCompatibility(a, b model.Chart, o Options) (Compatibility, error) {
-	score, err := chart.Compatibility(a, b)
+	rules, err := chart.Compatibility(a, b)
 	if err != nil {
 		return Compatibility{}, badInput(err)
 	}
 	return Compatibility{
-		A: a, B: b, Score: score, Options: o,
+		A: a, B: b, Rules: rules, Options: o,
 		Aspects: chart.CrossAspects(planetsOnly(a.D1.Placements), planetsOnly(b.D1.Placements), SynastryOrb),
 	}, nil
 }
@@ -174,6 +173,7 @@ type Format string
 const (
 	FormatPDF      Format = "pdf"
 	FormatMarkdown Format = "md"
+	FormatText     Format = "txt" // for the command line
 	FormatJSON     Format = "json"
 	FormatICS      Format = "ics" // Scan only
 )
@@ -226,6 +226,8 @@ func (e Exporter) Bytes(ctx context.Context, r Report, f Format) ([]byte, error)
 		return e.pdf(ctx, r)
 	case FormatMarkdown:
 		return Markdown(r)
+	case FormatText:
+		return Text(r)
 	case FormatJSON:
 		return JSON(r)
 	case FormatICS:

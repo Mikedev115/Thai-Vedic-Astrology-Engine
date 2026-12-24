@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -72,7 +73,7 @@ func with(a asset, key string, value any) asset {
 
 func TestParse(t *testing.T) {
 	good := program([]byte("program"))
-	r, err := parse(answer("v2.1.0", nil, with(good, "name", "AetoxAstro.exe.sha256"), good))
+	r, err := parse(answer("v2.1.0", nil, with(good, "name", "AetoxAstro.exe.sha256"), good), assetName)
 	if err != nil || r == nil || !r.Installable() || r.Size != 7 || r.sum != sha256.Sum256([]byte("program")) || r.Version != (Version{2, 1, 0}) {
 		t.Fatalf("%+v, %v", r, err)
 	}
@@ -83,7 +84,7 @@ func TestParse(t *testing.T) {
 		"no size": with(good, "size", 0), "negative size": with(good, "size", -1), "huge": with(good, "size", int64(maxFile)+1),
 		"no address": with(good, "browser_download_url", ""),
 	} {
-		r, err := parse(answer("v2.1.0", nil, a))
+		r, err := parse(answer("v2.1.0", nil, a), assetName)
 		if err != nil || r == nil || r.Installable() || r.Size != 0 {
 			t.Errorf("%s: %+v, %v", name, r, err)
 		}
@@ -93,20 +94,20 @@ func TestParse(t *testing.T) {
 		"prerelease": answer("v2.1.0", func(m map[string]any) { m["prerelease"] = true }, good),
 		"no number":  answer("nightly", nil, good), "no tag": []byte(`{}`),
 	} {
-		if r, err := parse(data); r != nil || err != nil {
+		if r, err := parse(data, assetName); r != nil || err != nil {
 			t.Errorf("%s: %+v, %v", name, r, err)
 		}
 	}
 	for _, data := range []string{"", "<html>", "[]", `{"tag_name":5}`, `{"assets":[{"size":"x"}]}`} {
-		if _, err := parse([]byte(data)); !errors.Is(err, ErrService) {
+		if _, err := parse([]byte(data), assetName); !errors.Is(err, ErrService) {
 			t.Errorf("%q: %v", data, err)
 		}
 	}
-	r, _ = parse(answer("v2.1.0", func(m map[string]any) { m["body"] = "\r\n## ใหม่\r\n<b>x</b>\x00\x1b[31m\u202e\tก\r\n" }))
+	r, _ = parse(answer("v2.1.0", func(m map[string]any) { m["body"] = "\r\n## ใหม่\r\n<b>x</b>\x00\x1b[31m\u202e\tก\r\n" }), assetName)
 	if r.Notes != "## ใหม่\n<b>x</b>[31m\tก" {
 		t.Errorf("notes %q", r.Notes)
 	}
-	r, _ = parse(answer("v2.1.0", func(m map[string]any) { m["body"] = strings.Repeat("ก", maxNotes*2) }))
+	r, _ = parse(answer("v2.1.0", func(m map[string]any) { m["body"] = strings.Repeat("ก", maxNotes*2) }), assetName)
 	if n := len([]rune(r.Notes)); n != maxNotes+1 {
 		t.Errorf("%d characters of notes", n)
 	}
@@ -294,6 +295,49 @@ func TestCancelDownload(t *testing.T) {
 		t.Error(err)
 	}
 	empty(t, dir)
+}
+
+// quietEnd is a download that ends like a whole one when its request is stopped,
+// as a connection sometimes does.
+type quietEnd struct {
+	ctx  context.Context
+	data io.Reader
+}
+
+func (q quietEnd) RoundTrip(r *http.Request) (*http.Response, error) {
+	q.ctx = r.Context()
+	return &http.Response{StatusCode: http.StatusOK, ContentLength: -1, Body: io.NopCloser(q), Request: r}, nil
+}
+
+func (q quietEnd) Read(p []byte) (int, error) {
+	n, err := q.data.Read(p)
+	if err == io.EOF {
+		<-q.ctx.Done()
+	}
+	return n, err
+}
+
+func TestStoppedDownloadIsNotDamaged(t *testing.T) {
+	data := bytes.Repeat([]byte("x"), 300_000)
+	for want, stop := range map[error]bool{ErrTimeout: false, context.Canceled: true} {
+		s, srv := server(t, nil)
+		s.Transport, s.stall = quietEnd{data: bytes.NewReader(data[:100_000])}, 50*time.Millisecond
+		if stop {
+			s.stall = time.Minute
+		}
+		dir := t.TempDir()
+		ctx, cancel := context.WithCancel(t.Context())
+		path, err := s.Download(ctx, release(data, srv.URL), dir, func(p float64) {
+			if stop && p > 0 {
+				cancel()
+			}
+		})
+		cancel()
+		if !errors.Is(err, want) || errors.Is(err, ErrDamaged) || path != "" {
+			t.Errorf("%q, %v, want %v", path, err, want)
+		}
+		empty(t, dir)
+	}
 }
 
 // installed is a folder with a program and a downloaded one.

@@ -8,10 +8,15 @@
 // LibraryStatus), ?update=new or manual. window.mockLibrary and window.mockFailing change these later.
 import thailand from '../../../internal/places/thailand.tsv?raw'
 import data from '../fixtures/data.json'
+import { preview } from './mockpreview'
 import { CANCELLED, EXPORT_CANCELLED, type Api, type Progress } from './api'
+import { spotOf } from './path'
+import { speed, WORLDS, type World } from './space/astro'
+import { paceOf } from './space/pace'
 import { momentOf } from './time'
+import { PLANETS } from './types'
 import type {
-  Aspect, Ashtakoota, BirthData, ChartView, ExportOptions, LibraryStatus, NameCheck, Names, Place, ScanResult, Transit, UpdateInfo, ZoneOffset,
+  Aspect, BirthData, ChartView, ExportOptions, LibraryStatus, NameCheck, Names, Place, Rule, ScanResult, Transit, UpdateInfo, ZoneOffset,
 } from './types'
 
 const fixtures = data as unknown as {
@@ -19,7 +24,7 @@ const fixtures = data as unknown as {
   names: Names
   options: ExportOptions
   charts: Record<string, ChartView>
-  compares: Record<string, { score: Ashtakoota; aspects: Aspect[] }>
+  compares: Record<string, { rules: Rule[]; aspects: Aspect[] }>
   transits: Record<string, Transit[]>
   scans: Record<string, ScanResult>
   zones: Record<string, ZoneOffset[]>
@@ -103,10 +108,23 @@ function longitudes(ms: number): number[] {
     return (((p.longitude + ((way + 360 * Math.round((mean - way) / 360)) * (ms - from)) / (to - from)) % 360) + 360) % 360
   })
 }
+/** The nearest sky of the fixtures with its planets moved along the same path as SkyPath, as in Go. */
 function nearestSky(person: string, at: string): Transit {
   const t = Date.parse(at)
   const far = (x: Transit) => Math.abs(Date.parse(x.moment) - t)
-  return { ...[...fixtures.transits[person]].sort((x, y) => far(x) - far(y))[0], moment: at }
+  const near = [...fixtures.transits[person]].sort((x, y) => far(x) - far(y))[0]
+  if (!far(near)) return { ...near, moment: at }
+  const path = longitudes(t)
+  return {
+    ...near, moment: at,
+    placements: near.placements.map((p, k) => {
+      const { longitude, sign, degreeInSign } = spotOf(p.body, path[k])
+      return {
+        ...p, longitude, sign, degreeInSign, house: ((sign - near.lagnaSign + 12) % 12) + 1,
+        nakshatra: Math.floor((longitude * 3) / 40) + 1, pada: (Math.floor((longitude * 3) / 10) % 4) + 1,
+      }
+    }),
+  }
 }
 
 const listeners: Record<Progress, Set<(done: number) => void>> = { 'scan:progress': new Set(), 'update:progress': new Set() }
@@ -141,6 +159,9 @@ export const api: Api = {
     return { ...sky, lagnaSign: 0, aspects: [], placements: sky.placements.map((p) => ({ ...p, house: 0, lordships: [] })) }
   }),
   SkyPath: (from, minutes, count) => answer('SkyPath', () => Array.from({ length: count }, (_, i) => longitudes(Date.parse(from) + i * minutes * 60_000))),
+  /** The real sky stands in for Suriyayat. */
+  SkyPaces: (from, count) => answer('SkyPaces', () => Array.from({ length: count }, (_, i) => PLANETS.map((b) =>
+    WORLDS.includes(b as World) ? paceOf(b as World, speed(b as World, Date.parse(from) + i * 86_400_000)) : b === 'Rahu' || b === 'Ketu' ? 'back' : 'usual'))),
   SkyEvents: (from, to) => answer('SkyEvents', () => (fixtures.scans[1].events ?? []).filter((e) => e.time >= from && e.time <= to)
     .map((e) => ({ ...e, aspects: [], transit: { ...e.transit, house: 0, lordships: [] } }))),
   async Scan(req) {
@@ -198,6 +219,7 @@ export const api: Api = {
     { name: q.trim(), province: 'England, United Kingdom', lat: 51.5074, lon: -0.1278, timezone: 'Europe/London' },
   ]),
   ExportOptions: () => answer('ExportOptions', () => fixtures.options),
+  ExportPreview: async (req) => { await answer('ExportPreview', () => null); return preview(req) },
   async Export(req) {
     exportStopped = false
     for (let i = 0; i < 14; i++) {

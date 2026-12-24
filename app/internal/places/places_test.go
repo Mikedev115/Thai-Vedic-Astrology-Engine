@@ -130,3 +130,15 @@ func TestCountryZones(t *testing.T) {
 		}
 	}
 }
+
+// TestMatch: a place is only taken without asking when it is the only one meant.
+func TestMatch(t *testing.T) {
+	for query, want := range map[string]int{"ปัว": 1, "เชียงใหม่": 1, "ปัว น่าน": 1, "เฉลิมพระเกียรติ น่าน": 1, "เฉลิมพระเกียรติ": 5, "ไม่มีที่นี่": 0, "": 0} {
+		if got := Match(query); len(got) != want {
+			t.Errorf("%q: %d places, want %d: %v", query, len(got), want, got)
+		}
+	}
+	if got := Match("เมือง"); len(got) < 50 {
+		t.Errorf("เมือง: only %d places", len(got))
+	}
+}

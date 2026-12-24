@@ -12,6 +12,7 @@
   import { app } from '../lib/app.svelte'
   import type { Exportable } from '../lib/exporter.svelte'
   import Dialog from './Dialog.svelte'
+  import ExportPreview from './ExportPreview.svelte'
   import Problem from './Problem.svelte'
   import Segmented from './Segmented.svelte'
 
@@ -22,7 +23,7 @@
     natal: 'ส่งออกดวงกำเนิด', compare: 'ส่งออกดวงสมพงษ์', transit: 'ส่งออกดาวจร', scan: 'ส่งออกเหตุการณ์ดาวจร',
   }
   const sectionNames: Record<string, string> = {
-    basicInfo: 'ข้อมูลเกิด', wheels: 'จักรราศี', planetTable: 'ตำแหน่งดาว', score: 'คะแนนสมพงษ์',
+    basicInfo: 'ข้อมูลเกิด', wheels: 'จักรราศี', planetTable: 'ตำแหน่งดาว', rules: 'เกณฑ์สมพงศ์',
     yogas: 'โยค', aspects: 'มุมสัมพันธ์', dasha: 'มหาทศา', taksa: 'ทักษา',
   }
   const columnNames: Record<string, string> = {
@@ -32,18 +33,19 @@
   /** The sections each report has; see app/internal/export/reports.go. */
   const has: Record<Report, string[]> = {
     natal: ['basicInfo', 'wheels', 'planetTable', 'yogas', 'aspects', 'dasha', 'taksa'],
-    compare: ['basicInfo', 'wheels', 'score', 'planetTable', 'aspects'],
+    compare: ['basicInfo', 'wheels', 'rules', 'planetTable', 'aspects'],
     transit: ['basicInfo', 'wheels', 'planetTable', 'aspects', 'dasha', 'taksa'],
-    scan: ['basicInfo', 'wheels', 'planetTable'],
+    scan: ['basicInfo', 'wheels', 'planetTable', 'taksa'],
   }
   const report = $derived(what.report)
   const formats = $derived<{ value: Format; text: string }[]>([
     { value: 'pdf', text: 'PDF' }, { value: 'md', text: 'Markdown' }, { value: 'json', text: 'JSON' },
-    ...(report === 'scan' ? [{ value: 'ics' as Format, text: 'ปฏิทิน (ICS)' }] : []),
+    ...(report === 'scan' ? [{ value: 'ics' as Format, text: 'ICS' }] : []),
   ])
 
   let format = $state<Format>(untrack(() => (lastFormat === 'ics' && what.report !== 'scan' ? 'pdf' : lastFormat)))
   let options = $state<ExportOptions | null>(lastOptions ? { ...lastOptions } : null)
+  let part = $state('') // the section that was just switched on, for the preview to go to
   let optionsError = $state('')
   let opening = $state('') // why a file could not be opened
   let acting = false
@@ -66,15 +68,18 @@
   function choose(key: 'sections' | 'columns', value: string, on: boolean) {
     const rest = (options![key] ?? []).filter((v) => v !== value)
     options![key] = on ? [...rest, value] : rest
+    part = key === 'columns' ? 'planetTable' : on ? value : ''
   }
 
+  const request = $derived(options && { ...what, format, options: $state.snapshot(options) })
+
   async function run() {
-    if (job.busy || !options || empty) return // a double click exports once
+    if (job.busy || !request || empty) return // a double click exports once
     lastFormat = format
     lastOptions = $state.snapshot(options)
     opening = ''
-    const request = { ...what, format, options: $state.snapshot(options) }
-    await job.run(() => api.Export(request))
+    const sent = request
+    await job.run(() => api.Export(sent))
     await focus()
   }
 
@@ -117,11 +122,11 @@
   </fieldset>
 {/snippet}
 
-<Dialog title={titles[report]} locked={job.busy} onclose={() => app.exporter.close()}>
-  <div class="form">
+<Dialog title={titles[report]} wide locked={job.busy} onclose={() => app.exporter.close()}>
+  <div class="left">
     <div>
       <p class="part">รูปแบบไฟล์</p>
-      <Segmented label="รูปแบบไฟล์" options={formats} bind:value={format} disabled={job.busy} />
+      <Segmented label="รูปแบบไฟล์" options={formats} bind:value={format} disabled={job.busy} wide />
     </div>
     <Problem text={optionsError} retry={load} />
     {#if complete}
@@ -166,12 +171,17 @@
       </button>
     </div>
   </div>
+  <div class="right">{#if request}<ExportPreview {request} {part} />{/if}</div>
 </Dialog>
 
 <style>
-  .form { display: flex; flex-direction: column; gap: 16px; }
+  .left {
+    grid-area: 2 / 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; margin: 0 0 16px 16px; padding: 0 20px; overflow-y: auto;
+    border-radius: 0 0 20px 20px; background: var(--panel); scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .right { grid-area: 1 / 2 / 3; min-height: 0; }
   .part, legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
-  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 16px; }
+  .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer; }
   .checks input { width: 16px; height: 16px; margin: 0; flex: none; }
   .done { padding: 12px 14px; border-radius: 12px; background: var(--bg); }
@@ -179,5 +189,9 @@
   .path { margin: 4px 0 10px; overflow-wrap: anywhere; }
   .done .pill { background: var(--panel); }
   /* Always in reach, also when a low window makes the dialog scroll. */
-  .end { position: sticky; bottom: -20px; justify-content: flex-end; margin: 0 -8px -20px; padding: 10px 8px 20px; background: var(--panel); }
+  .end { position: sticky; bottom: 0; justify-content: flex-end; margin: auto -8px 0; padding: 10px 8px 18px; background: var(--panel); }
+  @media (max-width: 760px) {
+    .left { margin: 0; overflow: visible; }
+    .left, .right { grid-area: auto; }
+  }
 </style>

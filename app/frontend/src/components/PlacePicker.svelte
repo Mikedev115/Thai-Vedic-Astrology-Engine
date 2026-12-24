@@ -45,6 +45,10 @@
   const provinces = $derived([...new Set(places.map((p) => p.province))].filter((p) => !region || REGIONS[region].includes(p)))
   const districts = $derived(places.filter((p) => p.province === province))
   const errors = $derived(check(form).errors)
+  const point = $derived.by(() => {
+    const birth = check({ ...form, timezone: form.timezone || BANGKOK }).birth
+    return birth && { lat: birth.lat, lon: birth.lon }
+  })
   const zones = Intl.supportedValuesOf('timeZone')
 
   function take(p: Place) {
@@ -60,6 +64,9 @@
   function pickDot(p: Place | null) {
     if (!p) return void (close = false)
     if (region && !REGIONS[region].includes(p.province)) region = ''
+    way = 'thai'
+    query = ''
+    found.reset()
     close = true
     take(p)
   }
@@ -114,14 +121,17 @@
   </div>
 {/snippet}
 
+<ThaiMap {places} {chosen} {point} province={close && way === 'thai' ? province : ''} within={region && way === 'thai' ? REGIONS[region] : null} onpick={pickDot}
+  onhome={() => { region = ''; close = false }} />
+
 <div class="picker">
   <div class="top">
     <h3>สถานที่เกิด</h3>
-    <input class="fld" type="search" autocomplete="off" spellcheck="false" placeholder="ค้นหา" aria-label="ค้นหาสถานที่" bind:value={query} oninput={type}
-      onkeydown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); query = ''; found.reset() } }} data-field="place-search" />
     <Segmented label="สถานที่เกิดอยู่ที่ใด" bind:value={way} options={[{ value: 'thai', text: 'ไทย' }, { value: 'abroad', text: 'ต่างประเทศ' }, { value: 'manual', text: 'พิกัด' }]}
       onchange={() => { query = ''; found.reset() }} />
   </div>
+  <input class="fld" type="search" autocomplete="off" spellcheck="false" placeholder="ค้นหา" aria-label="ค้นหาสถานที่" bind:value={query} oninput={type}
+    onkeydown={(e) => { if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); query = ''; found.reset() } }} data-field="place-search" />
 
   {#if text}
     {const answer = $derived(found.value)}
@@ -148,7 +158,6 @@
     </div>
     <Problem text={failed} retry={load} />
     <div class="columns">
-      <ThaiMap {places} {chosen} province={close ? province : ''} within={region ? REGIONS[region] : null} onpick={pickDot} />
       {@render options('จังหวัด', region + province, provinces.map((p) => ({ key: p, text: p, on: p === province, pick: () => pickProvince(p) })))}
       {@render options('อำเภอหรือเขต', province, districts.map((p) => ({ key: p.name, text: p.name, on: p === chosen, pick: () => take(p) })))}
     </div>
@@ -181,15 +190,17 @@
 </div>
 
 <style>
-  .picker { display: flex; flex-direction: column; min-height: 0; padding: 16px 20px 12px; background: var(--bg); }
-  .top { display: flex; align-items: center; gap: 10px; }
+  .picker {
+    position: absolute; inset: 16px 16px 16px auto; width: calc(var(--right) - 16px); display: flex; flex-direction: column; min-height: 0; padding: 14px 16px 12px;
+    border-radius: 20px; background: var(--panel);
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
   .top h3 { font-size: 15px; white-space: nowrap; }
-  .top .fld { flex: 1; height: 32px; }
-  .regions { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
-  .regions button { height: 26px; padding: 0 10px; border-radius: 99px; font-size: 13px; color: var(--mute); transition: background 0.15s, color 0.15s; }
+  .regions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 0; margin: 10px 0; }
+  .regions button { height: 26px; padding: 0 9px; border-radius: 99px; font-size: 13px; color: var(--mute); transition: background 0.15s, color 0.15s; }
   .regions button:hover { color: var(--ink); }
   .regions [aria-pressed='true'], .regions [aria-pressed='true']:hover { background: var(--ink); color: var(--panel); }
-  .columns { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 170px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .columns { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .list { position: relative; flex: 1; min-height: 0; padding: 2px; }
   .option { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 30px; padding: 3px 9px; border-radius: 8px; transition: background 0.12s; }
   .option:hover { background: var(--soft); }
@@ -200,10 +211,11 @@
   .results .list { width: 100%; flex: 0 1 auto; }
   .list + p { padding-top: 8px; }
   .manual { display: grid; align-content: start; gap: 12px; max-width: 320px; margin-top: 16px; }
+  @media (max-width: 1150px) { .regions { justify-content: flex-start; } }
   @media (max-width: 760px) {
+    .picker { position: static; width: auto; padding: 0 20px 18px; border-radius: 0; }
     .columns { grid-template: 260px / 1fr 1fr; }
-    .columns > :global(canvas) { display: none; }
-    .top { flex-wrap: wrap; }
     .list { max-height: 260px; }
+    :global(.map) { display: none; }
   }
 </style>

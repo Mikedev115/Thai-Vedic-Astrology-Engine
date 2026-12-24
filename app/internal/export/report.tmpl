@@ -6,6 +6,19 @@
 {{end}}{{range .Rows}}<tr{{if .Current}} class="current"{{end}}>{{range .Cells}}<td{{if .List}} class="list"{{end}}>{{template "cell" .}}</td>{{end}}</tr>
 {{end}}</tbody>
 {{end}}</table>{{end}}
+{{define "section"}}<section{{with .Part}} data-part="{{.}}"{{end}}>
+{{with .Title}}<h2>{{.}}</h2>{{end}}
+{{with .Note}}<p class="note">{{.}}</p>{{end}}
+{{range .Blocks}}{{if not .Reading}}<div class="block">
+{{with .Text}}<p>{{.}}</p>{{end}}
+{{with .Facts}}<dl class="facts">{{range .}}<div{{if .Wide}} class="wide"{{end}}><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>{{end}}
+{{with .Table}}{{template "table" .}}{{end}}
+{{with .Cards}}<div class="cards">{{range .}}<div class="card"><h3><i class="badge">{{.Badge}}</i>{{.Title}}</h3>{{template "table" .Table}}</div>{{end}}</div>{{end}}
+{{with .Figures}}<div class="figures{{if eq (len .) 2}} two{{end}}">{{range .}}<figure{{with .Class}} class="{{.}}"{{end}}>{{svg .SVG}}<figcaption>{{.Caption}}</figcaption></figure>{{end}}</div>{{end}}
+{{with .Taksa}}<div class="taksa">{{range .}}<div class="{{.Class}}">{{with .Badge}}<b>{{.}}</b>{{end}}<span>{{.Name}}</span></div>{{end}}</div>{{end}}
+</div>
+{{end}}{{end}}</section>
+{{end}}
 <!doctype html>
 <html lang="th">
 <head>
@@ -16,24 +29,13 @@
 <style>{{.Fonts}}{{.CSS}}</style>
 </head>
 <body>
-<header>
+{{$cover := .Doc.Cover}}{{if $cover}}<div class="cover">
+{{end}}<header>
 <p class="kind">{{.Doc.Kind}}</p>
 <h1{{with .TitleClass}} class="{{.}}"{{end}}>{{.Doc.Title}}</h1>
 {{with .Doc.Lead}}<p class="lead">{{.}}</p>{{end}}
 </header>
-{{range .Doc.Sections}}<section>
-{{with .Title}}<h2>{{.}}</h2>{{end}}
-{{with .Note}}<p class="note">{{.}}</p>{{end}}
-{{range .Blocks}}{{if not .Reading}}<div class="block">
-{{with .Text}}<p>{{.}}</p>{{end}}
-{{with .Facts}}<dl class="facts">{{range .}}<div{{if .Wide}} class="wide"{{end}}><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>{{end}}</dl>{{end}}
-{{with .Table}}{{template "table" .}}{{end}}
-{{with .Cards}}<div class="cards">{{range .}}<div class="card"><h3><i class="badge">{{.Badge}}</i>{{.Title}}</h3>{{template "table" .Table}}</div>{{end}}</div>{{end}}
-{{with .Figures}}<div class="figures{{if eq (len .) 2}} two{{end}}">{{range .}}<figure{{with .Class}} class="{{.}}"{{end}}>{{svg .SVG}}<figcaption>{{.Caption}}</figcaption></figure>{{end}}</div>{{end}}
-{{with .Taksa}}<div class="taksa">{{range .}}<div class="{{.Class}}">{{with .Badge}}<b>{{.}}</b>{{end}}<span>{{.Name}}</span></div>{{end}}</div>{{end}}
-{{with .Score}}<div class="score"><b>{{.Value}}</b><span>จาก {{.Max}} คะแนน ({{.Percent}}%)</span></div><div class="bar"><svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="{{.Percent}}" height="1" fill="#1d1d1f"/></svg></div>{{end}}
-</div>
-{{end}}{{end}}</section>
-{{else}}<p>ไม่ได้เลือกหัวข้อที่จะแสดงในรายงานนี้</p>
+{{range slice .Doc.Sections 0 $cover}}{{template "section" .}}{{end}}{{if $cover}}</div>
+{{end}}{{range slice .Doc.Sections $cover}}{{template "section" .}}{{end}}{{if not .Doc.Sections}}<p>ไม่ได้เลือกหัวข้อที่จะแสดงในรายงานนี้</p>
 {{end}}</body>
 </html>

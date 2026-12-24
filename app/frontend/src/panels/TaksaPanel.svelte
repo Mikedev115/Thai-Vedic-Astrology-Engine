@@ -17,6 +17,11 @@
   const taksa = $derived(view.chart.taksa!)
   const reading = $derived(taksa.ages.find((a) => a.age === desk.age))
   const places = $derived(reading ? yearPlaces(taksa, reading) : taksa.places)
+  /** The place that is open; it stays open while the age moves. */
+  let open = $state('')
+  const id = $props.id()
+  /** The first two words of a meaning are enough to know the place by. */
+  const brief = (meaning: string) => meaning.split(' ').slice(0, 2).join(' ')
 
   const periods = $derived.by<Period[]>(() => {
     if (tab !== 'periods') return []
@@ -46,10 +51,17 @@
 {#if tab === 'places'}
   <ul>
     {#each places as p (p.name)}
-      <li class="item" data-row={p.name}>
-        <Num body={p.body} /><b>{p.name}{reading ? 'จร' : ''}</b><span></span>
-        <span class="under">{p.meaning}</span>
-        <span class="under letters">{p.letters.join(' ')}</span>
+      <li>
+        <button type="button" class="item" data-row={p.name} aria-expanded={open === p.name} aria-controls="{id}-{p.name}" onclick={() => (open = open === p.name ? '' : p.name)}>
+          <Num body={p.body} /><b>{p.name}{reading ? 'จร' : ''}</b>
+          <span class="brief small mute">{brief(p.meaning)}</span>
+        </button>
+        <div id="{id}-{p.name}" class={['fold', { open: open === p.name }]}>
+          <div>
+            <p class="small mute">{p.meaning}</p>
+            <p class="letters"><span class="sr">อักษร </span>{p.letters.join(' ')}</p>
+          </div>
+        </div>
       </li>
     {/each}
   </ul>
@@ -84,9 +96,11 @@
 {/if}
 
 <style>
-  .item { cursor: default; }
-  .item:has(> .under) > :global(.num) { grid-row: 1 / 4; }
-  .letters { color: var(--ink); letter-spacing: 0.05em; }
+  .item { grid-template-columns: 26px 76px minmax(0, 1fr); min-height: 42px; }
+  .brief { transition: opacity 0.15s; }
+  .item[aria-expanded='true'] .brief { opacity: 0; }
+  .fold p { padding: 0 8px 0 44px; }
+  .fold .letters { padding-block: 4px 12px; letter-spacing: 0.05em; }
   .check { display: flex; flex-direction: column; gap: 14px; padding: 6px 8px; }
   .tiles { display: flex; flex-wrap: wrap; gap: 5px; }
   .tiles > div { min-width: 38px; padding: 5px 6px 4px; border-radius: 9px; background: var(--soft); text-align: center; }

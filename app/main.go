@@ -1,5 +1,8 @@
-// Command app is Aetox Astro: a Wails window around the packages in internal.
-// docs/ui-contract.md lists what the UI may call.
+//go:build !cli
+
+// Command app is Astro: a Wails window around the packages in internal.
+// docs/ui-contract.md lists what the UI may call. With the build tag cli it is
+// the command line program instead, see cli.go.
 package main
 
 import (
@@ -7,7 +10,6 @@ import (
 	"embed"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"sync"
 
 	"github.com/wailsapp/go-webview2/pkg/edge"
@@ -16,11 +18,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
-
-	"aetoxastro/internal/store"
 )
-
-const appTitle = "Aetox Astro"
 
 const startWidth, startHeight = 1280, 820
 
@@ -44,10 +42,7 @@ func assets() fs.FS {
 
 func main() {
 	waitAfterUpdate()
-	dir := filepath.Join(os.TempDir(), appTitle) // only when Windows has no folder for us
-	if path, err := store.DefaultPath(); err == nil {
-		dir = filepath.Dir(path)
-	}
+	dir := dataFolder()
 	window := newWindow()
 	app := newApp(dir, window)
 	start := newStarter(dir, app.log)

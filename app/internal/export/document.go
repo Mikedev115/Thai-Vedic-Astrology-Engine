@@ -20,9 +20,13 @@ type document struct {
 	Title    string // who or what it is about
 	Lead     string
 	Sections []section
+	// Cover is how many of the first sections share the first page with the
+	// heading. The large drawing on it takes the room the rest leaves.
+	Cover int
 }
 
 type section struct {
+	Part   Section // the choice it belongs to; the preview finds it by this
 	Title  string
 	Note   string
 	Blocks []block
@@ -37,7 +41,6 @@ type block struct {
 	Figures []figure // drawings, in HTML only
 	Reading *table   // what the figures show, in Markdown only
 	Taksa   []taksaCell
-	Score   *score
 }
 
 type fact struct {
@@ -85,11 +88,6 @@ type taksaCell struct {
 	Badge, Name string
 	Class       string
 	Centre      bool
-}
-
-type score struct {
-	Value, Max string
-	Percent    int
 }
 
 func (t *table) add(cells ...cell) *row {
@@ -204,39 +202,120 @@ func natalTable(c model.Chart, o Options) table {
 	return planetTable(c.D1.Placements, c.D3.Placements, c.D9.Placements, o)
 }
 
-// wheelTables shows D1, D3 and D9 body by body: the house, its lords and the
-// standard in that wheel.
-func wheelTables(c model.Chart) table {
-	t := table{Class: "wheel-tables", Head: []string{"ดาว", "ราศี", "ภพ", "เจ้าเรือนภพนั้น", "สถานะ"}}
+// wheel is one of the three wheels in words. The columns D1, D3 and D9 choose
+// which of them the tables below show.
+type wheel struct {
+	column Column
+	title  string
+	view.WheelTable
+}
+
+func wheelsOf(c model.Chart, o Options) []wheel {
 	v := view.TablesOf(c)
-	for _, w := range []struct {
-		title string
-		view.WheelTable
-	}{{"ราศีจักร", v.D1}, {"ตรียางค์จักร", v.D3}, {"นวางค์จักร", v.D9}} {
-		g := group{Title: w.title}
-		for _, r := range w.Rows {
+	return slices.DeleteFunc([]wheel{
+		{ColumnD1, "ราศีจักร", v.D1}, {ColumnD3, "ตรียางค์จักร", v.D3}, {ColumnD9, "นวางค์จักร", v.D9},
+	}, func(w wheel) bool { return !o.hasColumn(w.column) })
+}
+
+// wheelTables shows D1, D3 and D9 body by body: the house, its lords and the
+// standard in that wheel. The sign always stands there.
+func wheelTables(c model.Chart, o Options) table {
+	columns := []struct {
+		column Column
+		head   string
+		cell   func(view.WheelRow) cell
+	}{
+		{ColumnHouse, "ภพ", func(r view.WheelRow) cell { return text(fmt.Sprintf("%d %s", r.House, r.HouseName)) }},
+		{ColumnLordship, "เจ้าเรือนภพนั้น", func(r view.WheelRow) cell { return text(strings.Join(r.Lords, "/")) }},
+		{ColumnDignity, "สถานะ", func(r view.WheelRow) cell {
 			status := make([]string, len(r.Status))
 			for i, m := range r.Status {
 				status[i] = m.Text
 			}
-			g.Rows = append(g.Rows, row{Cells: []cell{
-				{Badge: r.Numeral, Text: r.Name}, {Text: r.Sign, Note: strings.TrimSpace(r.Degree + r.Poison)},
-				text(fmt.Sprintf("%d %s", r.House, r.HouseName)), text(strings.Join(r.Lords, "/")), list(status),
-			}})
+			return list(status)
+		}},
+	}
+	t := table{Class: "wheel-tables", Head: []string{"ดาว", "ราศี"}}
+	for _, x := range columns {
+		if o.hasColumn(x.column) {
+			t.Head = append(t.Head, x.head)
+		}
+	}
+	for _, w := range wheelsOf(c, o) {
+		g := group{Title: w.title}
+		for _, r := range w.Rows {
+			sign := cell{Text: r.Sign, Note: r.Poison} // only D3 has one, and only D1 a degree
+			if o.hasColumn(ColumnDegrees) && r.Degree != "" {
+				sign.Note = r.Degree
+			}
+			cells := []cell{{Badge: r.Numeral, Text: r.Name}, sign}
+			for _, x := range columns {
+				if o.hasColumn(x.column) {
+					cells = append(cells, x.cell(r))
+				}
+			}
+			g.Rows = append(g.Rows, row{Cells: cells})
 		}
 		t.Groups = append(t.Groups, g)
 	}
 	return t
 }
 
+// reasonTable tells which rule gave each planet its marks, as the screen does.
+// It belongs to the column of the standards.
+func reasonTable(c model.Chart, o Options) (table, error) {
+	t := table{Class: "reasons", Head: []string{"ดาว", "สถานะ", "ได้เพราะ"}}
+	if !o.hasColumn(ColumnDignity) {
+		return t, nil
+	}
+	v, err := view.Of(c)
+	if err != nil {
+		return table{}, badInput(err)
+	}
+	for _, w := range []struct {
+		column Column
+		title  string
+		rows   []view.Row
+	}{{ColumnD1, "ราศีจักร", v.Rows}, {ColumnD3, "ตรียางค์จักร", v.Divided.D3}, {ColumnD9, "นวางค์จักร", v.Divided.D9}} {
+		if !o.hasColumn(w.column) {
+			continue
+		}
+		g := group{Title: w.title}
+		for _, r := range w.rows {
+			marks := r.Marks
+			if w.column == ColumnD3 && r.Poison != "" { // it is said once, in its own wheel
+				marks = append(slices.Clone(marks), view.Mark{Text: r.Poison, Why: r.PoisonWhy})
+			}
+			for _, m := range marks {
+				g.Rows = append(g.Rows, row{Cells: []cell{{Badge: r.Numeral, Text: r.Name}, text(m.Text), orDash(text(m.Why))}})
+			}
+		}
+		if len(g.Rows) > 0 {
+			t.Groups = append(t.Groups, g)
+		}
+	}
+	return t, nil
+}
+
 // houseTable lists the sign and the lords of the twelve houses of D1, D3 and D9.
-func houseTable(c model.Chart) table {
-	t := table{Class: "houses", Head: []string{"ภพ", "ราศีจักร", "ตรียางค์จักร", "นวางค์จักร"}}
-	v := view.TablesOf(c)
-	for i, h := range v.D1.Houses {
+// It is empty when the houses or all wheels are switched off.
+func houseTable(c model.Chart, o Options) table {
+	t := table{Class: "houses", Head: []string{"ภพ"}}
+	wheels := wheelsOf(c, o)
+	if !o.hasColumn(ColumnHouse) || len(wheels) == 0 {
+		return t
+	}
+	for _, w := range wheels {
+		t.Head = append(t.Head, w.title)
+	}
+	for i, h := range wheels[0].Houses {
 		cells := []cell{text(fmt.Sprintf("%d %s", h.House, h.Name))}
-		for _, w := range []view.WheelTable{v.D1, v.D3, v.D9} {
-			cells = append(cells, cell{Text: w.Houses[i].Sign, Note: strings.Join(w.Houses[i].Lords, "/")})
+		for _, w := range wheels {
+			x := cell{Text: w.Houses[i].Sign}
+			if o.hasColumn(ColumnLordship) {
+				x.Note = strings.Join(w.Houses[i].Lords, "/")
+			}
+			cells = append(cells, x)
 		}
 		t.add(cells...)
 	}
@@ -311,7 +390,7 @@ func otherWheels(c model.Chart) []struct {
 	return []struct {
 		name string
 		model.Division
-	}{{"นวางค์จักร", c.D9}, {"ตรียางค์จักร", c.D3}}
+	}{{"ตรียางค์จักร", c.D3}, {"นวางค์จักร", c.D9}}
 }
 
 func effect(y model.Yoga) string {
@@ -321,7 +400,7 @@ func effect(y model.Yoga) string {
 	return "ควรระวัง"
 }
 
-// otherYogas lists the yogas of D9 and D3 without the descriptions. Planets that
+// otherYogas lists the yogas of D3 and D9 without the descriptions. Planets that
 // make the same yoga alone in the same house share a row.
 func otherYogas(c model.Chart) table {
 	t := table{Class: "other-yogas", Head: []string{"โยค", "ดาว", "ภพ", "ผล"}}
@@ -349,7 +428,7 @@ func otherYogas(c model.Chart) table {
 	return t
 }
 
-// otherAspects lists the aspects of D9 and D3 with a row for each angle.
+// otherAspects lists the aspects of D3 and D9 with a row for each angle.
 func otherAspects(c model.Chart) table {
 	t := table{Class: "other-aspects", Head: []string{"มุม", "ดาวคู่ที่ทำมุมกัน และระยะห่างจากมุมพอดี"}}
 	for _, w := range otherWheels(c) {

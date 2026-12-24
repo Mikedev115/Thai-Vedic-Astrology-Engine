@@ -35,21 +35,26 @@
     })
   })
 
-  $effect(() => {
-    const i = value - min
-    if (i >= 0 && i < count && mod(Math.round(place.to)) !== i) {
+  /** The wheel stands at the value, also when its owner did not take the number it was turned to. */
+  function settle() {
+    const [i, all] = [value - min, count]
+    if (hand) return // it follows the hand
+    if (i >= 0 && i < all && mod(Math.round(place.to)) !== i) {
       const now = Math.round(place.to)
       place.to = loop ? now + ((((i - mod(now)) % count) + count * 1.5) % count) - count / 2 : i
     }
     if (!loop || Math.abs(place.to - place.x) < count) turning.wake()
-  })
+  }
+  $effect(settle)
   $effect(() => () => turning.stop())
 
   function go(i: number) {
     place.to = limit(Math.round(i))
     turning.wake()
     const n = mod(place.to) + min
-    if (n !== value) onchange(n)
+    if (n === value) return
+    onchange(n)
+    settle()
   }
 
   let turned = 0
@@ -91,6 +96,11 @@
     else go(Math.round(place.x) + Math.round((e.clientY - e.currentTarget.getBoundingClientRect().top - e.currentTarget.clientHeight / 2) / HEIGHT))
   }
 
+  function cancel() {
+    hand = null
+    go(place.x)
+  }
+
   function key(e: KeyboardEvent) {
     if (e.ctrlKey || e.altKey || e.metaKey) return
     const by = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[e.key]
@@ -115,7 +125,7 @@
 
 <div class="wheel" style:flex-grow={width} role="spinbutton" tabindex="0" aria-label={label} aria-valuenow={value} aria-valuetext={text(value)}
   aria-valuemin={min} aria-valuemax={min + count - 1} {@attach wheel}
-  onpointerdown={down} onpointermove={drag} onpointerup={up} onpointercancel={() => (hand = null)} onkeydown={key} onblur={() => (typed = '')}>
+  onpointerdown={down} onpointermove={drag} onpointerup={up} onpointercancel={cancel} onkeydown={key} onblur={() => (typed = '')}>
   {#each rows as r, k (k)}
     <span class={{ hide: typed && Math.abs(r.off) < 0.5 }} style:transform="translateY({(r.off * HEIGHT).toFixed(1)}px)" style:opacity={Math.max(0, 1 - Math.abs(r.off) * 0.34).toFixed(2)}>{r.text}</span>
   {/each}

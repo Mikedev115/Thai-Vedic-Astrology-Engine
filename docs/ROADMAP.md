@@ -1,4 +1,4 @@
-# Aetox Astro rebuild roadmap
+# Astro rebuild roadmap
 
 Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) was removed on 24 December 2026; it is still in the git history up to tag `v2.0.0`. All new code lives in `app/`.
 
@@ -62,6 +62,15 @@ The owner asked for it on 24 December 2026, because the first one was too large,
 - Every place in Thailand can be picked: region, province, district, or a dot on the map.
 - The library is a sidebar beside every screen instead of a screen of its own.
 - One dial for the sky and for a birth. Planets glide; nothing moves when Windows is set to show no animations.
+
+### Phase 4c: New navigation
+
+The owner found the menus hard to use and approved `redesign/navigation.html` on 24 December 2026. It replaces what Phase 4b says about the first page, the library and the pages of the sky.
+
+- Every edge has one job. Left: which page. Top: whose chart, and how it is drawn. Right: what to read. Bottom: what moves the chart.
+- The chart stays on screen while reading and searching.
+- The app opens on the birth chart. Taksa is one of its charts and no page of its own.
+- The library opens under the name of the person, on every page.
 
 ### Phase 5: Whole-app testing
 

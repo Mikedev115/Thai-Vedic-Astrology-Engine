@@ -5,9 +5,9 @@ The program finds new versions among the releases of `github.com/Mikedev115/Thai
 ## Release a new version
 
 1. Raise `productVersion` in `app/wails.json`, for example to `2.1.0`. This is the only place with the version.
-2. Run `powershell -ExecutionPolicy Bypass -File app\build.ps1`. It tests and builds `app/build/bin/AetoxAstro.exe`, and shows its version and SHA-256.
+2. Run `powershell -ExecutionPolicy Bypass -File app\build.ps1`. It tests and builds `AetoxAstro.exe` and the command line program `astro.exe` in `app/build/bin`, and shows their versions and SHA-256.
 3. Make a release on GitHub with the tag `v2.1.0`: a small `v` and exactly three numbers, the same as in step 1.
-4. Upload `AetoxAstro.exe` under exactly this name. Write in the notes what is new, as plain text, because the program shows them as they are.
+4. Upload `AetoxAstro.exe` and `astro.exe` under exactly these names. Write in the notes what is new, as plain text, because the program shows them as they are.
 5. Publish it as the latest release, not as a draft or a pre-release.
 
 GitHub works out the SHA-256 of the file itself. A release without `AetoxAstro.exe` or without its SHA-256 is announced too, but the program then only offers the download page. A tag of another form is ignored.
@@ -20,6 +20,8 @@ If the tag is newer than `productVersion` in the uploaded file, the program will
 2. **Download**, only after the user presses อัปเดต. Only HTTPS, and only from `github.com` and `*.githubusercontent.com`, redirects included. The file goes to `.aetox-update-*.tmp` in the folder of the program. Its size and SHA-256 must be those of the release. After an error or a cancel it is deleted.
 3. **Install.** The size and SHA-256 are checked once more. The running program is renamed to `NAME.exe.old` and the new file gets its name, whatever the user has called it. If that fails, the old name is given back.
 4. **Restart.** The new version starts with `--after-update=PID` and waits until the old one has closed. If it cannot start, or ends at once, the old version is put back. When its page has loaded, it deletes the `.old` file and unfinished downloads.
+
+`astro update` goes the same way for `astro.exe`, but only when it is called. It keeps its note in `update-cli.json`, and tries the new version with `astro version` instead of restarting. Each program replaces only itself.
 
 When the folder cannot be written, as in Program Files, the program says so before it downloads anything and offers the download page. It never asks for administrator rights. An update does not touch the charts or the settings.
 

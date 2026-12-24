@@ -3,7 +3,7 @@
 
   // A native modal dialog: it traps the focus, closes with Esc and gives the focus
   // back. While locked nothing closes it: no key, and no close request of the browser.
-  // wide is the sheet with two columns.
+  // wide fills the window: a card on the left, and whatever the children lay beside it.
   let { title, onclose, locked = false, wide = false, children }: {
     title: string; onclose: () => void; locked?: boolean; wide?: boolean; children: Snippet
   } = $props()
@@ -64,10 +64,15 @@
   }
   h2 { margin-bottom: 14px; }
   .wide {
-    display: grid; grid-template: auto minmax(0, 1fr) / 376px minmax(0, 1fr); width: min(900px, calc(100vw - 24px));
-    height: min(560px, calc(100dvh - 24px)); padding: 0; overflow: hidden;
+    --left: 388px; --right: 416px; /* what the cards cover, with their margins */
+    display: grid; grid-template: auto minmax(0, 1fr) / var(--left) minmax(0, 1fr); width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    padding: 0; border-radius: 0; overflow: hidden; background: var(--bg); box-shadow: none;
   }
-  .wide h2 { margin: 18px 20px 12px; }
-  @media (max-width: 760px) { .wide { grid-template: auto / minmax(0, 1fr); height: auto; overflow-y: auto; } }
+  .wide h2 { z-index: 1; margin: 16px 0 0 16px; padding: 18px 20px 12px; border-radius: 20px 20px 0 0; background: var(--panel); }
+  @media (max-width: 1150px) { .wide { --left: 340px; --right: 340px; } }
+  @media (max-width: 760px) {
+    .wide { grid-template: auto / minmax(0, 1fr); overflow-y: auto; background: var(--panel); }
+    .wide h2 { margin: 0; }
+  }
   @media (prefers-reduced-motion: reduce) { dialog { transition-duration: 0.1s; } @starting-style { dialog { translate: none; } } }
 </style>

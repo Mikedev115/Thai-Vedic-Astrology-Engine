@@ -8,9 +8,14 @@
     value: Clock; withTime?: boolean; label: string; onchange: (c: Clock) => void
   } = $props()
 
+  /** The 31st that a shorter month cut: turning on from January over February to March brings it back. */
+  let cut: { from: number; to: number } | null = null
   function set(change: Partial<Clock>) {
     const c = { ...value, ...change }
-    onchange({ ...c, day: Math.min(c.day, daysIn(c.year, c.month)) })
+    const day = change.day ?? (cut?.to === value.day ? cut.from : value.day)
+    const to = Math.min(day, daysIn(c.year, c.month))
+    cut = to < day ? { from: day, to } : null
+    onchange({ ...c, day: to })
   }
   /** Four digits make a year; 1992 is taken as 2535. */
   const year = (n: number) => (fromCE(n) ?? n) - 543

@@ -1,170 +1,134 @@
 package chart
 
 import (
-	"math"
 	"testing"
 
 	"aetoxastro/internal/model"
 )
 
-func withMoon(lon float64) model.Chart {
-	p := locate(lon)
+// partnerChart has a lagna sign, a Moon at a longitude, and every other planet in
+// the sign that at gives, or in Aries.
+func partnerChart(lagna int, moon float64, at map[model.Body]int) model.Chart {
+	p := locate(moon)
 	s, deg := d1.place(p)
-	return model.Chart{D1: model.Division{Placements: []model.Placement{{
-		Position: model.Position{Body: model.Moon, Longitude: lon},
-		Sign:     s + 1, DegreeInSign: deg, Nakshatra: p.nakshatra(), Pada: p.pada(),
-	}}}}
+	d := model.Division{LagnaSign: lagna}
+	for _, b := range model.Planets {
+		x := model.Placement{Position: model.Position{Body: b}, Sign: max(at[b], 1), Nakshatra: 1, Pada: 1}
+		if b == model.Moon {
+			x.Longitude, x.Sign, x.DegreeInSign, x.Nakshatra, x.Pada = moon, s+1, deg, p.nakshatra(), p.pada()
+		}
+		d.Placements = append(d.Placements, x)
+	}
+	return model.Chart{D1: d}
 }
 
-func kootas(t *testing.T, a, b float64) (map[string]float64, Ashtakoota) {
+func rulesOf(t *testing.T, a, b model.Chart) map[string]Rule {
 	t.Helper()
-	r, err := Compatibility(withMoon(a), withMoon(b))
-	if err != nil {
-		t.Fatal(err)
+	list, err := Compatibility(a, b)
+	if err != nil || len(list) != 5 {
+		t.Fatal(list, err)
 	}
-	m := map[string]float64{}
-	for _, k := range r.Kootas {
-		m[k.Key] = k.Score
+	m := map[string]Rule{}
+	for _, r := range list {
+		if r.Met != (r.Text != "") || r.Name == "" || r.A == "" || r.B == "" || r.Met && r.Relation == "" {
+			t.Errorf("%+v", r)
+		}
+		m[r.Key] = r
 	}
-	return m, r
+	return m
 }
 
-func TestAshtakootaExample(t *testing.T) {
-	// Groom 5° Aries (Ashwini), bride 5° Leo (Magha), worked out by hand.
-	got, r := kootas(t, 5, 125)
-	for key, want := range map[string]float64{
-		"varna": 1, "vashya": 0,
-		"tara": 0, // 1 to 10 leaves 1, 10 to 1 is the 19th and leaves 1
-		"yoni": 2, "maitri": 5, "gana": 1, "bhakoot": 0, "nadi": 8,
+// duangtamra.com: an Aquarius lagna goes with Aries, Gemini, Leo, Libra and Sagittarius.
+func TestLagnaSompongOfAquarius(t *testing.T) {
+	good := map[int]bool{1: true, 3: true, 5: true, 7: true, 9: true}
+	for s := 1; s <= 12; s++ {
+		if r := rulesOf(t, partnerChart(11, 1, nil), partnerChart(s, 1, nil))["lagna"]; r.Met != good[s] {
+			t.Errorf("%s: %+v", SignName(s), r)
+		}
+	}
+}
+
+func TestMoonSompong(t *testing.T) {
+	for d, want := range [12]bool{true, false, false, false, false, true, true, true, false, false, false, false} {
+		if r := rulesOf(t, partnerChart(1, 1, nil), partnerChart(1, float64(d)*30+1, nil))["moon"]; r.Met != want {
+			t.Errorf("sign %d: %+v", d+1, r)
+		}
+	}
+}
+
+func TestRelation(t *testing.T) {
+	for want, s := range map[string][2]int{
+		"ร่วมราศี": {4, 4}, "เล็งกัน เป็น 7 แก่กัน": {10, 4}, "เป็น 6 และ 8 แก่กัน": {12, 5}, "เป็น 12 และ 2 แก่กัน": {1, 12},
 	} {
-		if got[key] != want {
-			t.Errorf("%s = %v, want %v", key, got[key], want)
-		}
-	}
-	if r.Total != 17 || r.Max != 36 || len(r.Kootas) != 8 {
-		t.Errorf("total %v of %v", r.Total, r.Max)
-	}
-}
-
-func TestAshtakootaProperties(t *testing.T) {
-	for i := range 216 {
-		for j := range 216 {
-			a, b := float64(i)*10/6+0.1, float64(j)*10/6+0.1
-			x, rx := kootas(t, a, b)
-			y, _ := kootas(t, b, a)
-			sum, full := 0.0, 0.0
-			for _, k := range rx.Kootas {
-				if k.Score < 0 || k.Score > k.Max {
-					t.Fatalf("%v %v: %s = %v", a, b, k.Key, k.Score)
-				}
-				if k.Key != "varna" && x[k.Key] != y[k.Key] {
-					t.Fatalf("%v %v: %s depends on the order", a, b, k.Key)
-				}
-				sum, full = sum+k.Score, full+k.Max
-			}
-			if sum != rx.Total || full != 36 {
-				t.Fatalf("%v %v: total %v, parts %v, max %v", a, b, rx.Total, sum, full)
-			}
+		if got := relation(s[0], s[1]); got != want {
+			t.Errorf("%v = %s, want %s", s, got, want)
 		}
 	}
 }
 
-func TestBhakoot(t *testing.T) {
-	for d, want := range [12]float64{7, 0, 7, 7, 0, 0, 7, 0, 0, 7, 7, 0} { // 1st to 12th sign
-		if got, _ := kootas(t, 1, float64(d)*30+1); got["bhakoot"] != want {
-			t.Errorf("sign %d: %v, want %v", d+1, got["bhakoot"], want)
-		}
-	}
-}
-
-// Bug: vashya compared sign numbers instead of the five groups.
-func TestVashyaGroups(t *testing.T) {
+// Lagnas Aries (Mars; กดุมภะ Taurus, Venus) and Aquarius (Rahu; กดุมภะ Pisces, Jupiter).
+func TestLordsOnTheOtherLagna(t *testing.T) {
+	const away = 6
 	for _, c := range []struct {
-		lon   float64
-		group int
+		mars, rahu, venus, jupiter int
+		lord, wealth               string
 	}{
-		{1, quadruped}, {31, quadruped}, {61, human}, {91, water}, {121, wild}, {151, human}, {181, human},
-		{211, insect}, {254.9, human}, {255, quadruped}, {284.9, quadruped}, {285, water}, {301, human}, {331, water},
+		{away, away, away, away, "", ""},
+		{11, away, away, 1, "คนที่ 2 รักคนที่ 1 มาก", "คนที่ 1 ควรเป็นผู้เก็บรักษาทรัพย์"},
+		{away, 1, 11, away, "คนที่ 1 รักคนที่ 2 มาก", "คนที่ 2 ควรเป็นผู้เก็บรักษาทรัพย์"},
+		{11, 1, 11, 1, "เป็นคู่แท้ รักใคร่ปรองดองกันจนแก่เฒ่า", "ช่วยกันเก็บรักษาทรัพย์ มั่งคั่งยั่งยืน"},
 	} {
-		if got := vashyaOf(withMoon(c.lon).D1.Placements[0]); got != c.group {
-			t.Errorf("%v = %s", c.lon, vashyaNames[got])
+		got := rulesOf(t, partnerChart(1, 1, map[model.Body]int{model.Mars: c.mars, model.Venus: c.venus}),
+			partnerChart(11, 1, map[model.Body]int{model.Rahu: c.rahu, model.Jupiter: c.jupiter}))
+		if got["lord"].Text != c.lord || got["wealth"].Text != c.wealth {
+			t.Errorf("%+v: %+v %+v", c, got["lord"], got["wealth"])
 		}
 	}
-	for i := range 5 {
-		for j := range 5 {
-			if vashyaScores[i][j] != vashyaScores[j][i] {
-				t.Errorf("vashya %d %d is not symmetric", i, j)
+}
+
+// One navamsa of 108 is one sign, one nakshatra and one sign of D9.
+func TestMoonNavamsa(t *testing.T) {
+	for i := range 108 {
+		for j := range 108 {
+			a, b := partnerChart(1, float64(i)*navamsa+1, nil), partnerChart(1, float64(j)*navamsa+1, nil)
+			r := rulesOf(t, a, b)["moonNavamsa"]
+			if r.Met != (i == j) {
+				t.Fatalf("%d %d: %+v", i, j, r)
+			}
+			if s, _ := d9.place(locate(float64(i)*navamsa + 1)); r.A != SignName(s+1) {
+				t.Fatalf("%d: %s, want %s", i, r.A, SignName(s+1))
 			}
 		}
 	}
 }
 
-func TestYoniMatrix(t *testing.T) {
-	enemies := map[[2]int]bool{{0, 8}: true, {1, 13}: true, {2, 11}: true, {3, 12}: true, {4, 10}: true, {5, 6}: true, {7, 9}: true}
-	for i := range 14 {
-		for j := range 14 {
-			s := yoniScores[i][j]
-			if s != yoniScores[j][i] {
-				t.Errorf("yoni %d %d is not symmetric", i, j)
-			}
-			if (s == 4) != (i == j) || (s == 0) != (enemies[[2]int{i, j}] || enemies[[2]int{j, i}]) {
-				t.Errorf("%s-%s = %v", yoniNames[i], yoniNames[j], s)
-			}
-		}
-	}
-}
-
-// The matrix published on onlinejyotish.com, Sun to Saturn.
-func TestMaitriMatchesPublishedTable(t *testing.T) {
-	want := [7][7]float64{
-		{5, 5, 5, 4, 5, 0, 0},
-		{5, 5, 4, 1, 4, 0.5, 0.5},
-		{5, 4, 5, 0.5, 5, 3, 0.5},
-		{4, 1, 0.5, 5, 0.5, 5, 4},
-		{5, 4, 5, 0.5, 5, 0.5, 3},
-		{0, 0.5, 3, 5, 0.5, 5, 5},
-		{0, 0.5, 0.5, 4, 3, 5, 5},
-	}
-	for i, a := range model.Planets[:7] {
-		for j, b := range model.Planets[:7] {
-			if got := maitri(a, b); got != want[i][j] {
-				t.Errorf("%s-%s = %v, want %v", a, b, got, want[i][j])
+// Swapping the two people changes who is meant, never whether a rule is met.
+func TestCompatibilitySwapped(t *testing.T) {
+	for i := range 144 {
+		a := partnerChart(i%12+1, float64(i)*2.4, map[model.Body]int{model.Mars: i%7 + 1, model.Venus: i%5 + 3})
+		b := partnerChart(i/12+1, float64(i)*7.1/3, map[model.Body]int{model.Rahu: i%11 + 1, model.Jupiter: i%9 + 2})
+		x, y := rulesOf(t, a, b), rulesOf(t, b, a)
+		for key := range x {
+			if x[key].Met != y[key].Met || x[key].A != y[key].B {
+				t.Errorf("%d %s: %+v %+v", i, key, x[key], y[key])
 			}
 		}
 	}
 }
 
-// In the koota Saturn, not Rahu, rules Aquarius.
-func TestKootaAquariusIsSaturn(t *testing.T) {
-	r, err := Compatibility(withMoon(301), withMoon(271))
-	if err != nil || r.Kootas[4].A != BodyName(model.Saturn) || r.Kootas[4].Score != 5 {
-		t.Errorf("%+v %v", r.Kootas, err)
+func TestCompatibilityNeedsWholeCharts(t *testing.T) {
+	good := partnerChart(1, 10, nil)
+	noLagna, noPada, noLord := partnerChart(0, 10, nil), partnerChart(1, 10, nil), partnerChart(1, 10, nil)
+	for i := range noPada.D1.Placements {
+		noPada.D1.Placements[i].Pada = 0
 	}
-}
-
-func TestTraitCounts(t *testing.T) {
-	var gana, nadi [3]int
-	for _, n := range nakshatraTraits {
-		gana[n.gana]++
-		nadi[n.nadi]++
-	}
-	if gana != [3]int{9, 9, 9} || nadi != [3]int{9, 9, 9} {
-		t.Errorf("gana %v nadi %v, want nine each", gana, nadi)
-	}
-}
-
-func TestCompatibilityNeedsMoon(t *testing.T) {
-	bad := withMoon(10)
-	bad.D1.Placements[0].Nakshatra = 0
-	for _, c := range []model.Chart{{}, bad} {
-		if _, err := Compatibility(withMoon(10), c); err == nil {
-			t.Error("no error for a chart without a Moon")
+	noLord.D1.Placements = noLord.D1.Placements[:2] // Sun and Moon
+	for i, bad := range []model.Chart{{}, noLagna, noPada, noLord} {
+		if _, err := Compatibility(good, bad); err == nil {
+			t.Errorf("%d: no error for the second chart", i)
 		}
-		if _, err := Compatibility(c, withMoon(10)); err == nil {
-			t.Error("no error for a chart without a Moon")
+		if _, err := Compatibility(bad, good); err == nil {
+			t.Errorf("%d: no error for the first chart", i)
 		}
-	}
-	if _, r := kootas(t, 10, 10); math.IsNaN(r.Total) {
-		t.Error("total is NaN")
 	}
 }

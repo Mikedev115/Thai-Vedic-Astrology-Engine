@@ -35,6 +35,7 @@ var version = func() update.Version {
 // updater is the state of an update. docs/updating.md describes the steps.
 type updater struct {
 	source *update.Source
+	note   string // file name of the update.Note
 	exe    string
 	start  func(exe string) error // starts the new version
 
@@ -51,7 +52,7 @@ type updater struct {
 
 func newUpdater() *updater {
 	exe, _ := os.Executable() // without it the update says that it cannot replace the program
-	return &updater{source: update.NewSource(version.String()), exe: exe, start: startUpdated}
+	return &updater{source: update.NewSource(version.String()), note: "update.json", exe: exe, start: startUpdated}
 }
 
 // UpdateInfo is the answer of CheckUpdate.
@@ -245,7 +246,7 @@ func (a *App) endUpdate(end time.Time) {
 }
 
 // notePath is not in settings.json, which the export writes.
-func (a *App) notePath() string { return filepath.Join(a.dir, "update.json") }
+func (a *App) notePath() string { return filepath.Join(a.dir, a.updates.note) }
 
 func (a *App) keepNote(n update.Note) {
 	if err := a.writeOwn(a.notePath(), n); err != nil {

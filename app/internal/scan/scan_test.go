@@ -406,6 +406,37 @@ func TestPathStaysInsideTheEngine(t *testing.T) {
 	}
 }
 
+// The dial moves along Path and rests on Sky, and the houses come from At. All
+// three must be one sky, or a planet jumps when the timeline stops.
+func TestPathSkyAndAtAreOneSky(t *testing.T) {
+	natal, err := reading.Of(birth)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for from := date(1601, 1, 1); from.Year() < 2400; from = from.Add(1111*24*time.Hour + 7*time.Hour + 13*time.Minute + 17*time.Second) {
+		path, err := Path(from, time.Minute, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sky, err := Sky(from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at, err := At(natal, from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !sky.Moment.Equal(from) || !at.Moment.Equal(from) {
+			t.Fatalf("asked for %s, got %s and %s", from, sky.Moment, at.Moment)
+		}
+		for i, p := range sky.Placements {
+			if p.Body != model.Planets[i] || p.Longitude != path[0][i] || p.Position != at.Placements[i].Position {
+				t.Fatalf("%s %s: sky %v, path %v, at %v", from, p.Body, p.Longitude, path[0][i], at.Placements[i].Longitude)
+			}
+		}
+	}
+}
+
 func BenchmarkFourBodies10Years(b *testing.B) {
 	for b.Loop() {
 		if _, err := Run(context.Background(), request(date(2025, 1, 1), date(2035, 1, 1), model.Jupiter, model.Saturn, model.Rahu, model.Uranus), nil); err != nil {

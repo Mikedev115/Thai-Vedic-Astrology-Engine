@@ -99,6 +99,8 @@ BPHS ch. 46. The year is 365.2422 days, as in the old app; other programs use 36
 
 Each wheel is judged on its own signs and houses. "Together" means in the same sign.
 
+Every match carries its reasons: the steps of the rule with the numbers it used, the houses that take part through their lords, and the bodies it counts from. `Thai` marks ตนุลัคน์สถิต…, องค์เกณฑ์, อุดมเกณฑ์ and พินทุบาทว์; the others are shown as Indian. `Effect` is the effect in short. For ราชาโยค, มหาบุรุษ, นิจภังคราชาโยค and เกษตรสลับเรือน it only says what the yoga is, because no effect has been taken from a book yet.
+
 | Yoga | Rule |
 | --- | --- |
 | ตนุลัคน์สถิต… | House of the lagna lord. A reading, not a combination; always one per wheel. |
@@ -126,22 +128,27 @@ Each wheel is judged on its own signs and houses. "Together" means in the same s
 - ราชาโยค, อธิโยค, วสุมาติโยค and พินทุบาทว์ follow the owner's reference chart since 24 December 2026. The verses for พินทุบาทว์ also name Venus in 7; it is left out. Textbooks want all three benefics for อธิโยค and วสุมาติโยค.
 - The Indian yogas from ธนะโยค down rest on secondary web pages and the usual textbook wording.
 
-## Compatibility (ashtakoota, 36 points)
+## Compatibility (ดวงสมพงศ์, `Rule`)
 
-Taken from the D1 Moons. By tradition the first chart is the groom. Only varna depends on the order. Saturn rules Aquarius here, because the friendship table has no Rahu.
+Five Thai rules, each on the wheel it is read on. There is no total: no source gives points. A rule that is not met says nothing, because the sources tell only what is good. A count includes both signs, so the sign itself is 1.
 
-| Koota | Max | Rule |
-| --- | --- | --- |
-| Varna | 1 | Water, fire, earth, air signs from high to low; 1 when the groom's is not lower. |
-| Vashya | 2 | Quadruped: 1, 2, second half of 9, first half of 10. Human: 3 6 7 11, first half of 9. Water: 4 12, second half of 10. Wild: 5. Insect: 8. Table from [astrotalk.com](https://astrotalk.com/matchmaking/vashya-koota). |
-| Tara | 3 | Count the nakshatras both ways, remainder by 9; 1.5 for each that is not 1, 3, 5 or 7. |
-| Yoni | 4 | 14 by 14 table from [aaps.space](https://aaps.space/blog/yoni-matching-chart/). |
-| Maitri | 5 | Friendship of the sign lords; matches [onlinejyotish.com](https://www.onlinejyotish.com/articles/marriage-matching/english/graha-maitri-kootam.php). |
-| Gana | 6 | Same 6, deva-manushya 5, deva-rakshasa 1, manushya-rakshasa 0. |
-| Bhakoot | 7 | 0 for 2/12, 5/9 and 6/8, otherwise 7. |
-| Nadi | 8 | 0 for the same nadi, otherwise 8. |
+| Rule | Wheel | Met when | Sources |
+| --- | --- | --- | --- |
+| ลัคนาสมพงศ์ | D1 | The lagnas are 3, 5, 7, 9 or 11 from each other. | [1], [2] with a worked list for Aquarius, which is a test |
+| จันทร์สมพงศ์ | D1 | The Moons are in one sign, opposite, or 6 and 8 from each other. | [1]; the example in [3] also calls 6 and 8 good |
+| ตนุลัคน์ร่วมลัคนา | D1 | The lagna lord of one stands in the lagna sign of the other. The one whose lagna it is loves the other. | [1]; [4] names the placement |
+| กดุมภะร่วมลัคนา | D1 | The lord of house 2 of one stands in the lagna sign of the other. The one whose lagna it is should keep the money. | [1] |
+| จันทร์ร่วมนวางค์ | D9 | The Moons share sign, นักษัตรฤกษ์ and navamsa, which is one of the 108 navamsas. | [1] |
 
-No dosha cancellations are applied. Published vashya, yoni and gana tables differ in a few cells; for gana the sources even disagree on which partner gets the better score, so it stays symmetric.
+[1]: https://www.sanook.com/horoscope/87281/
+[2]: https://duangtamra.com/lagna/rasi/kumbh
+[3]: https://th.wikisource.org/wiki/คัมภีร์โหราศาสตร์ไทยมาตรฐานฉบับสมบูรณ์/อุทาหรณ์มหาสมพงศ์
+[4]: https://zodietcwise.blogspot.com/2021/09/blog-post_18.html
+
+- [1] names the books of เทพย์ สาริกบุตร and พลูหลวง as its source. The books themselves were not checked.
+- The house lords are those of ตนุเศษ: one for each sign, Rahu for Aquarius.
+- Left out: จันทร์ 3, 4 and 5, where [1] is the only source, tells man and woman apart and is not clear.
+- No Thai rule for two people was found for ตรียางค์จักร. The app says so.
 
 ## What changed from the old app
 
@@ -160,7 +167,7 @@ The rebuild of 2.0.0 made the changes below. On 24 December 2026 the owner took 
 11. อธิโยค and วสุมาติโยค need all three planets instead of one. ธนะโยค needs both lords. นิจภังค์ needs more than a kendra.
 12. เกมทรุมโยค ignores the Sun, Rahu, Ketu and Uranus, and a planet in a kendra from the Moon cancels it.
 13. An exchange is reported once, not twice.
-14. Compatibility is usable. Vashya uses the real groups. Three yoni cells changed from 2 to 1: horse-cow, serpent-buffalo, deer-lion.
+14. Compatibility was made usable, and later replaced by the Thai rules above.
 15. The dasha list reaches 120 years from birth.
 16. A missing, doubled or out-of-range body is an error instead of being skipped.
 17. มิตร, ศัตรู and สม are gone. The old table held them, with Mars contradicting itself, but never showed them.
@@ -169,6 +176,7 @@ The rebuild of 2.0.0 made the changes below. On 24 December 2026 the owner took 
 ## Dropped
 
 - **อินทภาส and บาทจันทร์**: removed by the owner's decision.
+- **The ashtakoota score of 36** (varna, vashya, tara, yoni, maitri, gana, bhakoot, nadi): removed by the owner's decision on 25 December 2026, because it is Indian. Its bhakoot also gave 0 where the Thai rule calls Moons 6 and 8 apart good.
 - ลาภะโยค (11th lord in any good house) and the loose ธนะโยค (2nd lord in any good house): no source found for the rule.
 - Indian planetary aspects (drishti) and D12: the shared types have no place for them.
 - Planetary war and the speed labels (เสริด, มนทร์): not in the shared types.

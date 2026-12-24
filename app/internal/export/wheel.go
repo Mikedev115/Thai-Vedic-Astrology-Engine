@@ -341,6 +341,39 @@ func smallWheel(name string, p []model.Placement) string {
 	return d.String()
 }
 
+// smallTaksa is the square of the Taksa beside the small wheels. The planet of
+// the birthday is black and กาลกิณี has a thick border, as in the large one.
+func smallTaksa(t *model.Taksa) string {
+	name := map[model.Body]string{}
+	for _, p := range t.Places {
+		name[p.Body] = p.Name
+	}
+	var d drawing
+	d.add(svgOpen, "0 0 300 300", "ทักษา")
+	const size, step = 84.0, 92.0
+	for i, b := range taksaGrid {
+		x, y := 150+step*float64(i%3-1), 150+step*float64(i/3-1)
+		if b == "" {
+			d.label("เกิด", x, y-11, 17, 400, mute)
+			day := t.BirthDayName
+			d.label(day, x, y+11, min(17, 150/float64(baseLength(day))), 600, ink)
+			continue
+		}
+		fill, border, width, text := "none", mute, 1.2, ink
+		if b == t.BirthBody {
+			fill, border, text = ink, ink, paper
+		} else if name[b] == "กาลกิณี" {
+			border, width = ink, 3
+		}
+		d.add(`<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="12" fill="%s" stroke="%s" stroke-width="%.1f"/>`,
+			x-size/2, y-size/2, size, size, fill, border, width)
+		d.label(chart.Numeral(b), x, y-10, 32, 600, text)
+		d.label(name[b], x, y+24, 16, 400, text)
+	}
+	d.WriteString(`</svg>`)
+	return d.String()
+}
+
 // dial is the large wheel. outer stands around the rings at its exact degrees,
 // inner fills the wheel in the centre, and ring is written by sign on the ring
 // between them. House names are counted from lagnaSign.

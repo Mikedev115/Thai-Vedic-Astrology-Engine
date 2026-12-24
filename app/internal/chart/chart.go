@@ -1,6 +1,6 @@
 // Package chart turns raw sidereal positions into a full reading: the D1, D3 and
 // D9 wheels with houses, dignities, aspects and yogas, the Vimshottari dasha and
-// the ashtakoota score. It calculates no positions itself.
+// the Thai rules of compatibility. It calculates no positions itself.
 //
 // Every rule and its source is described in docs/calculation-chart.md.
 package chart

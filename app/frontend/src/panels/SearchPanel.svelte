@@ -39,7 +39,7 @@
 </script>
 
 {#snippet day(label: string, value: Clock, set: (c: Clock) => void)}
-  <Popover disabled={scan.busy} title={label}>
+  <Popover disabled={scan.busy} title={label} align="end">
     {#snippet button()}<span class="mute">{label}</span> <span class="tab">{shortDate(value)}</span>{/snippet}
     {#snippet children()}<div class="date"><DateWheels {label} {value} onchange={set} /></div>{/snippet}
   </Popover>
@@ -81,34 +81,41 @@
   </div>
 {/if}
 
-{#if scan.value}
-  {const r = $derived(scan.value)}
-  <div class="part">
-    <div role="status">
-      <h2>พบ {events.length.toLocaleString('en')} เหตุการณ์</h2>
-      <p class="small mute">{shortDate(clockAt(r.request.from, search.zone))} ถึง {shortDate(clockAt(r.request.to, search.zone))}</p>
+<div class="results">
+  {#if scan.value}
+    {const r = $derived(scan.value)}
+    <div class="part">
+      <div role="status">
+        <h2>พบ {events.length.toLocaleString('en')} เหตุการณ์</h2>
+        <p class="small mute">{shortDate(clockAt(r.request.from, search.zone))} ถึง {shortDate(clockAt(r.request.to, search.zone))}</p>
+      </div>
+      {#if app.companion}<button type="button" class="pill" onclick={() => send(r)}>ส่งออก</button>{/if}
     </div>
-    {#if app.companion}<button type="button" class="pill" onclick={() => send(r)}>ส่งออก</button>{/if}
-  </div>
-  {#if !app.companion}<p class="small mute note">เทียบกับดวงก่อนค้นหา จึงจะเห็นเรือนกับมุม และส่งออกได้</p>{/if}
-  {#if !events.length}<p class="none">ไม่พบเหตุการณ์ในช่วงเวลานี้ ลองขยายช่วงเวลาหรือเลือกดาวเพิ่ม</p>{/if}
-  {#each months as m (m.title)}
-    <div class="part"><h3>{m.title}</h3></div>
-    {#each m.list as { e, c } (e.time + e.body + e.kind)}
-      <button type="button" class="item found" onclick={() => sky.goTo(Date.parse(e.time))} aria-label="ดูบนจักร {eventText(e, app.names)} {shortDate(c)}">
-        <b class="tab">{c.day}</b><Num body={e.body} />
-        <span>{eventText(e, app.names)}</span>
-        <span class="under tab">{time(c)}{#if e.transit.house}{' '}เรือน{app.names.houses[e.transit.house - 1]}{/if}{#each byOrb(e.aspects) as a (a.b)}<span>{aspectName(a.angle)}{app.names.bodies[a.b]} {degrees(a.orb)}</span>{/each}</span>
-      </button>
+    {#if !app.companion}<p class="small mute note">เทียบกับดวงก่อนค้นหา จึงจะเห็นเรือนกับมุม และส่งออกได้</p>{/if}
+    {#if !events.length}<p class="none">ไม่พบเหตุการณ์ในช่วงเวลานี้ ลองขยายช่วงเวลาหรือเลือกดาวเพิ่ม</p>{/if}
+    {#each months as m (m.title)}
+      <section>
+        <div class="part"><h3>{m.title}</h3></div>
+        {#each m.list as { e, c } (e.time + e.body + e.kind)}
+          <button type="button" class="item found" onclick={() => sky.goTo(Date.parse(e.time))} aria-label="ดูบนจักร {eventText(e, app.names)} {shortDate(c)}">
+            <b class="tab">{c.day}</b><Num body={e.body} />
+            <span>{eventText(e, app.names)}</span>
+            <span class="under tab">{time(c)}{#if e.transit.house}{' '}เรือน{app.names.houses[e.transit.house - 1]}{/if}{#each byOrb(e.aspects) as a (a.b)}<span>{aspectName(a.angle)}{app.names.bodies[a.b]} {degrees(a.orb)}</span>{/each}</span>
+          </button>
+        {/each}
+      </section>
     {/each}
-  {/each}
-  {#if events.length > search.shown}
-    <button type="button" class="pill more" onclick={() => search.more()}><Icon name="down" />แสดงเพิ่ม (เหลือ {(events.length - search.shown).toLocaleString('en')})</button>
+    {#if events.length > search.shown}
+      <button type="button" class="pill more" onclick={() => search.more()}><Icon name="down" />แสดงเพิ่ม (เหลือ {(events.length - search.shown).toLocaleString('en')})</button>
+    {/if}
+  {:else}
+    <p class="none">{scan.busy ? 'กำลังค้นหา…' : 'เลือกช่วงวันที่และดาว แล้วกดเริ่มค้นหา ผลจะแสดงตรงนี้'}</p>
   {/if}
-{/if}
+</div>
 
 <style>
-  .form { display: flex; flex-direction: column; gap: 10px; padding: 6px 8px 8px; }
+  .form { display: flex; flex-direction: column; gap: 10px; padding: 6px 8px 14px; }
+  .results { border-top: 1px solid var(--line); padding-top: 6px; }
   .date { width: 250px; }
   .span { flex: 1; padding: 0 4px; }
   .bodies { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 5px; }

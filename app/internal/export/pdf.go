@@ -45,8 +45,8 @@ func (p printer) pdf(ctx context.Context, r Report) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s, ok := r.(Scan); ok && len(s.Result.Events) > MaxPDFEvents {
-		return nil, &Error{Kind: TooLong, Err: fmt.Errorf("%d events, the limit is %d", len(s.Result.Events), MaxPDFEvents)}
+	if err := checkLength(r); err != nil {
+		return nil, err
 	}
 	if len(p.browsers) == 0 {
 		return nil, &Error{Kind: NoBrowser, Err: errors.New("neither Microsoft Edge nor Google Chrome was found")}
@@ -70,6 +70,13 @@ func (p printer) pdf(ctx context.Context, r Report) ([]byte, error) {
 		return nil, &Error{Kind: TimedOut, Err: err}
 	}
 	return nil, &Error{Kind: PrintFailed, Err: err}
+}
+
+func checkLength(r Report) error {
+	if s, ok := r.(Scan); ok && len(s.Result.Events) > MaxPDFEvents {
+		return &Error{Kind: TooLong, Err: fmt.Errorf("%d events, the limit is %d", len(s.Result.Events), MaxPDFEvents)}
+	}
+	return nil
 }
 
 func (p printer) print(ctx context.Context, browser string, html []byte, title string) (data []byte, err error) {

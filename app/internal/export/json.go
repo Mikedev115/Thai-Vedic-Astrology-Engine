@@ -16,7 +16,7 @@ import (
 // field changes its meaning or goes away.
 const (
 	FormatName    = "aetoxastro-export"
-	FormatVersion = 1
+	FormatVersion = 2 // 2: compatibility has rules instead of score
 )
 
 // FileHeader is at the top of every JSON file. Years are CE and times ISO 8601.
@@ -31,7 +31,8 @@ type FileHeader struct {
 type ChartDetails struct {
 	TanuSet     chart.TanuSet  `json:"tanuSet"`
 	LifePeriods []taksa.Period `json:"lifePeriods"` // ทักษาเสวยอายุ, ages in years
-	Rows        []view.Row     `json:"rows"`        // the planet table in Thai, lagna first
+	Rows        []view.Row     `json:"rows"`        // the planet table of D1 in Thai, lagna first
+	Divided     view.Divided   `json:"divided"`     // the same for D3 and D9
 	Tables      view.Tables    `json:"tables"`      // D1, D3 and D9 as tables in Thai
 }
 
@@ -40,7 +41,7 @@ func detailsOf(c model.Chart) (ChartDetails, error) {
 	if err != nil {
 		return ChartDetails{}, badInput(err)
 	}
-	return ChartDetails{v.TanuSet, v.LifePeriods, v.Rows, v.Tables}, nil
+	return ChartDetails{v.TanuSet, v.LifePeriods, v.Rows, v.Divided, v.Tables}, nil
 }
 
 // The JSON files, one type for each report.
@@ -52,10 +53,10 @@ type (
 	}
 	CompatibilityFile struct {
 		FileHeader
-		A       model.Chart      `json:"a"`
-		B       model.Chart      `json:"b"`
-		Score   chart.Ashtakoota `json:"score"`
-		Aspects []model.Aspect   `json:"aspects"`
+		A       model.Chart    `json:"a"`
+		B       model.Chart    `json:"b"`
+		Rules   []chart.Rule   `json:"rules"`
+		Aspects []model.Aspect `json:"aspects"`
 
 		DetailsA ChartDetails `json:"detailsA"`
 		DetailsB ChartDetails `json:"detailsB"`
@@ -72,6 +73,7 @@ type (
 	ScanFile struct {
 		FileHeader
 		Result model.ScanResult `json:"result"`
+		Taksa  []taksa.Change   `json:"taksa"` // what runs at the start, then every change
 	}
 )
 
@@ -96,7 +98,7 @@ func (r Compatibility) payload() (any, error) {
 		return nil, err
 	}
 	b, err := detailsOf(r.B)
-	return CompatibilityFile{header("compatibility", r.Options), r.A, r.B, r.Score, r.Aspects, a, b}, err
+	return CompatibilityFile{header("compatibility", r.Options), r.A, r.B, r.Rules, r.Aspects, a, b}, err
 }
 
 func (r Transit) payload() (any, error) {
@@ -108,7 +110,11 @@ func (r Transit) payload() (any, error) {
 }
 
 func (r Scan) payload() (any, error) {
-	return ScanFile{header("scan", r.Options), r.Result}, r.check()
+	if err := r.check(); err != nil {
+		return nil, err
+	}
+	t, err := r.taksa()
+	return ScanFile{header("scan", r.Options), r.Result, t.changes}, err
 }
 
 // JSON writes everything in the report, whatever sections were chosen.

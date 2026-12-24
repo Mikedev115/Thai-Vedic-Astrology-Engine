@@ -112,7 +112,4 @@ func (m *markdown) block(b block) {
 		m.line("### %s %s\n", md(c.Badge), md(c.Title))
 		m.table(&c.Table)
 	}
-	if b.Score != nil {
-		m.line("**%s จาก %s คะแนน (%d%%)**\n", md(b.Score.Value), md(b.Score.Max), b.Score.Percent)
-	}
 }

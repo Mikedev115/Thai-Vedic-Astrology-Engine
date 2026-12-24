@@ -1,28 +1,29 @@
-# Aetox Astro
+# Astro
 
 โปรแกรมโหราศาสตร์ไทยสำหรับ Windows คำนวณดาวตามคัมภีร์สุริยยาตร์ เป็นไฟล์ `.exe` ไฟล์เดียว ไม่ต้องติดตั้ง หน้าจอเป็นภาษาไทยทั้งหมด
 
 [ดาวน์โหลด](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) · [คู่มือการใช้งาน](docs/guide.md) · [วิธีคำนวณ](docs/calculation.md) · [English](#english)
 
-![หน้าดาวจร ดาวของตอนนี้และแถบเวลา](docs/images/sky.png)
-
 ![หน้าดวงกำเนิด จักรและตำแหน่งดาว](docs/images/natal.png)
+
+![หน้าดาวจร ดาวของตอนนี้และแถบเวลา](docs/images/sky.png)
 
 ![เลือกวันเกิดและสถานที่เกิดโดยไม่ต้องพิมพ์](docs/images/sheet.png)
 
-![หน้าทักษา โหมดมืด](docs/images/taksa.png)
+![ทักษาในหน้าดวงกำเนิด โหมดมืด](docs/images/taksa.png)
 
 คนในภาพเป็นคนสมมติ
 
 ## ทำอะไรได้
 
-- **ดาวจร** เปิดมาเห็นดาวของตอนนี้ทันที ลากแถบเวลาแล้วดาวเลื่อนตาม เทียบกับดวงกำเนิดได้ และค้นหาวันที่ดาวย้ายราศี เริ่มพักร และเลิกพักร
-- **ดวงกำเนิด** ราศีจักร นวางค์จักร ตรียางค์จักร ตำแหน่งดาว นักษัตร ฤกษ์ เรือน มาตรฐานดาว ตนุเศษ มุมสัมพันธ์ โยค และมหาทศา
-- **ดวงสมพงษ์** เทียบสองดวง คะแนนเต็ม 36 และมุมระหว่างดาวของสองคน
+- **ดาวจร** เห็นดาวของตอนนี้ทันที ลากแถบเวลาแล้วดาวเลื่อนตาม เทียบกับดวงกำเนิดได้ และค้นหาวันที่ดาวย้ายราศี เริ่มพักร และเลิกพักร
+- **ดวงกำเนิด** ราศีจักร ตรียางค์จักร นวางค์จักร ตำแหน่งดาว นักษัตร ฤกษ์ เรือน มาตรฐานดาว ตนุเศษ มุมสัมพันธ์ โยค และมหาทศา
+- **ดวงสมพงษ์** เทียบสองดวงตามเกณฑ์ไทย ทั้งราศีจักรและนวางค์จักร และมุมระหว่างดาวของสองคน
 - **ทักษา** ทักษาเดิม ทักษาจรตามอายุ ทักษาเสวยอายุ และตรวจอักษรในชื่อ
 - **สถานที่เกิด** เลือกภาค จังหวัด และอำเภอ หรือกดบนแผนที่ โดยไม่ต้องพิมพ์
 - **คลังดวง** บันทึก ค้นหา แก้ไข ลบ และนำเข้ารายชื่อจากโปรแกรมเดิม
 - **ส่งออก** PDF, Markdown และ JSON ส่วนผลการค้นหาดาวจรส่งออกเป็นไฟล์ปฏิทิน (ICS) ได้ด้วย
+- **แบบคำสั่ง** `astro.exe` ทำทุกอย่างข้างต้นจาก PowerShell หรือสคริปต์ ตอบเป็นข้อความหรือ JSON ดู [docs/cli.md](docs/cli.md)
 - โหมดสว่างและโหมดมืด ย่อและขยายหน้าจอได้ตั้งแต่ 70% ถึง 200%
 
 ## ดาวน์โหลดและเปิดครั้งแรก
@@ -47,7 +48,7 @@ Get-FileHash .\AetoxAstro.exe -Algorithm SHA256
 
 ## อัปเดต
 
-โปรแกรมตรวจหารุ่นใหม่เองตอนเปิด ไม่เกินหนึ่งครั้งใน 24 ชั่วโมง กดเลขรุ่นข้างชื่อโปรแกรมเพื่อตรวจเองได้ โปรแกรมดาวน์โหลดรุ่นใหม่เมื่อคุณกด**อัปเดต**เท่านั้น จากนั้นตรวจค่า SHA-256 แทนที่ไฟล์เดิม แล้วเปิดใหม่ ถ้าเขียนไฟล์ในโฟลเดอร์ของโปรแกรมไม่ได้ โปรแกรมจะให้เปิดหน้าดาวน์โหลดแทน รายละเอียดอยู่ใน [docs/updating.md](docs/updating.md)
+โปรแกรมตรวจหารุ่นใหม่เองตอนเปิด ไม่เกินหนึ่งครั้งใน 24 ชั่วโมง กดเลขรุ่นมุมซ้ายล่างเพื่อตรวจเองได้ โปรแกรมดาวน์โหลดรุ่นใหม่เมื่อคุณกด**อัปเดต**เท่านั้น จากนั้นตรวจค่า SHA-256 แทนที่ไฟล์เดิม แล้วเปิดใหม่ ถ้าเขียนไฟล์ในโฟลเดอร์ของโปรแกรมไม่ได้ โปรแกรมจะให้เปิดหน้าดาวน์โหลดแทน รายละเอียดอยู่ใน [docs/updating.md](docs/updating.md)
 
 ## ข้อมูลของคุณอยู่ที่ไหน
 
@@ -85,7 +86,7 @@ go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
 powershell -ExecutionPolicy Bypass -File app\build.ps1
 ```
 
-สคริปต์ตรวจโค้ด รันการทดสอบทั้งหมด สร้าง `app\build\bin\AetoxAstro.exe` แล้วแสดงที่อยู่ ขนาด และค่า SHA-256 ของไฟล์
+สคริปต์ตรวจโค้ด รันการทดสอบทั้งหมด สร้าง `AetoxAstro.exe` และ `astro.exe` (แบบคำสั่ง) ใน `app\build\bin` แล้วแสดงที่อยู่ ขนาด และค่า SHA-256 ของไฟล์
 
 ระหว่างพัฒนา:
 
@@ -93,6 +94,7 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 | --- | --- |
 | `wails dev` ใน `app` | เปิดโปรแกรมแบบพัฒนา |
 | `npm run dev` ใน `app/frontend` | เปิดเฉพาะหน้าจอในเบราว์เซอร์ ใช้ข้อมูลของคนสมมติ |
+| `go build -tags cli -o build\bin\astro.exe .` ใน `app` | สร้างเฉพาะแบบคำสั่ง |
 | `go test ./...` ใน `app` | ทดสอบส่วนคำนวณ คลังดวง และการส่งออก |
 | `npm run check`, `npm test`, `npm run e2e` ใน `app/frontend` | ตรวจและทดสอบหน้าจอ |
 
@@ -117,19 +119,20 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 
 ## สิทธิ์การใช้งาน
 
-โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) สร้างขึ้นสำหรับระบบโหราศาสตร์ Aetox ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
+โปรเจกต์นี้เป็นกรรมสิทธิ์ (proprietary) ส่วนประกอบจากผู้อื่นเป็นไปตามสัญญาอนุญาตของส่วนนั้น
 
 ---
 
 ## English
 
-Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
+Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only.
 
-- **Features:** natal chart (D1, D9, D3), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
+- **Features:** natal chart (D1, D3, D9), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
+- **Command line:** `astro.exe` does all of this from a shell or a script, as text or JSON. See [docs/cli.md](docs/cli.md).
 - **Download:** `AetoxAstro.exe` from [Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest). The file is not code-signed, so Windows SmartScreen may warn at the first start.
 - **Needs:** 64-bit Windows 10 or later with Microsoft WebView2 (part of Windows 11). PDF export needs Microsoft Edge or Google Chrome.
 - **Updates:** the program checks GitHub at start, at most once in 24 hours. It downloads a new version only when you ask, and checks its SHA-256 before replacing itself. See [docs/updating.md](docs/updating.md).
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
 - **Calculation:** planets by the Suriyayat rules, Neptune, Pluto and the tenth lagna by astronomy (Lahiri), ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
-- **License:** proprietary, built for the Aetox Astrology system. Third-party parts keep their own licenses.
+- **License:** proprietary. Third-party parts keep their own licenses.

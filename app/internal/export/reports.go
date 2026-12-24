@@ -2,7 +2,6 @@ package export
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"time"
@@ -43,25 +42,45 @@ func (r Natal) document() (document, error) {
 		if d.Title == personName(c.Birth) {
 			facts = without(facts, "ชื่อ")
 		}
-		d.add(section{Blocks: []block{{Facts: facts}}})
+		d.add(SectionBasicInfo, section{Blocks: []block{{Facts: facts}}})
 	}
 	if o.has(SectionWheels) {
-		d.add(section{Blocks: []block{
+		// As on the screen: the dial, and under it the three wheels and the Taksa.
+		small := []figure{
+			{SVG: smallWheel("ราศีจักร", c.D1.Placements), Caption: "ราศีจักร"},
+			{SVG: smallWheel("ตรียางค์จักร", c.D3.Placements), Caption: "ตรียางค์จักร"},
+			{SVG: smallWheel("นวางค์จักร", c.D9.Placements), Caption: "นวางค์จักร"},
+		}
+		if o.has(SectionTaksa) && c.Taksa != nil && len(c.Taksa.Places) > 0 {
+			small = append(small, figure{SVG: smallTaksa(c.Taksa), Caption: "ทักษา"})
+		}
+		d.add(SectionWheels, section{Blocks: []block{
 			{Figures: []figure{{SVG: dial(c.D1.Placements, c.D1.Placements, c.D9.Placements, c.D1.LagnaSign), Class: "large",
 				Caption: "จักรราศีวิภาค วงกลางคือราศีจักร วงถัดมาคือนวางค์"}}},
-			{Figures: []figure{
-				{SVG: smallWheel("ราศีจักร", c.D1.Placements), Caption: "ราศีจักร"},
-				{SVG: smallWheel("นวางค์จักร", c.D9.Placements), Caption: "นวางค์จักร"},
-				{SVG: smallWheel("ตรียางค์จักร", c.D3.Placements), Caption: "ตรียางค์จักร"},
-			}},
-			{Reading: wheelReading([]string{"ราศีจักร", "นวางค์จักร", "ตรียางค์จักร"},
-				c.D1.Placements, c.D9.Placements, c.D3.Placements)},
+			{Figures: small},
+			{Reading: wheelReading([]string{"ราศีจักร", "ตรียางค์จักร", "นวางค์จักร"},
+				c.D1.Placements, c.D3.Placements, c.D9.Placements)},
 		}})
+		d.Cover = len(d.Sections)
 	}
 	if o.has(SectionPlanetTable) {
-		d.add(tableSection("ตำแหน่งดาว", "", natalTable(c, o), ""))
-		d.add(tableSection("ดาวในแต่ละจักร", "", wheelTables(c), ""))
-		d.add(tableSection("ภพและเจ้าเรือน", "", houseTable(c), ""))
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาว", "", natalTable(c, o), ""))
+		reasons, err := reasonTable(c, o)
+		if err != nil {
+			return document{}, err
+		}
+		houses := "ภพและเจ้าเรือน"
+		if !o.hasColumn(ColumnLordship) {
+			houses = "ภพ"
+		}
+		for _, x := range []struct {
+			title string
+			table table
+		}{{"ดาวในแต่ละจักร", wheelTables(c, o)}, {"ที่มาของสถานะ", reasons}, {houses, houseTable(c, o)}} {
+			if !x.table.empty() { // its columns are switched off
+				d.add(SectionPlanetTable, tableSection(x.title, "", x.table, ""))
+			}
+		}
 	}
 	if o.has(SectionYogas) {
 		t := table{Class: "yogas", Head: []string{"โยค", "ดาว", "ภพ", "ผล", "คำอธิบาย"}}
@@ -70,31 +89,31 @@ func (r Natal) document() (document, error) {
 		}
 		s := tableSection("โยคและเกณฑ์", "", t, "ไม่พบโยคในดวงนี้")
 		s.addTable(otherYogas(c))
-		d.add(s)
+		d.add(SectionYogas, s)
 	}
 	if o.has(SectionAspects) {
 		s := tableSection("มุมสัมพันธ์", "", aspectTable("ดาว", "กับดาว", c.D1.Aspects), "ไม่มีดาวทำมุมกันในระยะที่กำหนด")
 		s.addTable(otherAspects(c))
-		d.add(s)
+		d.add(SectionAspects, s)
 	}
 	if o.has(SectionDasha) {
 		s, err := dashaSection(c, o.now())
 		if err != nil {
 			return document{}, err
 		}
-		d.add(s)
+		d.add(SectionDasha, s)
 	}
 	if o.has(SectionTaksa) {
 		s, err := taksaSection(c, o.now())
 		if err != nil {
 			return document{}, err
 		}
-		d.add(s)
+		d.add(SectionTaksa, s)
 		if c.Taksa != nil {
 			if s, err = lifeSection(c, o.now()); err != nil {
 				return document{}, err
 			}
-			d.add(s)
+			d.add(SectionTaksa, s)
 		}
 	}
 	return d, nil
@@ -117,9 +136,6 @@ func (r Compatibility) document() (document, error) {
 		Kind:  "ดวงสมพงษ์",
 		Title: shorten(personName(r.A.Birth), titleLength/2) + " กับ " + shorten(personName(r.B.Birth), titleLength/2),
 	}
-	if len(r.Score.Kootas) > 0 && o.has(SectionScore) {
-		d.Lead = fmt.Sprintf("คะแนนสมพงษ์ %s จาก %s", number(r.Score.Total), number(r.Score.Max))
-	}
 	if o.has(SectionBasicInfo) {
 		fa, err := personFacts(r.A)
 		if err != nil {
@@ -135,10 +151,10 @@ func (r Compatibility) document() (document, error) {
 				t.add(text(fa[i].Name), text(fa[i].Value), text(fb[i].Value))
 			}
 		}
-		d.add(tableSection("ข้อมูลเกิด", "", t, ""))
+		d.add(SectionBasicInfo, tableSection("ข้อมูลเกิด", "", t, ""))
 	}
 	if o.has(SectionWheels) {
-		d.add(section{Title: "ราศีจักร", Blocks: []block{
+		d.add(SectionWheels, section{Title: "ราศีจักร", Blocks: []block{
 			{Figures: []figure{
 				{SVG: smallWheel("ราศีจักร", r.A.D1.Placements), Caption: a},
 				{SVG: smallWheel("ราศีจักร", r.B.D1.Placements), Caption: b},
@@ -146,40 +162,38 @@ func (r Compatibility) document() (document, error) {
 			{Reading: wheelReading([]string{a, b}, r.A.D1.Placements, r.B.D1.Placements)},
 		}})
 	}
-	if o.has(SectionScore) {
-		d.add(r.scoreSection(a, b))
+	if o.has(SectionRules) {
+		d.add(SectionRules, r.rulesSection(a, b))
 	}
 	if o.has(SectionPlanetTable) {
-		d.add(tableSection("ตำแหน่งดาวของ "+a, "", natalTable(r.A, o), ""))
-		d.add(tableSection("ตำแหน่งดาวของ "+b, "", natalTable(r.B, o), ""))
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาวของ "+a, "", natalTable(r.A, o), ""))
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาวของ "+b, "", natalTable(r.B, o), ""))
 	}
 	if o.has(SectionAspects) {
-		d.add(tableSection("มุมระหว่างสองดวง", "", aspectTable("ดาวของ "+a, "ดาวของ "+b, r.Aspects), "ไม่มีดาวทำมุมกันระหว่างสองดวง"))
+		d.add(SectionAspects, tableSection("มุมระหว่างสองดวง", "", aspectTable("ดาวของ "+a, "ดาวของ "+b, r.Aspects), "ไม่มีดาวทำมุมกันระหว่างสองดวง"))
 	}
 	return d, nil
 }
 
-func (r Compatibility) scoreSection(a, b string) section {
-	const title = "คะแนนสมพงษ์"
-	if len(r.Score.Kootas) == 0 || r.Score.Max <= 0 {
-		return section{Title: title, Blocks: []block{{Text: "ไม่มีข้อมูลคะแนน"}}}
+func (r Compatibility) rulesSection(a, b string) section {
+	const title = "เกณฑ์สมพงศ์"
+	if len(r.Rules) == 0 {
+		return section{Title: title, Blocks: []block{{Text: "ไม่มีข้อมูลเกณฑ์"}}}
 	}
-	t := table{Class: "kootas", Head: []string{"หัวข้อ", a, b, "คะแนน"}}
-	for _, k := range r.Score.Kootas {
-		t.add(text(k.Name), orDash(text(k.A)), orDash(text(k.B)), text(number(k.Score)+" / "+number(k.Max)))
+	wheels := map[string]string{"d1": "ราศีจักร", "d9": "นวางค์จักร"}
+	t := table{Class: "rules", Head: []string{"เกณฑ์", "จักร", a, b, "ผล"}}
+	for _, x := range r.Rules {
+		result := "ไม่เข้าเกณฑ์"
+		if x.Met {
+			result = x.Relation + " " + x.Text
+		}
+		t.add(text(x.Name), text(wheels[x.Division]), text(x.A), text(x.B), text(result))
 	}
 	return section{
-		Title: title,
-		Note:  "ตามตำรา " + a + " เป็นฝ่ายชาย และ " + b + " เป็นฝ่ายหญิง ลำดับนี้มีผลเฉพาะคะแนนวรรณะ",
-		Blocks: []block{
-			{Score: &score{number(r.Score.Total), number(r.Score.Max), int(math.Round(100 * r.Score.Total / r.Score.Max))}},
-			{Table: &t},
-		},
+		Title:  title,
+		Note:   "คนที่ 1 คือ " + a + " คนที่ 2 คือ " + b + " ไม่เข้าเกณฑ์ไม่ได้แปลว่าไม่ดี และตำราไม่มีคะแนนรวม",
+		Blocks: []block{{Table: &t}},
 	}
-}
-
-func number(x float64) string {
-	return strings.TrimSuffix(strings.TrimRight(fmt.Sprintf("%.2f", x), "0"), ".")
 }
 
 func (r Transit) fileBase() string {
@@ -223,7 +237,11 @@ func (r Transit) document() (document, error) {
 		if p := clean(r.Moment.Birth.Place); p != "" {
 			facts = append(facts, fact{"สถานที่ดาวจร", p, baseLength(p) > 28})
 		}
-		facts = append(facts, r.runningPeriods(at)...)
+		for _, p := range r.runningPeriods(at) {
+			if p.Value != "" {
+				facts = append(facts, p.fact)
+			}
+		}
 		natal, err := personFacts(r.Natal)
 		if err != nil {
 			return document{}, err
@@ -232,43 +250,70 @@ func (r Transit) document() (document, error) {
 		if d.Title == personName(r.Natal.Birth) {
 			natal = without(natal, "ชื่อ")
 		}
-		d.add(section{Blocks: []block{{Facts: append(natal, facts...)}}})
+		d.add(SectionBasicInfo, section{Blocks: []block{{Facts: append(natal, facts...)}}})
+	} else {
+		// Without the birth data they need a place of their own.
+		for _, p := range r.runningPeriods(at) {
+			value := p.Value
+			if value == "" {
+				value = "ไม่มีข้อมูล" + p.Name + "ในเวลานี้"
+			}
+			d.add(p.part, section{Title: p.Name, Blocks: []block{{Text: value}}})
+		}
 	}
 	if o.has(SectionWheels) {
-		d.add(section{Blocks: []block{
+		d.add(SectionWheels, section{Blocks: []block{
 			{Figures: []figure{{SVG: dial(r.Placements, r.Natal.D1.Placements, r.Placements, r.Natal.D1.LagnaSign), Class: "large medium",
 				Caption: "วงกลางคือดวงกำเนิด วงนอกคือดาวจร ชื่อภพนับจากลัคนากำเนิด"}}},
 			{Reading: wheelReading([]string{"ดวงกำเนิด", "ดาวจร"}, r.Natal.D1.Placements, r.Placements)},
 		}})
 	}
 	if o.has(SectionPlanetTable) {
-		d.add(tableSection("ตำแหน่งดาวจร", "เรือนและเจ้าเรือนนับจากลัคนากำเนิด",
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาวจร", "เรือนและเจ้าเรือนนับจากลัคนากำเนิด",
 			planetTable(r.Placements, r.Moment.D3.Placements, r.Moment.D9.Placements, o), "ไม่มีข้อมูลดาวจร"))
-		d.add(tableSection("ตำแหน่งดาวกำเนิด", "", natalTable(r.Natal, o), ""))
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาวกำเนิด", "", natalTable(r.Natal, o), ""))
 	}
 	if o.has(SectionAspects) {
-		d.add(tableSection("มุมถึงดวงกำเนิด", "", aspectTable("ดาวจร", "ดาวกำเนิด", r.Aspects), "ไม่มีดาวจรทำมุมกับดวงกำเนิด"))
+		d.add(SectionAspects, tableSection("มุมถึงดวงกำเนิด", "", aspectTable("ดาวจร", "ดาวกำเนิด", r.Aspects), "ไม่มีดาวจรทำมุมกับดวงกำเนิด"))
 	}
 	return d, nil
 }
 
-// runningPeriods are the dasha and the Taksa year at the moment of the transit.
-func (r Transit) runningPeriods(at time.Time) []fact {
-	var out []fact
-	if maha, antar, ok := chart.DashaAt(r.Natal.Dashas, at); ok && r.Options.has(SectionDasha) {
-		out = append(out, fact{"มหาทศา", chart.BodyName(maha.Lord) + " แทรก" + chart.BodyName(antar.Lord), false})
+// period is what runs at the moment of the transit, and the choice it belongs to.
+type period struct {
+	fact
+	part Section
+}
+
+// runningPeriods are the chosen ones of the dasha and the Taksa year at the
+// moment of the transit. The Value is "" when nothing runs then.
+func (r Transit) runningPeriods(at time.Time) []period {
+	var out []period
+	if r.Options.has(SectionDasha) {
+		p := period{fact{Name: "มหาทศา"}, SectionDasha}
+		if maha, antar, ok := chart.DashaAt(r.Natal.Dashas, at); ok {
+			p.Value = chart.BodyName(maha.Lord) + " แทรก" + chart.BodyName(antar.Lord)
+		}
+		out = append(out, p)
 	}
+	if r.Options.has(SectionTaksa) {
+		out = append(out, period{fact{Name: "ทักษาจร", Value: r.taksaYear(at)}, SectionTaksa})
+	}
+	return out
+}
+
+func (r Transit) taksaYear(at time.Time) string {
 	birth, err := localMoment(r.Natal)
-	if err != nil || r.Natal.Taksa == nil || !r.Options.has(SectionTaksa) || at.Before(birth) {
-		return out
+	if err != nil || r.Natal.Taksa == nil || at.Before(birth) {
+		return ""
 	}
 	age := fullYears(birth, at) + 1
 	for _, a := range r.Natal.Taksa.Ages {
 		if a.Age == age {
-			out = append(out, fact{"ทักษาจร", fmt.Sprintf("อายุย่าง %d ดาว%s ตกภูมิ%s", age, chart.BodyName(a.Body), a.Place), false})
+			return fmt.Sprintf("อายุย่าง %d ดาว%s ตกภูมิ%s", age, chart.BodyName(a.Body), a.Place)
 		}
 	}
-	return out
+	return ""
 }
 
 func (r Scan) birth() model.BirthData { return r.Result.Natal.Birth }
@@ -337,43 +382,85 @@ func (r Scan) document() (document, error) {
 			{"ดาวที่ค้นหา", strings.Join(bodyNames(r.Result.Request.Bodies), ", "), true},
 			{"พบ", fmt.Sprintf("%d เหตุการณ์", len(r.Result.Events)), true},
 		}
-		d.add(section{Blocks: []block{{Facts: append(found, facts...)}}})
+		d.add(SectionBasicInfo, section{Blocks: []block{{Facts: append(found, facts...)}}})
 	}
 
-	t := table{Class: "events", Head: []string{"วันเวลา", "เหตุการณ์", "ตำแหน่ง", "เรือน", "มุมกับดวงกำเนิด"}}
-	for _, e := range r.events() {
-		at := e.Time.In(from.Location())
-		title := fmt.Sprintf("%s %d", monthNames[at.Month()-1], buddhistYear(at))
-		if n := len(t.Groups); n == 0 || t.Groups[n-1].Title != title {
-			t.Groups = append(t.Groups, group{Title: title})
-		}
-		var aspects []string
-		for _, a := range e.Aspects {
-			aspects = append(aspects, aspectText(a))
-		}
-		t.add(
-			text(fmt.Sprintf("%d %s %s", at.Day(), monthShort[at.Month()-1], clock(at))),
-			cell{Badge: chart.Numeral(e.Body), Text: eventText(e, "")},
-			text(chart.SignName(e.Transit.Sign)+" "+degrees(e.Transit.DegreeInSign)),
-			text(chart.HouseName(e.Transit.House)),
-			list(aspects),
-		)
-	}
-	d.add(tableSection("ลำดับเหตุการณ์", "เวลาตามเขตเวลาเกิด "+zoneName(from)+" เรือนนับจากลัคนากำเนิด", t, "ไม่พบเหตุการณ์ในช่วงเวลานี้"))
-
+	// The birth chart comes first: the houses, places and aspects below refer to it.
 	if o.has(SectionWheels) {
-		d.add(section{Title: "ดวงกำเนิดที่ใช้อ้างอิง", Blocks: []block{
+		d.add(SectionWheels, section{Title: "ดวงกำเนิดที่ใช้อ้างอิง", Blocks: []block{
 			{Figures: []figure{{SVG: smallWheel("ราศีจักร", natal.D1.Placements), Caption: "ราศีจักร"}}},
 			{Reading: wheelReading([]string{"ราศีจักร"}, natal.D1.Placements)},
 		}})
 	}
 	if o.has(SectionPlanetTable) {
-		d.add(tableSection("ตำแหน่งดาวกำเนิด", "", natalTable(natal, o), ""))
+		d.add(SectionPlanetTable, tableSection("ตำแหน่งดาวกำเนิด", "", natalTable(natal, o), ""))
 	}
+
+	taksa, err := r.taksa()
+	if err != nil {
+		return document{}, err
+	}
+	if !o.has(SectionTaksa) {
+		taksa.natal = nil
+	}
+	t := table{Class: "events", Head: []string{"วันเวลา", "เหตุการณ์", "ตำแหน่ง", "เรือน", "มุมกับดวงกำเนิด"}}
+	note := "เวลาตามเขตเวลาเกิด " + zoneName(from) + " เรือนนับจากลัคนากำเนิด"
+	if taksa.natal != nil {
+		d.add(SectionTaksa, taksa.section())
+		t.Class = "events with-taksa"
+		t.Head = slices.Insert(t.Head, 4, "ภูมิทักษา")
+	}
+	month := func(at time.Time) {
+		title := fmt.Sprintf("%s %d", monthNames[at.Month()-1], buddhistYear(at))
+		if n := len(t.Groups); n == 0 || t.Groups[n-1].Title != title {
+			t.Groups = append(t.Groups, group{Title: title})
+		}
+	}
+	// The changes of the Taksa stand between the events, where they happen.
+	changes := taksa.inside()
+	changesUntil := func(end time.Time) {
+		for taksa.natal != nil && len(changes) > 0 && !changes[0].Time.After(end) {
+			c := changes[0]
+			changes = changes[1:]
+			at := c.Time.In(from.Location())
+			month(at)
+			t.add(text(fmt.Sprintf("%d %s", at.Day(), monthShort[at.Month()-1])),
+				cell{Badge: chart.Numeral(c.Body), Text: changeText(c)}, text("–"), text("–"),
+				list([]string{"เดิม" + c.Place}), text("–")).Current = true
+		}
+	}
+	for _, e := range r.events() {
+		changesUntil(e.Time)
+		at := e.Time.In(from.Location())
+		month(at)
+		var aspects []string
+		for _, a := range e.Aspects {
+			aspects = append(aspects, aspectText(a))
+		}
+		cells := []cell{
+			text(fmt.Sprintf("%d %s %s", at.Day(), monthShort[at.Month()-1], clock(at))),
+			cell{Badge: chart.Numeral(e.Body), Text: eventText(e, "")},
+			text(chart.SignName(e.Transit.Sign) + " " + degrees(e.Transit.DegreeInSign)),
+			text(chart.HouseName(e.Transit.House)),
+			list(aspects),
+		}
+		if taksa.natal != nil {
+			cells = slices.Insert(cells, 4, list(taksa.places(e.Body, e.Time)))
+		}
+		t.add(cells...)
+	}
+	if len(r.Result.Events) > 0 { // alone they would hide that nothing was found
+		changesUntil(to)
+	}
+	d.add("", tableSection("ลำดับเหตุการณ์", note, t, "ไม่พบเหตุการณ์ในช่วงเวลานี้"))
 	return d, nil
 }
 
-func (d *document) add(s section) { d.Sections = append(d.Sections, s) }
+// add names the choice in Options that a section belongs to, "" for none.
+func (d *document) add(part Section, s section) {
+	s.Part = part
+	d.Sections = append(d.Sections, s)
+}
 
 func prepare(o Options, charts ...model.Chart) error {
 	if err := o.check(); err != nil {

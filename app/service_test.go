@@ -264,6 +264,90 @@ func TestWheelTables(t *testing.T) {
 	}
 }
 
+// The planet table of each wheel, against the wheel itself.
+func TestDividedRows(t *testing.T) {
+	a, _ := testApp(t)
+	v, err := a.Read(somchai)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []struct {
+		rows  []view.Row
+		wheel model.Division
+		table view.WheelTable
+	}{{v.Rows, v.Chart.D1, v.Tables.D1}, {v.Divided.D3, v.Chart.D3, v.Tables.D3}, {v.Divided.D9, v.Chart.D9, v.Tables.D9}} {
+		if len(w.rows) != len(v.Rows) {
+			t.Fatalf("%s: %d rows", w.wheel.Name, len(w.rows))
+		}
+		for i, r := range w.rows {
+			p, line := w.wheel.Placements[i], w.table.Rows[i]
+			if r.Body != p.Body || r.Sign != line.Sign || r.House != line.HouseName || r.Nakshatra != v.Rows[i].Nakshatra {
+				t.Errorf("%s: %+v, want %+v", w.wheel.Name, r, line)
+			}
+			has := func(text string) bool {
+				return slices.ContainsFunc(r.Marks, func(m view.Mark) bool { return m.Text == text })
+			}
+			if has("เรือนเกณฑ์") != (r.Body != model.Lagna && p.House%3 == 1) || (has("ตนุเศษ") && w.wheel.Name != "D1") {
+				t.Errorf("%s: %s in house %d has %v", w.wheel.Name, r.Body, p.House, r.Marks)
+			}
+		}
+	}
+	// Aries 6°54′ is in the third navamsa: Gemini, the lagna of D9.
+	jupiter := v.Divided.D9[5]
+	if jupiter.Sign != "เมถุน" || jupiter.House != "ตนุ" || jupiter.Poison != "" || v.Divided.D3[5].Poison != "พิษนาค" {
+		t.Errorf("Jupiter in D9 %+v, in D3 %+v", jupiter, v.Divided.D3[5])
+	}
+	if mercury := v.Divided.D9[4]; !slices.Contains(mercury.Marks, view.Mark{Text: "ตนุลัคน์", Tone: "plain", Why: "เป็นเจ้าเรือนของราศีลัคนา (เมถุน)"}) {
+		t.Errorf("Mercury rules the lagna of D9: %+v", mercury)
+	}
+}
+
+// Every mark says which rule gave it, and the tables stay without reasons.
+func TestReasons(t *testing.T) {
+	a, _ := testApp(t)
+	v, err := a.Read(somchai)
+	if err != nil {
+		t.Fatal(err)
+	}
+	why := func(r view.Row) string {
+		var out []string
+		for _, m := range r.Marks {
+			out = append(out, m.Text+": "+m.Why)
+		}
+		return strings.Join(append(out, r.PoisonWhy), "|")
+	}
+	for _, c := range []struct {
+		row  view.Row
+		want string
+	}{
+		{v.Rows[5], "ราชาโชค: ราศีเมษเป็นราชาโชคของพฤหัสบดี|อยู่ตรียางค์ที่ 1 (0° ถึง 10°) ของราศีเมษ"},
+		{v.Rows[8], "เกษตร: ราศีกุมภ์เป็นเกษตรของราหู|ตนุลัคน์: เป็นเจ้าเรือนของราศีลัคนา (กุมภ์)|เรือนเกณฑ์: อยู่เรือนที่ 1 (เรือนเกณฑ์คือ 1 4 7 10)|"},
+	} {
+		if got := why(c.row); got != c.want {
+			t.Errorf("got  %s\nwant %s", got, c.want)
+		}
+	}
+	for _, rows := range [][]view.Row{v.Rows, v.Divided.D3, v.Divided.D9} {
+		for _, r := range rows {
+			if (r.Poison == "") != (r.PoisonWhy == "") {
+				t.Errorf("%s: %q because %q", r.Name, r.Poison, r.PoisonWhy)
+			}
+			for _, m := range r.Marks {
+				if m.Why == "" {
+					t.Errorf("%s: %s without a reason", r.Name, m.Text)
+				}
+			}
+		}
+	}
+	for _, r := range v.Tables.D1.Rows {
+		for _, m := range r.Status {
+			if m.Why != "" {
+				t.Errorf("table: %s has %q", r.Name, m.Why)
+			}
+		}
+	}
+}
+
 func TestRetrogradeAndCombustMarks(t *testing.T) {
 	a, _ := testApp(t)
 	marksOf := func(y, mo, d, h, mi int, b model.Body) string {
@@ -303,8 +387,8 @@ func TestCompareAndTransit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Score.Max != 36 || len(c.Score.Kootas) != 8 || c.A.Chart.Birth != somchai || c.B.Chart.Birth != somying || len(c.Aspects) == 0 {
-		t.Errorf("score %+v, %d aspects", c.Score, len(c.Aspects))
+	if len(c.Rules) != 5 || c.A.Chart.Birth != somchai || c.B.Chart.Birth != somying || len(c.Aspects) == 0 {
+		t.Errorf("rules %+v, %d aspects", c.Rules, len(c.Aspects))
 	}
 	checkFilled(t, "Compare", c)
 
@@ -570,6 +654,21 @@ func TestSky(t *testing.T) {
 	for _, bad := range [][2]int{{0, 3}, {60, 0}, {60, maxPath + 1}} {
 		if _, err := a.SkyPath(morning, bad[0], bad[1]); err == nil {
 			t.Errorf("%v is accepted", bad)
+		}
+	}
+
+	paces, err := a.SkyPaces(morning, 2)
+	if err != nil || len(paces) != 2 {
+		t.Fatalf("%v, %v", paces, err)
+	}
+	for i, p := range sky.Placements {
+		if (paces[0][i] == model.PaceBack) != p.Retrograde {
+			t.Errorf("%s: %s, retrograde %v", p.Body, paces[0][i], p.Retrograde)
+		}
+	}
+	for _, bad := range []int{0, maxPath + 1} {
+		if _, err := a.SkyPaces(morning, bad); err == nil {
+			t.Errorf("%d days are accepted", bad)
 		}
 	}
 

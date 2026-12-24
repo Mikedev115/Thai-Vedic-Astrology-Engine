@@ -142,13 +142,14 @@ var combustOrbs = map[model.Body]struct{ direct, retro float64 }{
 }
 
 func isCombust(p model.Position, sunLon float64) bool {
-	o, ok := combustOrbs[p.Body]
-	if !ok {
-		return false
+	orb := combustOrb(p.Body, p.Retrograde)
+	return orb > 0 && separation(p.Longitude, sunLon) <= orb+boundaryEps
+}
+
+// combustOrb is 0 for a body that is never combust.
+func combustOrb(b model.Body, retrograde bool) float64 {
+	if retrograde {
+		return combustOrbs[b].retro
 	}
-	orb := o.direct
-	if p.Retrograde {
-		orb = o.retro
-	}
-	return separation(p.Longitude, sunLon) <= orb+boundaryEps
+	return combustOrbs[b].direct
 }

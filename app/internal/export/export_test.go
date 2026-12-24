@@ -146,8 +146,8 @@ func TestContent(t *testing.T) {
 			"## โยคและเกณฑ์", "## มุมสัมพันธ์", "## มหาทศา", "## ทักษา", "เกิดวันเสาร์", "กาลกิณี",
 		},
 		"compatibility": {
-			"# ดวงสมพงษ์ สมชาย กล้าทดสอบ กับ สมหญิง ตัวอย่างดี", "## คะแนนสมพงษ์", " จาก 36 คะแนน",
-			"วรรณะ", "วัศยะ", "ดารา", "โยนิ", "มิตรภาพดาวเจ้าราศี", "คณะ", "ภกูฏ", "นาฑี",
+			"# ดวงสมพงษ์ สมชาย กล้าทดสอบ กับ สมหญิง ตัวอย่างดี", "## เกณฑ์สมพงศ์", "คนที่ 1 คือ สมชาย กล้าทดสอบ",
+			"ลัคนาสมพงศ์", "จันทร์สมพงศ์", "ตนุลัคน์ร่วมลัคนา", "กดุมภะร่วมลัคนา", "จันทร์ร่วมนวางค์",
 			"## ตำแหน่งดาวของ สมชาย กล้าทดสอบ", "## ตำแหน่งดาวของ สมหญิง ตัวอย่างดี", "## มุมระหว่างสองดวง",
 		},
 		"transit": {
@@ -241,6 +241,35 @@ func TestPlanetTableMatchesChart(t *testing.T) {
 			t.Errorf("%s dignities %v, want %v", p.Body, cells[10].List, p.Dignities)
 		}
 	}
+}
+
+// The first page of a birth chart shows the birth data, the dial, the three wheels
+// and the Taksa together.
+func TestNatalCover(t *testing.T) {
+	cover := func(o Options) string {
+		page, err := HTML(reports(t, o)["natal"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, rest, _ := strings.Cut(string(page), `<div class="cover">`)
+		first, _, _ := strings.Cut(rest, `<section data-part="planetTable">`)
+		return first
+	}
+	has := func(page, what string, want bool) {
+		t.Helper()
+		if strings.Contains(page, what) != want {
+			t.Errorf("%s on the first page: %v", what, !want)
+		}
+	}
+	all := cover(Options{})
+	for _, x := range []string{"<h1", "สถานที่เกิด", "จักรราศีวิภาค", "ราศีจักร", "ตรียางค์จักร", "นวางค์จักร", "ทักษา"} {
+		has(all, x, true)
+	}
+	for _, p := range chartOf(t, somying).Taksa.Places {
+		has(all, ">"+p.Name+"</text>", true)
+	}
+	has(cover(Options{Sections: []Section{SectionWheels, SectionPlanetTable}}), `aria-label="ทักษา"`, false)
+	has(cover(Options{Sections: []Section{SectionBasicInfo, SectionPlanetTable}}), "<h1", false) // no wheels, no cover
 }
 
 func TestTransitHousesFromNatalLagna(t *testing.T) {
@@ -377,6 +406,73 @@ func TestMissingParts(t *testing.T) {
 	}
 }
 
+func taksaOf(t *testing.T, r Scan) scanTaksa {
+	t.Helper()
+	s, err := r.taksa()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// The birth chart that a scan refers to stands before what refers to it.
+func TestScanOrder(t *testing.T) {
+	text, err := Markdown(Scan{Result: yearScan()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	last := -1
+	for _, h := range []string{"## ดวงกำเนิดที่ใช้อ้างอิง", "## ตำแหน่งดาวกำเนิด", "## ทักษาในช่วงนี้", "## ลำดับเหตุการณ์"} {
+		at := strings.Index(string(text), h)
+		if at <= last {
+			t.Errorf("%q is at %d, after %d wanted", h, at, last)
+		}
+		last = at
+	}
+}
+
+// The section and the column of the Taksa come and go together.
+func TestTaksaOfScan(t *testing.T) {
+	with := []string{
+		"## ทักษาในช่วงนี้", "| ภูมิทักษา |",
+		"| 25 ก.ค. 2569 | ทักษาจร อายุย่าง 35 (มีผลอยู่แล้วเมื่อเริ่มช่วงนี้) | ๔ พุธ | กาลกิณี |", // already running
+		"**๕ ทักษาจร อายุย่าง 36 เปลี่ยนเป็นพฤหัสบดี**",
+	}
+	for _, o := range []Options{{}, {Sections: []Section{SectionTaksa}}, {Sections: []Section{}}} {
+		text, err := Markdown(Scan{yearScan(), o})
+		if err != nil {
+			t.Fatal(err)
+		}
+		checkMarkdown(t, text)
+		for _, w := range with {
+			if strings.Contains(string(text), w) != o.has(SectionTaksa) {
+				t.Errorf("sections %v: %q is wrong", o.Sections, w)
+			}
+		}
+	}
+
+	// On her birthday the places move on: Mercury leaves บริวารจร to Jupiter.
+	s := taksaOf(t, Scan{Result: yearScan()})
+	birthday := s.birth.AddDate(35, 0, 0)
+	for at, want := range map[time.Time]string{birthday.Add(-time.Minute): "เดิมกาลกิณี จรบริวาร", birthday: "เดิมกาลกิณี จรมนตรี"} {
+		if got := strings.Join(s.places(model.Mercury, at), " "); got != want {
+			t.Errorf("Mercury at %v: %q, want %q", at, got, want)
+		}
+	}
+	if got := s.places(model.Ketu, birthday); len(got) != 0 {
+		t.Errorf("Ketu has the places %v", got)
+	}
+
+	bare := yearScan()
+	bare.Natal.Taksa = nil
+	for _, f := range []Format{FormatMarkdown, FormatJSON, FormatICS} {
+		data, err := Bytes(t.Context(), Scan{Result: bare}, f)
+		if err != nil || strings.Contains(string(data), "ภูมิทักษา") {
+			t.Errorf("%s without a Taksa: %v", f, err)
+		}
+	}
+}
+
 func TestJSONRoundTrip(t *testing.T) {
 	head := func(report string) FileHeader {
 		return FileHeader{FormatName, FormatVersion, report, generated}
@@ -398,11 +494,11 @@ func TestJSONRoundTrip(t *testing.T) {
 		case Natal:
 			got, want = &NatalFile{}, &NatalFile{head(name), r.Chart, details(r.Chart)}
 		case Compatibility:
-			got, want = &CompatibilityFile{}, &CompatibilityFile{head(name), r.A, r.B, r.Score, r.Aspects, details(r.A), details(r.B)}
+			got, want = &CompatibilityFile{}, &CompatibilityFile{head(name), r.A, r.B, r.Rules, r.Aspects, details(r.A), details(r.B)}
 		case Transit:
 			got, want = &TransitFile{}, &TransitFile{head(name), r.Natal, r.Moment, r.Placements, r.Aspects, details(r.Natal)}
 		case Scan:
-			got, want = &ScanFile{}, &ScanFile{head(name), r.Result}
+			got, want = &ScanFile{}, &ScanFile{head(name), r.Result, taksaOf(t, r).changes}
 		}
 		d := json.NewDecoder(bytes.NewReader(data))
 		d.DisallowUnknownFields()

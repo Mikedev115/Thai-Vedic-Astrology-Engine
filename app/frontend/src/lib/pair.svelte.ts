@@ -1,7 +1,9 @@
 import { api } from './api'
+import type { Division } from './app.svelte'
+import { birthKey } from './birth'
 import { Task } from './task.svelte'
 import { personName } from './text'
-import type { BirthData, CompareView } from './types'
+import type { BirthData, ChartView, CompareView } from './types'
 
 export type Side = 0 | 1
 type Two<T> = readonly [T, T]
@@ -12,6 +14,22 @@ export class Pair {
   /** Names of chosen people who were deleted since. */
   gone = $state.raw<Two<string>>(['', ''])
   result = new Task<CompareView>()
+  /** The chart of one person, read while the other is not chosen yet, and whose it is. */
+  #alone = new Task<{ key: string; view: ChartView }>()
+  /** Which wheel of both people is on screen. */
+  division = $state<Division>('d1')
+
+  get #both() { return !!this.people[0] && !!this.people[1] }
+  get busy() { return this.#both ? this.result.busy : this.#alone.busy }
+  get error() { return this.#both ? this.result.error : this.#alone.error }
+
+  /** The chart of one side. The first person keeps theirs while the two are compared. */
+  view(side: Side): ChartView | null {
+    const person = this.people[side]
+    if (!person) return null
+    const alone = this.#alone.value
+    return (side ? this.result.value?.b : this.result.value?.a) ?? (alone?.key === birthKey(person) ? alone.view : null)
+  }
 
   choose(side: Side, person: BirthData | null) {
     this.gone = side ? [this.gone[0], ''] : ['', this.gone[1]]
@@ -25,8 +43,11 @@ export class Pair {
 
   compare() {
     const [a, b] = this.people
-    if (a && b) void this.result.run(() => api.Compare(a, b))
-    else this.result.reset()
+    if (a && b) return void this.result.run(() => api.Compare(a, b))
+    this.result.reset()
+    const one = a ?? b
+    if (one) void this.#alone.run(async () => ({ key: birthKey(one), view: await api.Read(one) }))
+    else this.#alone.reset()
   }
 
   #set(people: Two<BirthData | null>) {

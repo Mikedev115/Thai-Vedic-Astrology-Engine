@@ -68,20 +68,24 @@ func planets(t time.Time) ([]model.Placement, error) {
 	return sky.D1.Placements[1:], nil
 }
 
+// inside is the moment itself, or the nearest one in the years of the engine.
+func inside(t time.Time) time.Time {
+	if first := timeOf(engineFirst); t.Before(first) {
+		return first
+	}
+	if last := timeOf(engineLast); t.After(last) {
+		return last
+	}
+	return t
+}
+
 // Path is the longitude of every body in model.Planets order at count moments,
 // one step apart. The screen moves the planets along it. Moments outside the
 // years of the engine give the nearest one inside.
 func Path(from time.Time, step time.Duration, count int) ([][]float64, error) {
-	first, last := timeOf(engineFirst), timeOf(engineLast)
 	out := make([][]float64, count)
 	for i := range out {
-		t := from.Add(time.Duration(i) * step)
-		if t.Before(first) {
-			t = first
-		} else if t.After(last) {
-			t = last
-		}
-		pos, err := engine.Positions(t)
+		pos, err := engine.Positions(inside(from.Add(time.Duration(i) * step)))
 		if err != nil {
 			return nil, err
 		}

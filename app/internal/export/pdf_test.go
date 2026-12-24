@@ -207,6 +207,9 @@ func TestPrinterFailures(t *testing.T) {
 	for i := range long.Events {
 		long.Events[i] = yearScan().Events[0]
 	}
+	if _, err := Preview(Scan{Result: long}, FormatPDF); KindOf(err) != TooLong {
+		t.Errorf("preview of a scan that is too long: %v", err)
+	}
 	if _, err := good.pdf(context.Background(), Scan{Result: long}); KindOf(err) != TooLong {
 		t.Errorf("a scan that is too long: %v", err)
 	}

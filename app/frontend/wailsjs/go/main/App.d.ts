@@ -32,6 +32,8 @@ export function Export(arg1:main.ExportRequest):Promise<main.ExportResult>;
 
 export function ExportOptions():Promise<main.ExportOptions>;
 
+export function ExportPreview(arg1:main.ExportRequest):Promise<string>;
+
 export function ImportOld(arg1:string):Promise<store.ImportResult>;
 
 export function InstallUpdate():Promise<void>;
@@ -67,6 +69,8 @@ export function ShowInFolder(arg1:string):Promise<void>;
 export function SkyAt(arg1:time.Time):Promise<scan.Transit>;
 
 export function SkyEvents(arg1:time.Time,arg2:time.Time):Promise<Array<model.TransitEvent>>;
+
+export function SkyPaces(arg1:time.Time,arg2:number):Promise<Array<any>>;
 
 export function SkyPath(arg1:time.Time,arg2:number,arg3:number):Promise<Array<any>>;
 

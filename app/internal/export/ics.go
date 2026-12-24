@@ -12,13 +12,17 @@ import (
 
 	"aetoxastro/internal/chart"
 	"aetoxastro/internal/model"
+	"aetoxastro/internal/taksa"
 )
 
 // calendarBlock is the length an event takes in a calendar. An ingress is an
 // instant, but many calendar programs hide or refuse events without a length.
 const calendarBlock = 15 * time.Minute
 
-const icsTime = "20060102T150405Z"
+const (
+	icsTime = "20060102T150405Z"
+	icsDate = "20060102"
+)
 
 // ICS writes the events of a scan as an iCalendar file (RFC 5545). Times are in
 // UTC, which every calendar shows in the local time of its user.
@@ -36,10 +40,15 @@ func ICS(r Scan) ([]byte, error) {
 		return nil, err
 	}
 
+	places, err := r.taksa()
+	if err != nil {
+		return nil, err
+	}
+
 	var c calendar
 	c.line("BEGIN:VCALENDAR")
 	c.line("VERSION:2.0")
-	c.line("PRODID:-//Aetox Astro//Transit Scanner//TH")
+	c.line("PRODID:-//Astro//Transit Scanner//TH")
 	c.line("CALSCALE:GREGORIAN")
 	c.line("METHOD:PUBLISH")
 	c.text("X-WR-CALNAME", "ดาวจร "+shorten(name, titleLength))
@@ -57,7 +66,19 @@ func ICS(r Scan) ([]byte, error) {
 		c.line("DTSTART:" + start.Format(icsTime))
 		c.line("DTEND:" + start.Add(calendarBlock).Format(icsTime))
 		c.text("SUMMARY", eventText(e, "ราศี"))
-		c.text("DESCRIPTION", eventDescription(name, e, birth.Location()))
+		c.text("DESCRIPTION", eventDescription(name, e, birth.Location(), places.places(e.Body, e.Time)))
+		c.line("TRANSP:TRANSPARENT")
+		c.line("END:VEVENT")
+	}
+	for _, x := range places.inside() { // whole days, because no text gives the hour
+		day := x.Time.In(birth.Location())
+		c.line("BEGIN:VEVENT")
+		c.line("UID:" + changeUID(r.Result.Natal, x) + "@aetoxastro")
+		c.line("DTSTAMP:" + stamp)
+		c.line("DTSTART;VALUE=DATE:" + day.Format(icsDate))
+		c.line("DTEND;VALUE=DATE:" + day.AddDate(0, 0, 1).Format(icsDate))
+		c.text("SUMMARY", changeText(x))
+		c.text("DESCRIPTION", places.description(name, x))
 		c.line("TRANSP:TRANSPARENT")
 		c.line("END:VEVENT")
 	}
@@ -74,7 +95,27 @@ func eventUID(natal model.Chart, e model.TransitEvent) string {
 	return hex.EncodeToString(h.Sum(nil)[:16])
 }
 
-func eventDescription(name string, e model.TransitEvent, loc *time.Location) string {
+func changeUID(natal model.Chart, c taksa.Change) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%d|%.4f|%.4f|taksa|%s|%s|%d", natal.Moment.Unix(), natal.Birth.Lat, natal.Birth.Lon, c.Kind, c.Body, c.Time.Unix())
+	return hex.EncodeToString(h.Sum(nil)[:16])
+}
+
+func (s scanTaksa) description(name string, c taksa.Change) string {
+	lines := []string{"ดวงกำเนิด: " + name, "ภูมิเดิมของ" + chart.BodyName(c.Body) + ": " + c.Place + " (" + s.meaning[c.Place] + ")"}
+	if c.Centre {
+		lines = append(lines, "ปีนี้ตกกลางตาราง ใช้พฤหัสบดีแทน")
+	}
+	if k := s.kalakini(c); c.Kind == taksa.YearChange && k != "" {
+		lines = append(lines, "กาลกิณีจร: "+k)
+	}
+	if c.Kind == taksa.InnerChange {
+		lines = append(lines, "วันที่โดยประมาณ")
+	}
+	return strings.Join(lines, "\n")
+}
+
+func eventDescription(name string, e model.TransitEvent, loc *time.Location, places []string) string {
 	at := e.Time.In(loc)
 	lines := []string{
 		"ดวงกำเนิด: " + name,
@@ -82,6 +123,9 @@ func eventDescription(name string, e model.TransitEvent, loc *time.Location) str
 		"ตำแหน่ง: ราศี" + chart.SignName(e.Transit.Sign) + " " + degrees(e.Transit.DegreeInSign) +
 			" นักษัตร" + chart.NakshatraName(e.Transit.Nakshatra),
 		"เรือนจากลัคนากำเนิด: " + chart.HouseName(e.Transit.House),
+	}
+	if len(places) > 0 {
+		lines = append(lines, "ภูมิทักษา: "+strings.Join(places, ", "))
 	}
 	if len(e.Aspects) > 0 {
 		aspects := make([]string, len(e.Aspects))

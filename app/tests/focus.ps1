@@ -10,7 +10,7 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool EnableWindow(IntPtr h, bool e);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint t, out IntPtr r);
-  public static IntPtr Find(uint pid) { IntPtr f = IntPtr.Zero; EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h, out p); if (p==pid) { var s=new StringBuilder(99); GetWindowText(h,s,99); if (s.ToString()=="Aetox Astro") f=h; } return true; }, IntPtr.Zero); return f; }
+  public static IntPtr Find(uint pid) { IntPtr f = IntPtr.Zero; EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h, out p); if (p==pid) { var s=new StringBuilder(99); GetWindowText(h,s,99); if (s.ToString()=="Astro") f=h; } return true; }, IntPtr.Zero); return f; }
 }
 '@
 New-Item -ItemType Directory -Force $Data | Out-Null

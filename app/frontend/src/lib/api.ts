@@ -1,7 +1,7 @@
 // Every call to the Go service goes through this module.
 import type {
   BirthData, ChartView, CompareView, ExportOptions, ExportRequest, ExportResult,
-  ImportResult, LibraryStatus, NameCheck, Names, Place, ScanRequest, ScanResult, Transit, TransitEvent, UpdateInfo, ZoneOffset,
+  ImportResult, LibraryStatus, NameCheck, Names, Pace, Place, ScanRequest, ScanResult, Transit, TransitEvent, UpdateInfo, ZoneOffset,
 } from './types'
 
 export interface Api {
@@ -11,6 +11,7 @@ export interface Api {
   TransitAt(natal: BirthData, at: string): Promise<Transit>
   SkyAt(at: string): Promise<Transit>
   SkyPath(from: string, minutes: number, count: number): Promise<number[][]>
+  SkyPaces(from: string, count: number): Promise<Pace[][]>
   SkyEvents(from: string, to: string): Promise<TransitEvent[] | null>
   Scan(req: ScanRequest): Promise<ScanResult>
   CancelScan(): Promise<void>
@@ -27,6 +28,7 @@ export interface Api {
   Places(query: string): Promise<Place[]>
   PlacesOnline(query: string): Promise<Place[]>
   ExportOptions(): Promise<ExportOptions>
+  ExportPreview(req: ExportRequest): Promise<string>
   Export(req: ExportRequest): Promise<ExportResult>
   CancelExport(): Promise<void>
   OpenFile(path: string): Promise<void>
@@ -65,19 +67,17 @@ let listen: (event: Progress, back: (done: number) => void) => () => void = () =
 /**
  * Finds the Go service. In a normal browser under `npm run dev` the mock takes
  * its place. A built app never contains the mock: without Go it says so.
- * Returns true for the mock.
  */
-export async function connect(): Promise<boolean> {
+export async function connect(): Promise<void> {
   service = wails.go?.main?.App
   if (service) {
     listen = (event, back) => wails.runtime?.EventsOn(event, (done) => back(Number(done))) ?? (() => {})
-    return false
+    return
   }
-  if (!import.meta.env.DEV) throw new Error('หน้าจอนี้ต้องเปิดจากโปรแกรม Aetox Astro')
+  if (!import.meta.env.DEV) throw new Error('หน้าจอนี้ต้องเปิดจากโปรแกรม Astro')
   const mock = await import('./mock')
   service = mock.api
   listen = mock.onProgress
-  return true
 }
 
 /** Calls a method; both a rejected promise and a broken bridge end up as one. */

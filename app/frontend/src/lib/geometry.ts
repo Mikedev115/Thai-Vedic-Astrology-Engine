@@ -201,6 +201,21 @@ export function crossLines({ r, h }: Cross, c: number): string {
   return d
 }
 
+/** The outline of one sign (1-12) around (c, c), to shade it. */
+export function cellPath({ r, h }: Cross, sign: number, c: number): string {
+  const e = Math.sqrt(r * r - h * h)
+  const q = r * Math.SQRT1_2
+  // Drawn for Aries on top, or for the cell left of it, and turned or mirrored from there.
+  const turn = Math.floor((sign - 1) / 3)
+  const corners: [number, number][] = [[[-h, h], [-h, e], [h, e], [h, h]], [[-h, h], [-h, e], [-q, q]], [[-h, h], [-e, h], [-q, q]]][(sign - 1) % 3] as [number, number][]
+  const at = corners.map(([x, y]) => {
+    for (let i = 0; i < turn; i++) [x, y] = [-y, x]
+    return `${round(c + x)} ${round(c - y)}`
+  })
+  // The arc runs from the second corner to the third: with the clock, against it, with it.
+  return `M${at[0]}L${at[1]}A${r} ${r} 0 0 ${[1, 0, 1][(sign - 1) % 3]} ${at[2]}${at[3] ? `L${at[3]}` : ''}Z`
+}
+
 /** The lotus border of the small wheels, 36 petals around (150, 150). */
 export function petals(): string {
   let d = ''

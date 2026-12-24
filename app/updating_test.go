@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -31,6 +32,7 @@ func TestVersion(t *testing.T) {
 // GitHub, so the addresses are the real ones.
 type github struct {
 	tag    string
+	name   string // of the file, "" for that of the window
 	body   []byte // what is sent, which can differ from what was published
 	sum    [32]byte
 	size   int
@@ -51,7 +53,7 @@ func (g *github) RoundTrip(r *http.Request) (*http.Response, error) {
 	case g.status != 0:
 		w.WriteHeader(g.status)
 	case r.URL.Host == "api.github.com":
-		file := map[string]any{"name": "AetoxAstro.exe", "size": g.size, "browser_download_url": "https://github.com/file"}
+		file := map[string]any{"name": cmp.Or(g.name, "AetoxAstro.exe"), "size": g.size, "browser_download_url": "https://github.com/file"}
 		if g.digest {
 			file["digest"] = fmt.Sprintf("sha256:%x", g.sum)
 		}

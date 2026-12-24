@@ -93,7 +93,10 @@
 </Dialog>
 
 <style>
-  .left { display: flex; flex-direction: column; padding: 0 20px 18px; min-height: 0; overflow-y: auto; }
+  .left {
+    grid-area: 2 / 1; z-index: 1; display: flex; flex-direction: column; min-height: 0; margin: 0 0 16px 16px; padding: 0 20px 18px; overflow-y: auto;
+    border-radius: 0 0 20px 20px; background: var(--panel);
+  }
   .when { margin: 12px 0 5px; }
   .hint { margin-top: 6px; }
   .live { flex: 1; display: flex; align-items: center; gap: 14px; min-height: 132px; padding-top: 10px; }
@@ -101,6 +104,15 @@
   .live h3 { font-size: 15px; }
   .acts { justify-content: flex-end; padding-top: 12px; }
   .clear { margin-right: auto; }
-  .right { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
-  @media (max-width: 760px) { .right { grid-area: auto; } }
+  /* The map lies under everything. */
+  .right { position: absolute; inset: 0; }
+  @media (min-width: 761px) and (min-height: 760px) {
+    .live { flex-direction: column; justify-content: center; gap: 18px; text-align: center; }
+    .wheel { width: min(300px, 32vh); }
+    .live h3 { font-size: 20px; }
+  }
+  @media (max-width: 760px) {
+    .left { margin: 0; overflow: visible; }
+    .right { position: static; }
+  }
 </style>

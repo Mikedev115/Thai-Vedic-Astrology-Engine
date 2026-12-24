@@ -95,13 +95,39 @@ func All() []Place {
 // Search finds places of Thailand by district or province, in Thai or English,
 // best match first. An empty query finds nothing.
 func Search(query string, limit int) []Place {
+	hits := search(query)
+	out := make([]Place, 0, min(limit, len(hits)))
+	for _, h := range hits[:min(limit, len(hits))] {
+		out = append(out, h.Place)
+	}
+	return out
+}
+
+// Match finds the places a query can mean when nobody is there to choose: those
+// whose name, or whose province for its capital district, is exactly the query,
+// or else everything Search finds. Only a single answer is a certain one.
+func Match(query string) []Place {
+	hits := search(query)
+	const exact = 1 // the worst rank of an exact name, see entry.rank
+	var out []Place
+	for _, h := range hits {
+		if h.rank <= exact || hits[0].rank > exact {
+			out = append(out, h.Place)
+		}
+	}
+	return out
+}
+
+type hit struct {
+	Place
+	rank int
+}
+
+// search returns every place that fits, best match first.
+func search(query string) []hit {
 	words := split(query)
 	if len(words) == 0 {
 		return nil
-	}
-	type hit struct {
-		Place
-		rank int
 	}
 	var hits []hit
 	for _, e := range entries() {
@@ -110,11 +136,7 @@ func Search(query string, limit int) []Place {
 		}
 	}
 	slices.SortStableFunc(hits, func(a, b hit) int { return cmp.Compare(a.rank, b.rank) })
-	out := make([]Place, 0, min(limit, len(hits)))
-	for _, h := range hits[:min(limit, len(hits))] {
-		out = append(out, h.Place)
-	}
-	return out
+	return hits
 }
 
 // rank is how well a place fits, 0 being best and -1 not at all.

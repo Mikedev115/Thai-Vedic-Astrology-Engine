@@ -167,7 +167,8 @@ func TestYogaFields(t *testing.T) {
 			y := wheelOf(lagna, signsOf{model.Moon: s, model.Jupiter: opposite(s), model.Saturn: s%12 + 1})
 			tanu := 0
 			for _, x := range y {
-				if x.Name == "" || x.Description == "" || len(x.Bodies) == 0 || x.House < 1 || x.House > 12 {
+				if x.Name == "" || x.Description == "" || x.Effect == "" || len(x.Reasons) == 0 || x.Lords == nil || x.With == nil ||
+					len(x.Bodies) == 0 || x.House < 1 || x.House > 12 {
 					t.Fatalf("incomplete yoga %+v", x)
 				}
 				if x.Bodies[0] == SignLord(lagna) && x.Description == tanuReadings[x.House-1] {

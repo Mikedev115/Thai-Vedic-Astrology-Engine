@@ -16,10 +16,15 @@ err := export.Write(ctx, path, r, export.FormatPDF)       // cancel with ctx
 if e, ok := errors.AsType[*export.Error](err); ok { show(e.Message()) } // Thai text
 ```
 
-- `NewCompatibility` and `NewTransit` fill in the score, aspects and houses from the natal lagna.
+- `NewCompatibility` and `NewTransit` fill in the rules, aspects and houses from the natal lagna.
 - `Exporter{Work: folder}` has the same `Write` and `Bytes` with a work folder of its own for PDF; the app uses `%APPDATA%\Aetox Astro\Export`. Its `Sweep` removes what a killed program has left.
-- `HTML(r)` is the print preview: the same page the PDF is printed from. `Bytes` gives any format in memory.
-- `Options`: a nil list of sections or columns means all, an empty one means none. They change PDF, HTML and Markdown. JSON and ICS are always complete. The JSON of a chart holds all of `ChartView`: the chart, `tanuSet`, `lifePeriods` and `rows`. The compatibility file has them in `detailsA` and `detailsB`, the transit file in `natalDetails`.
+- `Preview(r, format)` is what the UI shows before the export: the page a PDF is printed from, or the text of another format. The UI breaks the page into sheets itself (`app/frontend/src/lib/pages.ts`), with the paper and margins of `@page` in `report.css`; change both together. Each section says in `data-part` which choice it belongs to.
+- `Text(r)` (`FormatText`, `.txt`) is the same content as Markdown in aligned columns, for a terminal. Only the command line program offers it, see [cli.md](cli.md).
+- `HTML(r)` is the page the PDF is printed from. `Bytes` gives any format in memory.
+- `Options`: a nil list of sections or columns means all, an empty one means none. They change PDF, HTML and Markdown. JSON and ICS are always complete. The JSON of a chart holds all of `ChartView`: the chart, `tanuSet`, `lifePeriods`, `rows`, `divided` and `tables`. The compatibility file has them in `detailsA` and `detailsB`, the transit file in `natalDetails`.
+- The columns hold for every table of the section `planetTable`. In a natal report `D1`, `D3` and `D9` also choose the wheels of the tables below the first one, `house` the table of the houses, and `dignity` the table of the reasons (which rule gave a planet each mark, as on the screen).
+- In a transit report the running dasha and Taksa year stand among the birth data, or in sections of their own when `basicInfo` is off.
+- A scan tells the Taksa along the way when the natal chart has one: what runs at the start and every change (ทักษาจร, ดาวเสวยอายุ, ดาวแทรก), and the natal and yearly place of the planet of each event. Section `taksa` switches this in PDF, HTML and Markdown. The JSON file has the changes in `taksa`.
 
 ## PDF
 
@@ -40,6 +45,7 @@ The HTML page holds its fonts, styles and drawings and loads nothing. Microsoft 
 
 ## Choices
 
+- The first page of a birth chart holds the birth data, the dial, the three small wheels and the Taksa, like the screen. The dial takes the room the rest leaves, so a long name makes it smaller. The small Taksa goes with section `taksa`.
 - The yogas and aspects of นวางค์ and ตรียางค์ are listed in short, without the descriptions, and only when there are any. JSON has the descriptions.
 - Dates are Thai with the year + 543. Times are in the birth timezone; the transit moment is in the timezone it was entered with, plus the birth timezone when the two differ. JSON has CE years and ISO times.
 - Compatibility uses an orb of 5° between planets, without the lagnas, as in the old app.
@@ -47,6 +53,7 @@ The HTML page holds its fonts, styles and drawings and loads nothing. Microsoft 
 - พักร is not written beside Rahu and Ketu, which always move backward. JSON keeps the flag.
 - The ตรียางค์ and นวางค์ rings of the dial give Aquarius to Saturn (๗) by tradition. The tables give it to Rahu, like the rest of the app.
 - A calendar event is 15 minutes long, because some calendars hide events without a length. Its UID stays the same when a scan is repeated.
+- A change of the Taksa is a whole day in the calendar. The yearly one falls on the birthday. The date of a ดาวแทรก is approximate and says so.
 
 ## Wheels
 

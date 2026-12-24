@@ -21,6 +21,16 @@ import (
 	"aetoxastro/internal/taksa"
 )
 
+const appTitle = "Astro"
+
+// dataFolder holds the charts, settings and log.
+func dataFolder() string {
+	if path, err := store.DefaultPath(); err == nil {
+		return filepath.Dir(path)
+	}
+	return filepath.Join(os.TempDir(), appTitle) // only when Windows has no folder for us
+}
+
 // desktop is what the service needs from the window, so that tests run without
 // one.
 type desktop interface {
@@ -223,13 +233,13 @@ func (a *App) Read(b model.BirthData) (ChartView, error) {
 	})
 }
 
-// Compare reads the compatibility of a, the groom, and b.
-func (a *App) Compare(groom, bride model.BirthData) (CompareView, error) {
+// Compare reads the compatibility of two people.
+func (a *App) Compare(first, second model.BirthData) (CompareView, error) {
 	return call(a, "Compare", func() (CompareView, error) {
-		if err := checkText(groom.Name, groom.Place, bride.Name, bride.Place); err != nil {
+		if err := checkText(first.Name, first.Place, second.Name, second.Place); err != nil {
 			return CompareView{}, err
 		}
-		return compare(groom, bride)
+		return compare(first, second)
 	})
 }
 
@@ -263,6 +273,17 @@ func (a *App) SkyPath(from time.Time, minutes, count int) ([][]float64, error) {
 			return nil, fmt.Errorf("SkyPath: %d steps of %d minutes", count, minutes)
 		}
 		return scan.Path(from, time.Duration(minutes)*time.Minute, count)
+	})
+}
+
+// SkyPaces says for count days in a row how each planet moves, in model.Planets
+// order: usual, back (พักร), slow (มนท์) or fast (เสริด), by Suriyayat.
+func (a *App) SkyPaces(from time.Time, count int) ([][]model.Pace, error) {
+	return call(a, "SkyPaces", func() ([][]model.Pace, error) {
+		if count < 1 || count > maxPath {
+			return nil, fmt.Errorf("SkyPaces: %d days", count)
+		}
+		return scan.Paces(from, count)
 	})
 }
 

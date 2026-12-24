@@ -96,6 +96,8 @@ Disagreements:
 
 Results are ages, not dates, because sources differ on the length of a year. One project follows a textbook table that uses 12 months of 30 days [20].
 
+`Changes` gives dates for the event reports. Whole ages fall on birthdays. An inner period takes its part of the days between two birthdays, so its date is approximate.
+
 ## Sources
 
 How they were read: [1], [16] and [23] as original text. The others through an automated page reader, so exact wording was not checked there. Most are websites, not textbooks. The Pali-based table and older books were seen only as quoted in [1].
