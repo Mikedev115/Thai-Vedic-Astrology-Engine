@@ -24,3 +24,9 @@ electron/resources/
 # OS
 .DS_Store
 Thumbs.db
+
+# Private birth data, never commit
+*.db
+backend/scratch/
+backend/scratch_*.py
+mike_timeline_*.html
