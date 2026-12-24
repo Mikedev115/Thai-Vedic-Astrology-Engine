@@ -36,7 +36,7 @@ function longitudes(ms: number, real: boolean): number[] {
 /* The sky -------------------------------------------------------------------- */
 
 type Name = 'hero' | 'orbits' | 'point' | 'birth' | 'why' | 'end'
-/** shift: 0 puts the middle of the sky right of the words, 0.5 in the middle. lift and rise: how far up it goes, in hundredths of the height, on a wide window and on a phone. tilt: up or down by degrees. */
+/** shift: 0 puts the middle of the sky right of the words, 0.5 in the middle. lift and rise: how far up it goes, in hundredths of the height, on a wide window and on a phone. tilt: up or down by degrees. turn: degrees a second; beside a planet it sways, or the light would go behind it. */
 const SCENES: Record<Name, { view: View; look?: Body; zoom?: number; shift: number; lift?: number; rise: number; turn?: number; tilt?: number }> = {
   hero: { view: 'near', look: 'Saturn', zoom: 0.86, shift: 0, rise: 17, turn: 1.1 },
   orbits: { view: 'side', zoom: 1.12, shift: 0, rise: 20, turn: 0.8 },
@@ -87,7 +87,9 @@ function show(look: Body | null = null) {
   }
   space.show(next)
 }
+let entered = 0
 function enter(name: Name) {
+  entered = performance.now()
   scene = name
   picked = null
   const s = SCENES[name]
@@ -233,8 +235,8 @@ function frame(now: number) {
     if (running) { run += dt * 9 * DAY; show() }
     $('run-time').textContent = dateOf(run)
   }
-  const { turn } = SCENES[scene]
-  if (turn && !still() && !hand) space.turn(turn * dt, 0)
+  const { turn, view } = SCENES[scene]
+  if (turn && !still() && !hand) space.turn(turn * dt * (view === 'near' ? Math.cos((now - entered) / 9000) : 1), 0)
   if (scene === 'birth') aim()
 }
 

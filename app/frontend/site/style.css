@@ -142,6 +142,13 @@ form { display: grid; gap: 14px; justify-items: start; }
 .turn { font: 300 clamp(24px, 2.8vw, 40px)/1.5 'Trirong', 'Noto Sans Thai', serif; text-wrap: balance; }
 #why .words p:last-child { max-width: 34em; }
 
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; margin-top: 48px; }
+.pair p { margin-top: 8px; color: var(--soft); }
+#about .lead { max-width: 38em; }
+#about h2 { margin-bottom: 20px; }
+.next { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.14); color: var(--soft); }
+.next b { margin-right: 8px; color: var(--ink); }
+
 /* The program, on solid ground */
 .solid { position: relative; background: var(--panel); }
 .solid section { max-width: 1240px; margin: auto; padding: 120px var(--side); }
@@ -153,7 +160,7 @@ form { display: grid; gap: 14px; justify-items: start; }
 .shot figcaption { margin-top: 18px; }
 .shot figcaption p { color: var(--soft); font-size: 16px; }
 .shot.wide { display: grid; grid-template-columns: 2.1fr 1fr; gap: 40px; align-items: end; }
-#method { padding-top: 20px; }
+#program, #method { padding-top: 20px; }
 dl > div { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid rgb(255 255 255 / 0.14); }
 dt { font-weight: 600; }
 dd { max-width: 40em; color: var(--soft); }
@@ -185,6 +192,7 @@ footer { display: grid; gap: 4px; font-size: 13.5px; line-height: 1.65; color: v
   #chart figcaption { padding: 8px 0 0; text-align: center; }
   #why .pin { align-items: start; padding-top: 18vh; }
   .solid section { padding: 84px 20px; }
+  .pair { grid-template-columns: 1fr; gap: 28px; }
   #program, .shot.wide { grid-template-columns: 1fr; gap: 44px; }
   .shot.wide { gap: 18px; }
   dl > div { grid-template-columns: 1fr; gap: 4px; }
