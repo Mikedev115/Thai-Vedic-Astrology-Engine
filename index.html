@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Astro โปรแกรมโหราศาสตร์ไทยที่เริ่มจากดาวจริง</title>
+    <meta name="description" content="Astro เป็นโปรแกรมโหราศาสตร์ไทยสำหรับ Windows คำนวณดาวตามคัมภีร์สุริยยาตร์ พร้อมท้องฟ้าสามมิติที่วางดาวตามตำแหน่งจริง" />
+    <meta name="author" content="Chayaphon (Mike) Phromsawana" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:title" content="Astro โปรแกรมโหราศาสตร์ไทยที่เริ่มจากดาวจริง" />
+    <meta property="og:description" content="ดูท้องฟ้าของคืนที่คุณเกิด แล้วดูว่าดาวแต่ละดวงชี้ลงมาที่ไหนในดวงของคุณ" />
+    <meta property="og:url" content="https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/" />
+    <meta property="og:image" content="https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="./assets/trirong-thai-300-normal-CvSJQz_Y.woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/index-CF7l_HI1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BZMbt_MM.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+
+    <!-- The sky lies behind the whole page. main.ts puts the labels of the bodies into it. -->
+    <div id="stage" aria-hidden="true">
+      <div id="sky">
+        <canvas id="canvas" tabindex="-1"></canvas>
+        <div id="signs"></div>
+        <div id="marks"></div>
+      </div>
+      <svg id="beams"></svg>
+    </div>
+
+    <header class="bar">
+      <a class="brand" href="#top"><img src="./icon.png" alt="" width="28" height="28" />Astro</a>
+      <nav aria-label="ในหน้านี้">
+        <a href="#birth">ท้องฟ้าวันเกิด</a>
+        <a href="#program">โปรแกรม</a>
+        <a href="#method">วิธีคำนวณ</a>
+        <a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine">GitHub</a>
+      </nav>
+      <a class="button small" href="#download">ดาวน์โหลด</a>
+    </header>
+
+    <main id="main">
+      <section id="top" class="scene" data-scene="hero">
+        <div class="pin">
+          <div class="words">
+            <h1>ดาวอยู่ตรงนั้น<br />จริงๆ</h1>
+            <p class="lead">ภาพนี้คือตำแหน่งจริงของดาวในนาทีนี้ Astro เป็นโปรแกรมโหราศาสตร์ไทยสำหรับ Windows ที่เริ่มทุกดวงจากดาวบนท้องฟ้า</p>
+            <p class="row">
+              <a class="button" href="#download">ดาวน์โหลด Astro</a>
+              <a class="button line" href="#birth">ดูท้องฟ้าวันที่คุณเกิด</a>
+            </p>
+          </div>
+          <p class="now"><span id="now-name">ดาวเสาร์</span> <span id="now-place"></span><br /><time id="now-time"></time></p>
+        </div>
+      </section>
+
+      <section id="orbits" class="scene" data-scene="orbits">
+        <div class="pin">
+          <div class="words">
+            <h2>ดาวทุกดวงกำลังเดิน</h2>
+            <p>พุธโคจรรอบดวงอาทิตย์ใน 88 วัน เสาร์ใช้เวลากว่า 29 ปี ภาพนี้ใช้วงโคจรและความเร็วจริงของแต่ละดวง แต่เร่งเวลาเป็น 9 วันต่อวินาที และย่อขนาดกับระยะให้พอเห็น</p>
+            <p>เมื่อมองจากโลก บางช่วงดาวดูเหมือนเดินช้าลงแล้วถอยหลัง คนไทยเรียกจังหวะนั้นว่า <b class="back">พักร</b></p>
+            <p class="clock"><time id="run-time"></time><button type="button" class="button line small" id="run">หยุดเวลา</button></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="point" class="scene" data-scene="point">
+        <div class="pin">
+          <div class="words">
+            <h2>จากโลก ดาวแต่ละดวงชี้ไปที่ราศีหนึ่ง</h2>
+            <p>เส้นแต่ละเส้นลากจากโลก ผ่านดาว ไปจบที่จักรราศี จุดที่เส้นไปแตะคือสิ่งที่โหรจดลงในดวง นี่คือท้องฟ้าของตอนนี้</p>
+            <ul id="list" class="list" aria-label="ตำแหน่งดาวตอนนี้"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="birth" class="scene long" data-scene="birth">
+        <div class="pin">
+          <div class="words">
+            <h2>แล้ววันหนึ่ง<br />ก็มีคนเกิด</h2>
+            <p>ดาวทุกดวง ณ นาทีนั้น ชี้ลงมาเป็นดวงของคนคนเดียว ลองใส่วันเกิดของคุณ</p>
+            <form id="form" novalidate>
+              <fieldset class="date">
+                <legend>วันเกิด</legend>
+                <label><span>วัน</span><select id="day"></select></label>
+                <label><span>เดือน</span><select id="month"></select></label>
+                <label><span>ปี พ.ศ.</span><input id="year" inputmode="numeric" maxlength="4" autocomplete="off" required /></label>
+                <label><span>เวลา</span><input id="time" type="time" required /></label>
+              </fieldset>
+              <button class="button" type="submit">ดูท้องฟ้านาทีนั้น</button>
+              <p id="error" class="error" role="alert"></p>
+            </form>
+            <fieldset class="pick" id="source">
+              <legend>ตำแหน่งดาว</legend>
+              <label><input type="radio" name="source" value="chart" checked /><span>สุริยยาตร์</span></label>
+              <label><input type="radio" name="source" value="real" /><span>ท้องฟ้าจริง</span></label>
+            </fieldset>
+            <p class="note" id="source-note"></p>
+          </div>
+          <figure id="chart">
+            <svg id="wheel" viewBox="0 0 1000 1000" role="img" aria-labelledby="chart-title"></svg>
+            <figcaption><b id="chart-title"></b><span id="chart-pick" aria-live="polite"></span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="why" class="scene" data-scene="why">
+        <div class="pin">
+          <div class="words">
+            <h2>วิทยาศาสตร์ยังอธิบายไม่ได้ว่าทำไมดาวจึงเกี่ยวกับชีวิตคน</h2>
+            <p class="turn">แต่คนที่ศึกษามันอย่างจริงจัง อ่านชีวิตคนจากดาวได้</p>
+            <p>Astro สร้างมาให้คนกลุ่มนั้น โปรแกรมคำนวณตามตำราให้ครบ ส่วนการอ่านเป็นของคุณ</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="solid" id="solid">
+        <section id="program">
+          <h2>เครื่องมือสำหรับคนที่อ่านดาว</h2>
+          <figure class="shot wide">
+            <img src="./shots/sky.webp" width="1280" height="820" alt="หน้าดาวจร ผังดาวพร้อมแถบเวลา และรายการตำแหน่งดาวทางขวา" loading="lazy" />
+            <figcaption><h3>ดาวจร</h3><p>เปิดมาเห็นดาวของตอนนี้ ลากแถบเวลาแล้วดาวเดินตาม ค้นหาได้ว่าดาวดวงไหนจะย้ายราศีหรือเริ่มพักรวันไหน แล้วส่งออกเป็นไฟล์ปฏิทิน</p></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./shots/natal.webp" width="1280" height="820" alt="หน้าดวงกำเนิด ผังราศีจักรและรายละเอียดลัคนา" loading="lazy" />
+            <figcaption><h3>ดวงกำเนิด</h3><p>ราศีจักร ตรียางค์จักร นวางค์จักร และทักษา อยู่ในหน้าเดียว กดดาวดวงไหนก็เห็นเรือน นักษัตร ฤกษ์ และมาตรฐานของดาวดวงนั้น</p></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./shots/sheet.webp" width="1280" height="820" alt="หน้าเลือกวันเกิดและสถานที่เกิดจากแผนที่ประเทศไทย" loading="lazy" />
+            <figcaption><h3>วันและที่เกิด</h3><p>หมุนเลือกวันเวลา แล้วเลือกอำเภอจากรายชื่อหรือแผนที่ ค้นชื่ออำเภอในไทยได้โดยไม่ใช้อินเทอร์เน็ต</p></figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./shots/compare.webp" width="1280" height="820" alt="หน้าดวงสมพงษ์ ดวงของสองคนเทียบกัน" loading="lazy" />
+            <figcaption><h3>ดวงสมพงษ์</h3><p>เทียบดวงของสองคนตามเกณฑ์ไทย ทั้งราศีจักรและนวางค์จักร พร้อมมุมระหว่างดาวของทั้งคู่</p></figcaption>
+          </figure>
+          <p class="note">คนในภาพเป็นคนสมมติ ภาพและท้องฟ้าสามมิติบนหน้านี้มาจากรุ่นถัดไปที่กำลังพัฒนา หน้าตาของรุ่น 2.0.1 ที่ดาวน์โหลดได้ตอนนี้จึงต่างจากนี้</p>
+        </section>
+
+        <section id="method">
+          <h2>ตัวเลขมาจากไหน</h2>
+          <dl>
+            <div><dt>ดาวในดวง</dt><dd>คำนวณตามคัมภีร์สุริยยาตร์และมานัตต์ รวมมฤตยูและเกตุไทย ข้อมูลเกิดเดียวกันได้ผลเดียวกันทุกเครื่อง</dd></div>
+            <div><dt>ลัคนา</dt><dd>ใช้อายนางศะลาหิรี นับหนึ่งราศีเป็นหนึ่งเรือน</dd></div>
+            <div><dt>ท้องฟ้าจริง</dt><dd>ใช้ค่าวงโคจรของ NASA/JPL ผลทดสอบเทียบกับ JPL Horizons ตั้งแต่ปี 1648 ถึง 2399 ต่างกันไม่ถึง 0.3 องศา</dd></div>
+            <div><dt>สองอย่างนี้ต่างกัน</dt><dd>สุริยยาตร์ใช้ค่าคงที่ของคัมภีร์ บางดวงจึงห่างจากท้องฟ้าจริงหลายองศา โดยเฉพาะพุธ โปรแกรมให้คุณสลับดูได้ทั้งสองแบบ</dd></div>
+            <div><dt>ข้อมูลของคุณ</dt><dd>ดวงที่บันทึกอยู่ในเครื่องของคุณเท่านั้น วันเกิดที่ใส่ในหน้าเว็บนี้ก็ไม่ถูกส่งไปไหน</dd></div>
+          </dl>
+          <p><a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/docs/calculation.md">อ่านวิธีคำนวณ แหล่งอ้างอิง และจุดที่ตำราไม่ตรงกัน</a></p>
+        </section>
+      </div>
+
+      <section id="download" class="scene" data-scene="end">
+        <div class="pin">
+          <div class="words">
+            <h2>เปิดดูดาวของคุณ</h2>
+            <p>ไฟล์ .exe ไฟล์เดียว ไม่ต้องติดตั้ง ใช้ได้ฟรีสำหรับการใช้งานส่วนตัว บน Windows 10 ขึ้นไป แบบ 64 บิต</p>
+            <p class="row">
+              <a class="button" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest">ดาวน์โหลดจาก GitHub</a>
+              <a class="button line" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/docs/guide.md">คู่มือการใช้งาน</a>
+            </p>
+            <p class="note">ไฟล์ยังไม่ได้ลงลายเซ็นดิจิทัล Windows SmartScreen จึงอาจเตือนตอนเปิดครั้งแรก</p>
+          </div>
+          <footer>
+            <p>© 2026 Chayaphon (Mike) Phromsawana สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำโค้ดไปใช้โดยไม่ได้รับอนุญาต ดู<a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/LICENSE">สัญญาอนุญาต</a></p>
+            <p>ดาวฤกษ์: Bright Star Catalogue (Hoffleit และ Warren 1991) แผ่นดินของโลก: Natural Earth ฟอนต์: Trirong, Noto Sans Thai และ Inter (<a href="./fonts-license.txt">SIL OFL 1.1</a>)</p>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

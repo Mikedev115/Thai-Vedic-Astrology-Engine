@@ -1,0 +1,139 @@
+สัญญาอนุญาตของ Astro
+Astro License, version 1.0, 25 December 2026
+
+Copyright (c) 2026 Chayaphon (Mike) Phromsawana. All rights reserved.
+https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
+
+(English text below.)
+
+โค้ดนี้เปิดให้อ่าน แต่ไม่ใช่โอเพนซอร์ส การที่เปิดดูได้บน GitHub ไม่ได้แปลว่านำไปใช้ได้
+
+
+1. คำที่ใช้
+
+"เจ้าของ"    หมายถึง Chayaphon (Mike) Phromsawana
+"โค้ด"       หมายถึง ซอร์สโค้ด เอกสาร ภาพ งานออกแบบ และไฟล์อื่นทั้งหมดใน repository นี้
+             และในหน้าเว็บของโปรเจกต์ ทุกรุ่น
+"โปรแกรม"    หมายถึง ไฟล์โปรแกรม Astro ที่เจ้าของเผยแพร่ในหน้า Releases ของ repository นี้
+
+
+2. สิ่งที่ทำได้โดยไม่ต้องขออนุญาต
+
+2.1 เปิดอ่านโค้ดบน GitHub
+2.2 ดาวน์โหลดและใช้โปรแกรมโดยไม่เสียค่าใช้จ่าย สำหรับการใช้งานส่วนตัวที่ไม่ใช่เชิงพาณิชย์
+2.3 เก็บ พิมพ์ และเผยแพร่ดวงหรือรายงานที่คุณสร้างจากโปรแกรม
+2.4 แสดงภาพหน้าจอของโปรแกรมเพื่อแนะนำ วิจารณ์ หรือสอน โดยให้เครดิตตามข้อ 4
+2.5 ดูและ fork ภายใน GitHub เท่าที่ข้อกำหนดการใช้บริการของ GitHub ให้ไว้
+    การ fork ไม่ได้ให้สิทธิ์อื่นใดเพิ่มจากสัญญานี้
+
+
+3. สิ่งที่ต้องได้รับอนุญาตเป็นลายลักษณ์อักษรจากเจ้าของก่อน
+
+3.1 คัดลอกโค้ดทั้งหมดหรือบางส่วนไปใช้ที่อื่น
+3.2 ดัดแปลงโค้ด แปลเป็นภาษาโปรแกรมอื่น หรือสร้างงานที่ต่อยอดจากโค้ด
+3.3 เผยแพร่ แจกจ่าย ขาย ให้เช่า หรืออัปโหลดโค้ดหรือโปรแกรมซ้ำ
+3.4 ใช้โค้ดหรือโปรแกรมในเชิงพาณิชย์ รวมถึงใช้ในบริการที่เก็บเงิน
+3.5 ใช้โค้ดเป็นข้อมูลสำหรับฝึกหรือปรับแต่งระบบปัญญาประดิษฐ์
+3.6 ลบหรือแก้ชื่อเจ้าของ ข้อความลิขสิทธิ์ หรือสัญญานี้
+
+
+4. การให้เครดิต
+
+ผู้ที่ได้รับอนุญาตตามข้อ 3 และผู้ที่แสดงภาพตามข้อ 2.4 ต้องแสดงข้อความนี้ในที่ที่ผู้ใช้หรือผู้อ่านเห็นได้ง่าย
+
+    Astro โดย Chayaphon (Mike) Phromsawana
+    https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
+
+ถ้ามีการดัดแปลง ต้องบอกด้วยว่าดัดแปลงจากต้นฉบับ และต้องไม่ทำให้เข้าใจว่าเจ้าของรับรองงานนั้น
+การให้เครดิตอย่างเดียวไม่ใช่การได้รับอนุญาต
+
+
+5. การขออนุญาต
+
+เปิด issue ที่ https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/issues
+บอกว่าจะใช้ส่วนไหน ใช้ทำอะไร และเผยแพร่ที่ไหน ถ้าเจ้าของยังไม่ตอบ ถือว่ายังไม่ได้รับอนุญาต
+
+
+6. ส่วนประกอบของผู้อื่น
+
+ไลบรารี ฟอนต์ และข้อมูลของผู้อื่นที่อยู่ใน repository นี้หรือในโปรแกรม เป็นไปตามสัญญาอนุญาตของส่วนนั้น
+สัญญานี้ไม่ได้จำกัดสิทธิ์ที่สัญญาเหล่านั้นให้ไว้ และไม่ได้จำกัดสิทธิ์ที่กฎหมายให้ไว้โดยห้ามตกลงเป็นอย่างอื่น
+
+
+7. การสิ้นสุด
+
+ถ้าคุณทำผิดสัญญานี้ สิทธิ์ตามข้อ 2 และสิทธิ์ที่ได้รับตามข้อ 3 สิ้นสุดทันที
+คุณต้องหยุดใช้ และลบสำเนาของโค้ดและโปรแกรมทั้งหมดที่คุณมี
+
+
+8. ไม่มีการรับประกัน
+
+โค้ดและโปรแกรมให้ไว้ตามสภาพ โดยไม่มีการรับประกันใดๆ เท่าที่กฎหมายอนุญาต เจ้าของไม่รับผิดชอบ
+ต่อความเสียหายที่เกิดจากการใช้โค้ด โปรแกรม หรือผลการคำนวณ
+
+
+9. กฎหมายและภาษา
+
+สัญญานี้อยู่ภายใต้กฎหมายไทย ถ้าข้อความภาษาไทยกับภาษาอังกฤษต่างกัน ให้ใช้ภาษาไทย
+
+
+--------------------------------------------------------------------------------
+
+ENGLISH
+
+The code can be read, but it is not open source. Being able to see it on GitHub
+does not mean that you may use it.
+
+1. Terms. "Owner" is Chayaphon (Mike) Phromsawana. "Code" is all source code,
+   documents, pictures, designs and other files in this repository and on the
+   web page of the project, in every version. "Program" is the Astro program
+   files that the Owner publishes on the Releases page of this repository.
+
+2. You may, without asking:
+   2.1 read the Code on GitHub;
+   2.2 download and use the Program free of charge for personal,
+       non-commercial purposes;
+   2.3 keep, print and publish the charts and reports you make with the Program;
+   2.4 show screenshots of the Program to present, review or teach it, with the
+       credit of section 4;
+   2.5 view and fork inside GitHub as far as the GitHub Terms of Service grant
+       it. A fork gives no rights beyond this license.
+
+3. You need the Owner's written permission before you:
+   3.1 copy the Code, in whole or in part, for use anywhere else;
+   3.2 change the Code, port it to another language, or make works based on it;
+   3.3 publish, distribute, sell, rent or re-upload the Code or the Program;
+   3.4 use the Code or the Program commercially, including in a paid service;
+   3.5 use the Code as data to train or tune artificial intelligence systems;
+   3.6 remove or change the Owner's name, the copyright notices or this license.
+
+4. Credit. Anyone with permission under section 3, and anyone who shows
+   screenshots under section 2.4, must show this where users or readers easily
+   see it:
+
+       Astro by Chayaphon (Mike) Phromsawana
+       https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
+
+   Changed versions must say that they were changed, and nothing may suggest
+   that the Owner endorses them. Giving credit alone is not permission.
+
+5. Asking. Open an issue at
+   https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/issues and say
+   which part you want to use, what for, and where it will be published. No
+   answer means no permission.
+
+6. Parts of others. Libraries, fonts and data of others in this repository or in
+   the Program keep their own licenses. This license does not limit rights that
+   those licenses give, or rights that the law gives and does not let anyone
+   waive.
+
+7. End. If you break this license, your rights under section 2 and any
+   permission under section 3 end at once. You must stop using the Code and the
+   Program and delete all your copies.
+
+8. No warranty. The Code and the Program are provided as they are, without any
+   warranty. As far as the law allows, the Owner is not liable for damage from
+   the use of the Code, the Program or its results.
+
+9. Law and language. The law of Thailand applies. If the Thai and the English
+   text differ, the Thai text counts.
