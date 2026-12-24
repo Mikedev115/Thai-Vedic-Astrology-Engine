@@ -21,8 +21,7 @@ Astro คือโปรแกรมโหราศาสตร์ไทยส�
 
 [![ดาวแต่ละดวงชี้ลงมาที่ตำแหน่งในราศีจักร](docs/images/site-birth.jpg)](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/#birth)
 
-> [!NOTE]
-> โค้ด ภาพ และเอกสารในหน้านี้เป็นของรุ่น 2.1.0 ที่ยังไม่ออก รุ่นที่ดาวน์โหลดได้ตอนนี้คือ 2.0.1 ซึ่งหน้าตาต่างจากนี้ และยังไม่มีท้องฟ้าสามมิติกับแบบคำสั่ง ดู[คู่มือของรุ่น 2.0.1](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/v2.0.1/docs/guide.md)
+ท้องฟ้านี้คือตัวเดียวกับในโปรแกรม เปิดได้จากหน้าดาวจรโดยกด **3 มิติ**
 
 ## ทำอะไรได้
 
@@ -47,7 +46,7 @@ Astro คือโปรแกรมโหราศาสตร์ไทยส�
 
 ## ดาวน์โหลดและเปิดครั้งแรก
 
-1. เปิด[หน้า Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) แล้วดาวน์โหลด `AetoxAstro.exe`
+1. เปิด[หน้า Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) แล้วดาวน์โหลด `AetoxAstro.exe` ส่วน `astro.exe` เป็นแบบคำสั่ง ไม่ต้องโหลดถ้าไม่ใช้
 2. วางไฟล์ไว้ในโฟลเดอร์ที่คุณเขียนไฟล์ได้ เช่น โฟลเดอร์ใน Documents ถ้าวางใน Program Files โปรแกรมจะอัปเดตตัวเองไม่ได้
 3. ดับเบิลคลิกเพื่อเปิด
 
@@ -165,7 +164,7 @@ https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine
 
 ## English
 
-Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only. The [web page](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/) shows the real sky of any birth in three dimensions; the code here is version 2.1.0, not released yet. The download is still 2.0.1, without the sky in three dimensions and the command line.
+Astro is a Thai astrology program for Windows: one `.exe`, no installer. The interface is in Thai only. The [web page](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/) shows the real sky of any birth in three dimensions; it is the same sky as in the program.
 
 - **Features:** natal chart (D1, D3, D9), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
 - **Command line:** `astro.exe` does all of this from a shell or a script, as text or JSON. See [docs/cli.md](docs/cli.md).
