@@ -423,6 +423,10 @@ func (e *Chromium) MessageReceived(sender *ICoreWebView2, args *ICoreWebView2Web
 	if err != nil {
 		e.errorCallback(err)
 	}
+	if zoom, ok := zoomMessage(message); ok { // AETOX PATCH
+		e.PutZoomFactor(zoom)
+		return 0
+	}
 
 	if HasCapability(e.webview2RuntimeVersion, GetAdditionalObjects) {
 		obj, err := args.GetAdditionalObjects()

@@ -2,6 +2,7 @@
   import { api, connect, messageOf } from './lib/api'
   import { app, type Screen } from './lib/app.svelte'
   import { theme } from './lib/theme.svelte'
+  import { zoom } from './lib/zoom.svelte'
   import ExportDialog from './components/ExportDialog.svelte'
   import Problem from './components/Problem.svelte'
   import UpdateDialog from './components/UpdateDialog.svelte'
@@ -32,7 +33,15 @@
     }
   }
   void start()
+
+  // Not in the markup: listeners there cannot say that they may stop the scrolling.
+  $effect(() => {
+    addEventListener('wheel', zoom.wheel, { passive: false })
+    return () => removeEventListener('wheel', zoom.wheel)
+  })
 </script>
+
+<svelte:window onkeydown={zoom.key} />
 
 <header>
   <div class="side">
@@ -50,6 +59,11 @@
     {/each}
   </nav>
   <div class="side end">
+    <div class="zoom" role="group" aria-label="ขนาดหน้าจอ">
+      <button type="button" class="nav" aria-label="ย่อ" title="ย่อ (Ctrl -)" disabled={zoom.smallest} onclick={() => zoom.step(-1)}>−</button>
+      <button type="button" class="nav percent" title="กลับเป็น 100% (Ctrl 0)" onclick={() => zoom.set(100)}>{zoom.percent}%</button>
+      <button type="button" class="nav" aria-label="ขยาย" title="ขยาย (Ctrl +)" disabled={zoom.largest} onclick={() => zoom.step(1)}>+</button>
+    </div>
     <button type="button" class="nav theme" onclick={() => theme.flip()}>{theme.current === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}</button>
   </div>
 </header>
@@ -90,12 +104,19 @@
   .nav:hover:not(:disabled) { color: var(--ink); }
   .nav[aria-current] { color: var(--ink); font-weight: 600; }
   .theme { color: var(--ink); }
+  .zoom { display: flex; }
+  .zoom .nav { min-width: 40px; padding: 0 8px; font-size: 18px; }
+  .zoom .percent { min-width: 56px; font-size: 14px; font-variant-numeric: tabular-nums; }
   /* Both sides get the same room, so the menu stays where it is when the text beside the name changes. */
   .side { flex: 1 1 0; min-width: max-content; display: flex; align-items: center; }
   .side.end { justify-content: flex-end; }
   .version { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
   .version:has(.new) { color: var(--ink); font-weight: 600; }
   .new { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  /* A small or enlarged window: the menu gets a row of its own. */
+  @media (max-width: 860px) {
+    nav { order: 1; flex: 1 0 100%; justify-content: center; }
+  }
   .mock { padding: 6px 16px; text-align: center; color: var(--panel); background: var(--ink); }
   main { max-width: 1360px; margin: 0 auto; padding: 44px clamp(16px, 3vw, 40px) 64px; }
   .notice {

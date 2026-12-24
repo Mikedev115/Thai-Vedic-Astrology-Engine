@@ -490,6 +490,33 @@ step('export: Esc after stopping, and without closedby', '?export=long', async (
   await dialog.getByText('ยกเลิกการส่งออกแล้ว').waitFor()
 })
 
+step('zoom: buttons, keys, wheel, and is remembered', '', async (ui) => {
+  const group = ui.page.getByRole('group', { name: 'ขนาดหน้าจอ' }), now = () => ui.page.evaluate(() => [document.documentElement.style.zoom, localStorage.getItem('zoom')].join(' '))
+  const press = (code, key) => ui.page.evaluate(([code, key]) => document.body.dispatchEvent(new KeyboardEvent('keydown', { code, key, ctrlKey: true, bubbles: true, cancelable: true })), [code, key])
+  await group.getByRole('button', { name: 'ขยาย' }).click()
+  await group.getByText('110%').waitFor()
+  assert.equal(await now(), '1.1 110')
+  await press('Equal', 'ช') // a Thai layout
+  await group.getByText('125%').waitFor()
+  await ui.page.keyboard.press('Control+Minus')
+  await group.getByText('110%').waitFor()
+  await press('Digit0', 'จ')
+  await group.getByText('100%').waitFor()
+  await ui.page.mouse.move(600, 400)
+  await ui.page.keyboard.down('Control')
+  for (let i = 0; i < 12; i++) await ui.page.mouse.wheel(0, 100)
+  await ui.page.keyboard.up('Control')
+  await group.getByText('70%').waitFor()
+  assert.ok(await group.getByRole('button', { name: 'ย่อ' }).isDisabled())
+  await ui.page.mouse.wheel(0, 100) // without Ctrl it scrolls
+  await group.getByText('70%').waitFor()
+  await ui.page.reload()
+  await group.getByText('70%').waitFor()
+  assert.equal(await now(), '0.7 70')
+  await group.getByText('70%').click()
+  assert.equal(await now(), '1 100')
+})
+
 const sign = (ui) => ui.page.locator('header .version')
 const updating = async (ui) => {
   await sign(ui).click()

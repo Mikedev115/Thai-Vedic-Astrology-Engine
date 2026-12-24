@@ -14,4 +14,6 @@ Copied from github.com/wailsapp/go-webview2 v1.0.22 (MIT, see LICENSE). `go.mod`
 
 **Test.** `app/tests/focus.ps1` sends focus messages to a disabled, minimised and hidden window. Without the patch the app ends at the second step.
 
-When Wails is updated, check whether upstream has fixed this. If so, delete this folder and the `replace` line. If not, copy the version Wails asks for and apply the change again.
+**Addition 3.** `pkg/edge/zoom.go`: the page sets its zoom with the message `aetox:zoom:1.25`, which `MessageReceived` takes before Wails sees it. Wails can only set the zoom when the window is made. This part stays needed when the two problems above are fixed upstream, unless Wails gets a call for it.
+
+When Wails is updated, check whether upstream has fixed this. If so, only the zoom is left to carry over. If not, copy the version Wails asks for and apply the change again.

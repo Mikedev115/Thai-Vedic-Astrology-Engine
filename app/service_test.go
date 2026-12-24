@@ -112,6 +112,14 @@ func testApp(t *testing.T) (*App, *fakeDesktop) {
 	}
 	d := &fakeDesktop{}
 	a := newApp(filepath.Dir(path), d)
+	t.Cleanup(func() { // on a busy computer Edge keeps a file for a moment after its end
+		for range 150 {
+			if os.RemoveAll(filepath.Join(a.dir, "Export")) == nil {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	})
 	t.Cleanup(a.shutdown)
 	return a, d
 }

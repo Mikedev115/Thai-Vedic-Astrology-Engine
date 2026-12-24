@@ -97,6 +97,13 @@ export function setWindowTheme(theme: 'light' | 'dark' | null): void {
   else wails.runtime?.WindowSetSystemDefaultTheme()
 }
 
+/** Makes the whole page larger or smaller, like the zoom of a browser. 1 is the normal size. */
+export function setWindowZoom(zoom: number): void {
+  const view = (globalThis as unknown as { chrome?: { webview?: { postMessage(text: string): void } } }).chrome?.webview
+  if (view) view.postMessage(`aetox:zoom:${zoom}`) // read in third_party/go-webview2/pkg/edge/zoom.go
+  else document.documentElement.style.setProperty('zoom', String(zoom)) // a browser, for the mock
+}
+
 /** Listens until the returned function is called. */
 export const onProgress = (event: Progress, back: (done: number) => void) => listen(event, back)
 
