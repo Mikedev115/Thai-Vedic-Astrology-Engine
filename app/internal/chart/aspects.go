@@ -7,7 +7,7 @@ import (
 )
 
 // aspectKinds holds the angles and the default orbs of the old app
-// (backend/core/constants.py, WESTERN_ASPECTS).
+// (backend/core/constants.py, WESTERN_ASPECTS, up to tag v2.0.0).
 var aspectKinds = []struct {
 	angle int
 	orb   float64

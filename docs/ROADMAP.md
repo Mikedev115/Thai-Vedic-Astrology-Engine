@@ -1,6 +1,6 @@
 # Aetox Astro rebuild roadmap
 
-Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) stays untouched as a reference until Phase 6. All new code lives in `app/`.
+Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) was removed on 24 December 2026; it is still in the git history up to tag `v2.0.0`. All new code lives in `app/`.
 
 ## Decisions
 
@@ -62,7 +62,7 @@ Full rebuild of the app. The old code (`backend/`, `frontend/`, `electron/`) sta
 ### Phase 6: Docs and cleanup
 
 - New README, `docs/calculation.md`, user guide, build script.
-- Remove the old code after the owner confirms.
+- Remove the old code. Done, the owner confirmed.
 
 ## Known bugs that must not return
 

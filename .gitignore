@@ -1,32 +1,8 @@
-# Python
-backend/venv/
-backend/__pycache__/
-backend/.env
-# ไฟล์ใหญ่ไม่ต้อง commit
-backend/data/ephemeris/
-backend/data/astrology.db
-/data/astrology.db
-backend/build/
-backend/dist/
-backend.spec
-
-# Node & Next.js
-frontend/node_modules/
-frontend/.next/
-frontend/out/
-
-# Electron & Desktop Build
-electron/node_modules/
-electron/dist/
-electron/build/
-electron/resources/
+# Private birth data, never commit
+*.db
+backend/
+mike_timeline_*.html
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Private birth data, never commit
-*.db
-backend/scratch/
-backend/scratch_*.py
-mike_timeline_*.html

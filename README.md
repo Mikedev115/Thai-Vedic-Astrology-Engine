@@ -103,9 +103,6 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 | `app/internal/store`, `places`, `export`, `update` | คลังดวง รายชื่อสถานที่ การส่งออก และการอัปเดต |
 | `app/frontend/` | หน้าจอ |
 | `docs/` | เอกสาร |
-| `backend/`, `frontend/`, `electron/` | โปรแกรมเดิม (Python, Next.js, Electron) |
-
-โปรแกรมเดิมเก็บไว้อ้างอิงเท่านั้น ไม่ได้ใช้แล้วและไม่ได้อยู่ในไฟล์ `.exe` ไฟล์ `.bat` ในโฟลเดอร์หลักเป็นของโปรแกรมเดิมด้วย ผลคำนวณของโปรแกรมเดิมไม่ตรงกับโปรแกรมนี้
 
 เอกสารสำหรับนักพัฒนา: [ROADMAP](docs/ROADMAP.md), [ui-contract](docs/ui-contract.md), [export](docs/export.md)
 
@@ -132,5 +129,4 @@ Aetox Astro is a Thai astrology program for Windows: one `.exe`, no installer. T
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.
 - **Calculation:** planets by the Suriyayat rules only, ascendant with the Lahiri ayanamsa only, whole sign houses. None of this can be changed. The ascendant can differ from MyHora. See [docs/calculation.md](docs/calculation.md).
 - **Build:** Go 1.27+, Node.js 22.12+ and Wails CLI v2.17.1, then `powershell -ExecutionPolicy Bypass -File app\build.ps1`.
-- **Old program:** `backend/`, `frontend/`, `electron/` and the `.bat` files belong to the earlier version. They are kept for reference and are no longer used.
 - **License:** proprietary, built for the Aetox Astrology system. Third-party parts keep their own licenses.
