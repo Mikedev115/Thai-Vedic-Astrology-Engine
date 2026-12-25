@@ -428,6 +428,44 @@ step('sky: compared with a person, and alone again', '', async (ui) => {
   await named(ui, 'ไม่ได้บันทึก')
 })
 
+step('sky: the Taksa of the moment', '', async (ui) => {
+  const { page } = ui
+  await ui.open('ตัวอย่าง ก')
+  await ui.nav('ดาวจร')
+  const box = ui.panel().locator('[data-taksa]')
+  const seat = (body) => text(box.locator(`[data-seat=${body}]`))
+  await box.getByText('อายุย่าง 35').waitFor()
+  await box.getByText('25 ก.ค. 2569 ถึง 24 ก.ค. 2570').waitFor()
+  assert.equal(await box.locator('[data-seat]').count(), 8)
+  // Born on a Saturday, in the year of Mercury.
+  assert.match(await seat('Mercury'), /ภูมิจร\s*บริวาร\s*ภูมิเดิม\s*กาลกิณี/)
+  assert.match(await seat('Mars'), /ภูมิจร\s*กาลกิณี/)
+  assert.deepEqual(await unreadable(page), [])
+
+  // A chosen planet stands out; one without a place changes nothing.
+  await ui.panel().locator('[data-row=Mars]').click()
+  assert.equal(await box.locator('.dim').count(), 7)
+  await ui.panel().locator('[data-row=Ketu]').click()
+  assert.equal(await box.locator('.dim').count(), 0)
+
+  // It follows the date: a year later the places have moved on, and the natal ones have not.
+  await ui.radio('ปี')
+  await ui.s().locator('[data-step=next]').click()
+  await box.getByText('อายุย่าง 36').waitFor()
+  // A centre year, counted from Jupiter: Mercury is the seventh from it and Saturn the eighth.
+  assert.match(await seat('Mercury'), /ภูมิจร\s*มนตรี\s*ภูมิเดิม\s*กาลกิณี/)
+  assert.match(await seat('Saturn'), /ภูมิจร\s*กาลกิณี\s*ภูมิเดิม\s*บริวาร/)
+
+  // Before the birth there is none, and without a person nothing is said about it.
+  await ui.page.locator('[data-shown]').click()
+  await ui.wheel(page, 'ปี พ.ศ.', 2530)
+  await box.getByText(/อยู่ก่อนวันเกิด/).waitFor()
+  assert.equal(await box.locator('[data-seat]').count(), 0)
+  await page.keyboard.press('Escape')
+  await ui.alone()
+  await box.waitFor({ state: 'detached' })
+})
+
 step('panel: put away and brought back', '', async (ui) => {
   await named(ui, 'ตัวอย่าง ก')
   await ui.nav('ดาวจร')

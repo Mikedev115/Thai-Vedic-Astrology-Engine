@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte'
-  import { BORIWAN, KALAKINI, TAKSA_GRID, yearPlaces } from '../lib/taksa'
-    import { birthClock, birthdayAfter, clockAt, fullYears, shortDate, step } from '../lib/time'
+  import { BORIWAN, KALAKINI, TAKSA_GRID, ageSpan, yearPlaces } from '../lib/taksa'
+    import { birthClock, clockAt, fullYears } from '../lib/time'
   import Icon from '../components/Icon.svelte'
 
   // The nine cells. The planets stay, and the places move from cell to cell with the age.
@@ -16,12 +16,7 @@
   const cell = $derived(new Map(places.map((p) => [p.name, TAKSA_GRID.indexOf(p.body)])))
   const top = $derived(places.find((p) => p.name === BORIWAN)?.body)
   const bad = $derived(places.find((p) => p.name === KALAKINI))
-  const span = $derived.by(() => {
-    if (!birth || !reading) return ''
-    const from = birthdayAfter(birthClock(birth), reading.age - 1)
-    const to = step(birthdayAfter(birthClock(birth), reading.age), 'day', -1)
-    return `${shortDate(from)} ถึง ${shortDate(to)}`
-  })
+  const span = $derived(birth && reading ? ageSpan(birth, reading.age) : '')
   const slider = $derived(desk.age || present)
   const move = (by: number) => (desk.age = Math.min(oldest, Math.max(1, slider + by)))
   const at = (i: number) => `--x:${i % 3};--y:${Math.floor(i / 3)}`

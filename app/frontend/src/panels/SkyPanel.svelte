@@ -10,6 +10,7 @@
   import Aspects from '../components/Aspects.svelte'
   import Num from '../components/Num.svelte'
   import Problem from '../components/Problem.svelte'
+  import TaksaNow from '../components/TaksaNow.svelte'
 
   let { tab }: { tab: SkyTab } = $props()
   const { sky } = app
@@ -64,6 +65,7 @@
     </button>
   {/each}
   <Problem text={sky.reading.error} retry={sky.read} />
+  {#if sky.person && app.view?.chart.taksa}<TaksaNow view={app.view} taksa={app.view.chart.taksa} />{/if}
 {:else if tab === 'events'}
   <div class="part">
     <h3>กำลังจะเกิด</h3>
