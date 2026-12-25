@@ -5,10 +5,14 @@ The program finds new versions among the releases of `github.com/Mikedev115/Thai
 ## Release a new version
 
 1. Raise `productVersion` in `app/wails.json`, for example to `2.1.0`. This is the only place with the version.
-2. Run `powershell -ExecutionPolicy Bypass -File app\build.ps1`. It tests and builds `AetoxAstro.exe` and the command line program `astro.exe` in `app/build/bin`, and shows their versions and SHA-256.
-3. Make a release on GitHub with the tag `v2.1.0`: a small `v` and exactly three numbers, the same as in step 1.
-4. Upload `AetoxAstro.exe` and `astro.exe` under exactly these names. Write in the notes what is new, as plain text, because the program shows them as they are.
-5. Publish it as the latest release, not as a draft or a pre-release.
+2. Write what is new in `docs/releases/2.1.0.txt`, as plain text, because the program shows it as it is.
+3. Commit both.
+4. Run `powershell -ExecutionPolicy Bypass -File app\release.ps1 -DryRun`. It only checks that everything is ready.
+5. Run it again without `-DryRun`.
+
+The script tests and builds `AetoxAstro.exe` and `astro.exe` with `app\build.ps1`, pushes the branch, and uploads both files to a draft release with the tag `v2.1.0`. It compares their SHA-256 with those of GitHub, publishes the release as the latest one, and checks that GitHub gives it to the programs. If a step fails, it stops; the release stays a draft that nobody sees, and the next run uses it again. It does not touch other branches.
+
+By hand it needs the same: a tag with a small `v` and exactly three numbers, both files under exactly these names, and a release that is the latest one, not a draft or a pre-release.
 
 GitHub works out the SHA-256 of the file itself. A release without `AetoxAstro.exe` or without its SHA-256 is announced too, but the program then only offers the download page. A tag of another form is ignored.
 
