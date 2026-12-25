@@ -10,7 +10,7 @@ The program finds new versions among the releases of `github.com/Mikedev115/Thai
 4. Run `powershell -ExecutionPolicy Bypass -File app\release.ps1 -DryRun`. It only checks that everything is ready.
 5. Run it again without `-DryRun`.
 
-The script tests and builds `AetoxAstro.exe` and `astro.exe` with `app\build.ps1`, pushes the branch, and uploads both files to a draft release with the tag `v2.1.0`. It compares their SHA-256 with those of GitHub, publishes the release as the latest one, and checks that GitHub gives it to the programs. If a step fails, it stops; the release stays a draft that nobody sees, and the next run uses it again. It does not touch other branches.
+The script tests and builds `AetoxAstro.exe` and `astro.exe` with `app\build.ps1`, pushes the branch, and uploads both files to a draft release with the tag `v2.1.0`. It compares their SHA-256 with those of GitHub, publishes the release as the latest one, and checks that GitHub gives it to the programs. If a step fails, it stops; the release stays a draft that nobody sees. The next run uses that draft again, and the files too if the source has not changed since. It does not touch other branches.
 
 By hand it needs the same: a tag with a small `v` and exactly three numbers, both files under exactly these names, and a release that is the latest one, not a draft or a pre-release.
 

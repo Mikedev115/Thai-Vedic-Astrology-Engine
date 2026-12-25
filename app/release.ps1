@@ -58,15 +58,41 @@ Write-Host "Release  $latest -> $tag"
 Write-Host "Place    $repo"
 Write-Host "Commit   $($commit.Substring(0, 7)) on $branch"
 Write-Host "Notes    $notes"
+
+# No quotes in what gh gets: Windows PowerShell takes them away.
+function Find-Draft {
+    foreach ($line in Run gh @('api', "repos/$repo/releases?per_page=50", '--jq', '.[] | [.id, .draft, .tag_name] | @tsv')) {
+        $id, $draft, $name = $line -split "`t"
+        if ($draft -eq 'true' -and $name -eq $tag) { return $id }
+    }
+}
+function Get-Sum([string]$Path) { 'sha256:' + (Get-FileHash $Path -Algorithm SHA256).Hash.ToLower() }
+# What the two files were made from, and what they are. After a failure later on
+# they are used again, as long as neither has changed.
+function Get-Stamp {
+    $source = Run git @('ls-tree', '-r', 'HEAD', 'app') | Where-Object { $_ -notlike '*app/release.ps1' }
+    (@($source) + @($paths | ForEach-Object { Get-Sum $_ })) -join "`n"
+}
+$paths = 'AetoxAstro.exe', 'astro.exe' | ForEach-Object { Join-Path $app "build\bin\$_" }
+$stamp = Join-Path $app 'build\bin\release.stamp'
+$ready = -not ($paths + $stamp | Where-Object { -not (Test-Path $_) }) -and
+    ([IO.File]::ReadAllText($stamp) -eq (Get-Stamp))
+$id = Find-Draft
+
+Write-Host "Build    $(if ($ready) { 'done already' } else { 'needed' })"
+Write-Host "Draft    $(if ($id) { "$id, will be used again" } else { 'none' })"
 if ($DryRun) {
     Write-Host "`nReady. Nothing was built, pushed or published." -ForegroundColor Green
     return
 }
 
 # Tests everything, and stops when anything fails.
-& (Join-Path $app 'build.ps1')
+if (-not $ready) {
+    & (Join-Path $app 'build.ps1')
+    [IO.File]::WriteAllText($stamp, (Get-Stamp))
+}
 if (Run git @('status', '--porcelain')) { throw 'The build changed files of the repository' }
-$files = 'AetoxAstro.exe', 'astro.exe' | ForEach-Object { Get-Item (Join-Path $app "build\bin\$_") }
+$files = $paths | ForEach-Object { Get-Item $_ }
 $built = $files[0].VersionInfo.FileVersionRaw.ToString(3)
 if ($built -ne $version) { throw "AetoxAstro.exe says $built, not $version" }
 
@@ -76,21 +102,20 @@ Run git @('push', 'origin', "HEAD:refs/heads/$branch")
 # As a draft nobody sees it, until both files have arrived whole. A draft that an
 # earlier try has left is used again.
 Say 'Upload'
-$find = ".[] | select(.tag_name == `"$tag`" and .draft) | .id"
-$id = Run gh @('api', "repos/$repo/releases?per_page=50", '--jq', $find) | Select-Object -First 1
 if ($id) {
     Run gh @('release', 'edit', $tag, '--repo', $repo, '--target', $commit, '--title', "Astro $version", '--notes-file', $notes)
     Run gh @('release', 'upload', $tag, $files[0].FullName, $files[1].FullName, '--repo', $repo, '--clobber')
 }
 else {
     Run gh @('release', 'create', $tag, $files[0].FullName, $files[1].FullName, '--repo', $repo, '--draft', '--target', $commit, '--title', "Astro $version", '--notes-file', $notes)
-    $id = Run gh @('api', "repos/$repo/releases?per_page=50", '--jq', $find) | Select-Object -First 1
+    $id = Find-Draft
+    if (-not $id) { throw "The draft of $tag was not found on GitHub" }
 }
+$there = @(Run gh @('api', "repos/$repo/releases/$id", '--jq', '.assets[] | [.name, .digest] | @tsv'))
 foreach ($file in $files) {
-    $here = 'sha256:' + (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
-    $there = Run gh @('api', "repos/$repo/releases/$id", '--jq', ".assets[] | select(.name == `"$($file.Name)`") | .digest")
-    if ($there -ne $here) { throw "$($file.Name) on GitHub is '$there', not '$here'. The release is still a draft" }
-    Write-Host "$($file.Name)  $here"
+    $sum = Get-Sum $file.FullName
+    if ($there -notcontains "$($file.Name)`t$sum") { throw "$($file.Name) on GitHub is not the file built here ($sum). The release is still a draft" }
+    Write-Host "$($file.Name)  $sum"
 }
 
 Say 'Publish'
