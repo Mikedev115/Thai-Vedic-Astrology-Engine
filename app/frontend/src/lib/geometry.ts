@@ -46,6 +46,15 @@ export const navamsaLord = (i: number) => RING_LORDS[i % 12]
 /** Lord of decanate 0-35: the 1st, 5th and 9th sign from its own. */
 export const decanateLord = (i: number) => RING_LORDS[(Math.floor(i / 3) + (i % 3) * 4) % 12]
 
+/** The one poison decanate (0-2) of each sign from Aries, and its kind: the table of app/internal/chart/poison.go. */
+const POISON = [0, 1, 2, 2, 1, 0, 1, 2, 0, 2, 1, 0]
+const POISON_KINDS = ['นาค', 'ครุฑ', 'สุนัข']
+/** The kind of ตรียางค์พิษ of decanate 0-35, or "" when it is none. */
+export const decanatePoison = (i: number) => (POISON[Math.floor(i / 3)] === i % 3 ? POISON_KINDS[i % 3] : '')
+/** The decanate 0-35 of a real position. One on a boundary belongs to the next, with the tolerance of Go. */
+export const decanateOf = (p: { sign: number; degreeInSign: number }) =>
+  (p.sign - 1) * 3 + Math.min(2, Math.floor(p.degreeInSign / 10 + 1e-10))
+
 export const bodiesIn = (p: Placement[], sign: number) => p.filter((x) => x.sign === sign).map((x) => x.body)
 
 /** Rounding must not lift a planet over the edge of its sign. */

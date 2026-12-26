@@ -213,6 +213,9 @@
     .strong { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
     .quiet { fill: var(--mute); }
     .fade { transition: opacity 0.35s; }
+    .poison path { fill: var(--ink); opacity: 0.13; transition: opacity 0.25s; }
+    .poison.on path { opacity: 1; }
+    .poison.on text { fill: var(--bg); }
     .halo, text.halo { stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
     .planet { font-weight: 700; }
     .planet[data-body] { cursor: pointer; }

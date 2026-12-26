@@ -26,7 +26,7 @@ Every sign has one poison decanate, and the decanate decides the kind.
 | พิษสุนัข | 3rd, 20-30° | 3 4 8 10 |
 
 - Source: a practitioner's post on [pantip.com](https://topicstock.pantip.com/religious/topicstock/2012/10/Y12820589/Y12820589.html), which has the whole table. [astroneemo.net](https://www.astroneemo.net/index.php/2016-08-07-05-21-50/2016-09-26-02-29-18/49-2010-01-14-07-49-04/1623-2014-06-21-17-12-16.html) compares the Thai rule with the Indian one, and the signs it names for each kind agree. No printed textbook was checked.
-- It is read from the real position in D1, for the lagna and every planet, in natal charts, transits and found events. `Placement.Poison` carries it.
+- It is read from the real position in D1, for the lagna and every planet, in natal charts, transits and found events. `Placement.Poison` carries it. The full wheel on screen marks the decanates with the same table in `app/frontend/src/lib/geometry.ts`.
 - It is only named. It changes no dignity, yoga or score.
 - Left out: the heavy middle navamsa (3°20'-6°40' of the decanate) and the effects on dignities, which only the pantip post gives, and นวางค์พิษ, for which no readable table was found.
 

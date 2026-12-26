@@ -2,7 +2,7 @@
 // springs, so another moment, person, division or size of the rings is a glide
 // and not a new picture. The rules of the drawing are those of geometry.ts.
 import {
-  bodiesIn, crossLines, decanateLord, dialAngle, navamsaLord, polar, rays, ringSpots, signAngle, spots, spread, tangent,
+  bodiesIn, crossLines, decanateLord, decanateOf, decanatePoison, dialAngle, navamsaLord, polar, rays, ringSpots, signAngle, spots, spread, tangent,
 } from './geometry'
 import { Loop, Spring, nearest } from './motion'
 import type { Spot } from './path'
@@ -16,7 +16,7 @@ export interface DialView {
   d9: Division | null
   /** The planets of a moment. With a chart they stand on a ring of their own. */
   sky: Spot[] | null
-  /** All rings: navamsas, mansions, rerk and decanates. */
+  /** All rings: navamsas, mansions, rerk and decanates, and ตรียางค์พิษ. */
   full: boolean
   selected: Body | null
 }
@@ -38,9 +38,9 @@ function el(tag: string, attributes: Record<string, string | number>, parent: El
 /** A planet beside the dial: the dot on the rim, the line, the numeral and its degrees. */
 interface Mark {
   set: 'n' | 't'; body: Body
-  line: SVGElement; dot: SVGElement; badge: SVGElement; label: SVGElement
+  line: SVGElement; dot: SVGElement; badge: SVGElement; label: SVGElement; poison: SVGElement
   lon: Spring; at: Spring; r: Spring; shown: Spring; labelled: Spring
-  text: string; written: string; tip: string; wide: boolean; hover: boolean; visible: boolean
+  text: string; written: string; kind: string; tip: string; wide: boolean; hover: boolean; visible: boolean
 }
 /** The middle of the dial on the page, and the size of one of its units there. */
 interface Box { x: number; y: number; unit: number }
@@ -55,6 +55,8 @@ export class Dial {
   #plain: SVGElement
   #fine: SVGElement
   #nines: SVGElement
+  /** The cells of the poison decanates, by decanate 0-35. */
+  #poisons: Map<number, Element>
   #cross: SVGElement
   #second: SVGElement
   #circle: SVGElement
@@ -94,6 +96,7 @@ export class Dial {
     this.#plain.innerHTML = `<path class="line" d="${rays(12, 290, RIM)}"/>`
     this.#fine.innerHTML = this.#fineRings(ring)
     this.#nines = el('g', {}, this.#fine)
+    this.#poisons = new Map([...this.#fine.querySelectorAll('[data-poison]')].map((n) => [Number(n.getAttribute('data-poison')), n]))
     this.#cross.innerHTML = `<circle class="strong" r="${CROSS.r}"/><path class="strong" d="${crossLines(CROSS, 0)}"/>`
     this.#circle = el('circle', { class: 'line' }, this.#second)
     this.#ticks = el('path', { class: 'strong' }, this.#second)
@@ -125,14 +128,24 @@ export class Dial {
       const [x, y] = polar(a, r)
       return `<text${quiet ? ' class="quiet"' : ''} x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" transform="rotate(${tangent(a)} ${x} ${y})">${text}</text>`
     }
-    let d = [350, 272, 236].map(ring).join('')
+    // The poison decanates: the kind stands under the lord, on both halves of the ring.
+    let d = ''
+    for (let i = 0; i < 36; i++) {
+      const kind = decanatePoison(i)
+      if (!kind) continue
+      const [from, middle, to] = [0, 5, 10].map((by) => dialAngle(i * 10 + by))
+      const [lord, under] = middle % 360 < 180 ? [262.5, 245] : [245.5, 263]
+      d += `<g class="poison" data-poison="${i}"><path d="M${polar(from, 236)}A236 236 0 0 0 ${polar(to, 236)}L${polar(to, 272)}A272 272 0 0 1 ${polar(from, 272)}Z"/>`
+      d += `${along(numerals[decanateLord(i)], middle, lord, 16, 500)}${along(kind, middle, under, 13.5, 600)}</g>`
+    }
+    d += [350, 272, 236].map(ring).join('')
     d += `<path class="tick" d="${rays(360, RIM, 388)}"/><path class="line" d="${rays(108, 350, RIM)}${rays(27, 272, 350)}${rays(36, 236, 272)}${rays(12, 176, 236)}"/>`
     for (let i = 0; i < 108; i++) d += along(numerals[navamsaLord(i)], dialAngle(((i + 0.5) * 10) / 3), 366, 16, 400, true)
     for (let i = 0; i < 27; i++) {
       const a = dialAngle(((i + 0.5) * 40) / 3)
       d += along(nakshatras[i], a, 332, 16, 400, true) + along(rerks[i % 9], a, 302, 17, 600)
     }
-    for (let i = 0; i < 36; i++) d += along(numerals[decanateLord(i)], dialAngle(i * 10 + 5), 254, 19, 500)
+    for (let i = 0; i < 36; i++) if (!decanatePoison(i)) d += along(numerals[decanateLord(i)], dialAngle(i * 10 + 5), 254, 19, 500)
     return d
   }
 
@@ -140,14 +153,15 @@ export class Dial {
     const line = el('path', { class: 'lead' }, lines)
     const dot = el('circle', { class: 'dot', r: 5 }, lines)
     const label = el('text', { class: 'halo', 'font-size': 21, 'font-weight': 500, 'aria-hidden': 'true' }, badges)
+    const poison = el('text', { class: 'halo', 'font-size': 19, 'font-weight': 700, 'aria-hidden': 'true' }, badges)
     const badge = el('g', { class: 'badge', role: 'button', tabindex: -1, 'data-badge': set + body }, badges)
     el('circle', { class: 'back', r: 19 }, badge)
     el('circle', { class: 'ring', r: 25 }, badge)
     el('text', { class: body === 'Lagna' ? 'planet lagna' : 'planet', 'font-size': body === 'Lagna' ? 38 : 47, y: -1 }, badge).textContent = this.#names.numerals[body]
     if (body === 'Lagna') for (const n of [line, dot]) n.classList.add('lagna')
     const m: Mark = {
-      set, body, line, dot, badge, label, lon: new Spring(0, 16), at: new Spring(0, 12), r: new Spring(520, 10),
-      shown: new Spring(0, 9), labelled: new Spring(0, 9), text: '', written: '', tip: '', wide: false, hover: false, visible: true,
+      set, body, line, dot, badge, label, poison, lon: new Spring(0, 16), at: new Spring(0, 12), r: new Spring(520, 10),
+      shown: new Spring(0, 9), labelled: new Spring(0, 9), text: '', written: '', kind: '', tip: '', wide: false, hover: false, visible: true,
     }
     // The same choice as the row in the list, so both can be reached by keyboard.
     const toggle = () => this.pick(this.#view.selected === body ? null : body)
@@ -237,6 +251,9 @@ export class Dial {
         s.name.setAttribute('y', lagna ? '-13' : '0')
       })
     }
+    // Those of the planets in the middle of the dial.
+    const taken = new Set((chart?.placements ?? sky ?? []).map(decanateOf))
+    for (const [i, cell] of this.#poisons) cell.classList.toggle('on', taken.has(i))
     if (full) this.#ninths(view.d9?.placements ?? (sky ?? []).map((p) => ({ body: p.body, sign: (Math.floor((p.longitude * 9) / 30 + 1e-9) % 12) + 1 })))
     this.#loop.wake()
   }
@@ -255,6 +272,8 @@ export class Dial {
       const here = [...badges.values()].filter((x) => x.sign === b.sign)
       const side = this.#view.full && (set === 'n' || !both) ? 18 * Math.abs(cos(dialAngle(b.at))) : 0
       m.text = degrees(p.degreeInSign)
+      const kind = this.#view.full && decanatePoison(decanateOf(p))
+      if (m.kind !== (kind ? `พิษ${kind}` : '')) m.poison.textContent = m.kind = kind ? `พิษ${kind}` : ''
       m.wide = labels && (here.length < 3 || b.tier === Math.max(...here.map((x) => x.tier)))
       m.lon.to = nearest(m.lon.x, b.longitude)
       m.at.to = nearest(m.at.x, b.at)
@@ -328,7 +347,7 @@ export class Dial {
       const visible = shown > 0.01
       if (visible !== m.visible) {
         m.visible = visible
-        for (const n of [m.line, m.dot, m.badge, m.label]) n.style.display = visible ? '' : 'none'
+        for (const n of [m.line, m.dot, m.badge, m.label, m.poison]) n.style.display = visible ? '' : 'none'
       }
       const [lon, at, r] = [go(m.lon), go(m.at), go(m.r)]
       m.labelled.set(m.wide || m.hover || m.body === this.#view.selected ? 1 : 0)
@@ -346,10 +365,13 @@ export class Dial {
       const far = r + 37 + 25 * Math.abs(cos(b))
       m.label.setAttribute('x', f1(far * cos(b)))
       m.label.setAttribute('y', f1(-far * sin(b)))
+      // On the side of the degrees away from the numeral, which is below them on the upper half.
+      m.poison.setAttribute('x', f1(far * cos(b)))
+      m.poison.setAttribute('y', f1(-far * sin(b) + ((far - r) * sin(b) > 15 ? -25 : 25)))
       if (m.written !== m.text) m.label.textContent = m.written = m.text
       const opacity = shown.toFixed(2)
       m.dot.style.opacity = m.badge.style.opacity = m.line.style.strokeOpacity = opacity
-      m.label.style.opacity = (shown * labelled).toFixed(2)
+      m.label.style.opacity = m.poison.style.opacity = (shown * labelled).toFixed(2)
     }
     return busy
   }

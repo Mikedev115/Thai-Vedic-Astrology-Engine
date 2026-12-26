@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import data from '../src/fixtures/data.json'
-import { bodiesIn, cellPath, decanateLord, dialAngle, navamsaLord, polar, ringSpots, signAngle, signAt, spots, spread } from '../src/lib/geometry'
+import { bodiesIn, cellPath, decanateLord, decanateOf, decanatePoison, dialAngle, navamsaLord, polar, ringSpots, signAngle, signAt, spots, spread } from '../src/lib/geometry'
 import type { ChartView, Placement, Transit } from '../src/lib/types'
 
 const charts = Object.values(data.charts) as unknown as ChartView[]
@@ -88,6 +88,25 @@ describe('square wheel', () => {
       }
       expect(chart.d1.placements.map((p) => p.sign)).not.toEqual(chart.d9.placements.map((p) => p.sign))
     }
+  })
+})
+
+describe('ตรียางค์พิษ', () => {
+  it('has one decanate in every sign', () => {
+    for (let sign = 0; sign < 12; sign++) expect([0, 1, 2].filter((i) => decanatePoison(sign * 3 + i))).toHaveLength(1)
+  })
+
+  it('is what Go says of every planet and lagna', () => {
+    const go = [
+      ...charts.flatMap((c) => c.chart.d1.placements),
+      ...(Object.values(data.transits).flat() as unknown as Transit[]).flatMap((t) => t.placements),
+    ]
+    expect(new Set(go.map((p) => p.poison)).size).toBe(4)
+    for (const p of go) expect(p.poison, `${p.body} ${p.sign} ${p.degreeInSign}`).toBe(decanatePoison(decanateOf(p)) && `พิษ${decanatePoison(decanateOf(p))}`)
+  })
+
+  it('gives a position on a boundary to the next decanate, inside its sign', () => {
+    expect([0, 9.999999, 10 - 1e-10, 10, 20, 29.999999, 30].map((degreeInSign) => decanateOf({ sign: 2, degreeInSign }))).toEqual([3, 3, 4, 4, 5, 5, 5])
   })
 })
 
