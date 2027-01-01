@@ -42,12 +42,12 @@
   <button type="button" class="who" id={side ? undefined : 'open-library'} data-opener={side} title={b ? `${birthLine(b)} ${b.place}` : 'คลังดวง'}
     aria-expanded={app.drawer && app.side === side} aria-controls="library" onclick={() => browse(side)}>
     <span><b class="cut">{name}</b>
-      <small class="cut">{#if b}<span class="long">{birthLine(b)}</span><span class="short">{shortDate(birthClock(b))} {time(birthClock(b))}</span>{' '}{b.place}{:else}{none}{/if}</small></span>
+      <small class="cut">{#if b}<span class="long">{birthLine(b)}</span> <span class="short">{shortDate(birthClock(b))} {time(birthClock(b))}</span><span class="place">{b.place}</span>{:else}{none}{/if}</small></span>
     <Icon name="down" />
   </button>
 {/snippet}
 
-<div class={['topbar', { night: app.inSpace }]}>
+<div class={['topbar', { night: app.inSpace, pair: inPair }]}>
   {#if inPair}
     <h1 class="sr">ดวงสมพงษ์</h1>
     {@render who(0, names[0] || 'เลือกคนที่ 1', pair.people[0], 'จากคลังดวง หรือกรอกเอง')}
@@ -91,12 +91,28 @@
   .tool[aria-expanded='true']:not(:hover) { background: none; }
   .night .who:hover, .night .who[aria-expanded='true'] { background: rgb(40 40 46 / 0.82); }
 
-  @container stage (max-width: 860px) { .long { display: none; } .short { display: inline; } }
+  /* The date and the time always read whole; the place gives way first. */
+  @container stage (max-width: 860px) {
+    .long { display: none; }
+    small { display: flex; gap: 4px; }
+    .short { display: block; flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .place { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
   @container stage (max-width: 520px) { .plus { display: none; } } /* the library has one too */
   @container stage (max-width: 700px) { .word { display: none; } .pill { width: 32px; padding: 0; } }
   @media (max-width: 760px) {
     .tool { width: 44px; height: 44px; }
     .pill { width: 44px; min-height: 44px; padding: 0; }
     .who { min-height: 44px; }
+  }
+  /* A phone gives every spare pixel to the name and the birth line. */
+  @media (max-width: 600px) {
+    .topbar { padding: 0 max(8px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left)); }
+    /* Two people share the row, and their birth lines stand under the wheels. */
+    .pair .who small { display: none; }
+    .who { gap: 4px; padding: 5px 4px; }
+    .who :global(svg.icon) { width: 14px; height: 14px; }
+    .right { gap: 4px; padding-left: 2px; }
+    .right :global(.pill) { gap: 4px; padding: 0 12px; }
   }
 </style>

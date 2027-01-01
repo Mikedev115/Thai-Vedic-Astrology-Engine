@@ -28,7 +28,7 @@
 </script>
 
 <Popover name={caption ?? `${label}: ${shown}`} title={caption ?? label} {align}>
-  {#snippet button()}{#if caption}<span>{caption}</span>{:else}<span class="label">{label}</span><span>{shown}</span>{/if}<Icon name="down" />{/snippet}
+  {#snippet button()}{#if caption}<span class="cap">{caption}</span><span class="pick">{shown}</span>{:else}<span class="label">{label}</span><span>{shown}</span>{/if}<Icon name="down" />{/snippet}
   {#snippet children(close)}
     <div class="menu" role="menu" tabindex="-1" aria-label={caption ?? label} onkeydown={key} {@attach begin}>
       {#if caption}<p class="mute small" aria-hidden="true">{label}</p>{/if}
@@ -57,7 +57,12 @@
   .menu button:focus-visible { outline-offset: -2px; }
   .menu [aria-checked='true'] { background: var(--raise); font-weight: 600; }
   .menu .small { font-weight: 400; }
-  @container stage (max-width: 700px) { .label { display: none; } }
+  .pick { display: none; }
+  /* A narrow stage shows what is chosen instead of the word that names the choice. */
+  @container stage (max-width: 700px) {
+    .label, .cap { display: none; }
+    .pick { display: inline; }
+  }
   @media (max-width: 760px) {
     .menu button { min-height: 44px; }
   }

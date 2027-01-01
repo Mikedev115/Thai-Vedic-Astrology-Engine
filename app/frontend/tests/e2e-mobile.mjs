@@ -138,6 +138,26 @@ async function headFits(label) {
   assert.deepEqual(bad, [], `${label}: the header fits the screen, every name on one line`)
 }
 
+/** Below the top bar: the chart's name and its birth date and time read whole; only the place may give way. */
+async function birthFits(label) {
+  const bad = await page.evaluate(() => {
+    const out = []
+    for (const who of document.querySelectorAll('.topbar .who')) {
+      const cut = (el) => el.scrollWidth > el.clientWidth + 1
+      const name = who.querySelector('b')
+      if (name && cut(name)) out.push(`name "${name.textContent.trim()}" is cut`)
+      const small = who.querySelector('small')
+      if (!small || !small.checkVisibility()) continue
+      const when = who.querySelector('.short')
+      if (when && cut(when)) out.push(`"${when.textContent.trim()}" is cut`)
+      const place = who.querySelector('.place')
+      if (place && place.clientWidth <= 0) out.push('no room left for the place')
+    }
+    return out
+  })
+  assert.deepEqual(bad, [], `${label}: the name and the birth date and time read whole`)
+}
+
 async function dialogFits(label) {
   const box = await page.evaluate(() => {
     const el = document.querySelector('dialog[open]')
@@ -227,6 +247,14 @@ try {
   await l1.getByText('บันทึกไว้ 1 ดวง').waitFor()
   await closeLibrary()
   await fits('natal')
+  await birthFits('natal')
+  for (const [w, h] of [[360, 740], [412, 915]]) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.waitForTimeout(150)
+    await birthFits(`natal ${w}×${h}`)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(150)
   await buttons('natal')
 
   // 3. The three wheels and Taksa.
@@ -290,6 +318,7 @@ try {
   await side.waitFor({ state: 'detached', timeout: 60000 })
   await page.locator('section.panel .rule').first().waitFor({ timeout: 60000 })
   await fits('pair')
+  await birthFits('pair')
   await buttons('pair')
   await shot('mobile-pair.png')
 
