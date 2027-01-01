@@ -102,6 +102,42 @@ async function buttons(label) {
   assert.deepEqual(small, [], `${label}: touch targets are at least 44px high`)
 }
 
+async function headFits(label) {
+  const bad = await page.evaluate(() => {
+    const out = []
+    const header = document.querySelector('header')
+    const shown = [...header.querySelectorAll('button')].filter((el) => {
+      const style = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      return style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0
+    })
+    const boxes = []
+    for (const el of shown) {
+      const name = (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ')
+      const r = el.getBoundingClientRect()
+      if (r.left < -0.5 || r.right > innerWidth + 0.5) out.push(`${name}: runs off the screen`)
+      if (innerWidth <= 760 && (r.height < 43.5 || r.width < 43.5)) out.push(`${name}: ${Math.round(r.width)}×${Math.round(r.height)}px, under 44px`)
+      if (el.scrollWidth > el.clientWidth + 1) out.push(`${name}: wider than its button`)
+      const rows = new Set()
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement
+        if (!node.textContent.trim() || !parent || !parent.checkVisibility()) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        for (const part of range.getClientRects()) if (part.width > 0.5) rows.add(Math.round(part.top))
+      }
+      if (rows.size > 1) out.push(`${name}: wraps onto ${rows.size} lines`)
+      for (const b of boxes) {
+        if (Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 1) out.push(`${name} overlaps ${b.name}`)
+      }
+      boxes.push({ name, left: r.left, right: r.right, top: r.top, bottom: r.bottom })
+    }
+    return out
+  })
+  assert.deepEqual(bad, [], `${label}: the header fits the screen, every name on one line`)
+}
+
 async function dialogFits(label) {
   const box = await page.evaluate(() => {
     const el = document.querySelector('dialog[open]')
@@ -148,6 +184,27 @@ try {
   await l0.getByText('ยังไม่มีดวงที่บันทึกไว้').waitFor()
   await closeLibrary()
   await fits('first start')
+  await headFits('first start')
+  for (const [w, h] of [[360, 740], [412, 915], [844, 390]]) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.waitForTimeout(150)
+    await headFits(`header ${w}×${h}`)
+    await fits(`first start ${w}×${h}`)
+  }
+  // The more menu opens inside the screen, wherever its button sits.
+  for (const [w, h] of [[360, 740], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h })
+    await page.locator('header').getByRole('button', { name: 'เมนูเพิ่มเติม' }).click()
+    const box = page.locator('[popover]:popover-open')
+    await box.waitFor()
+    await box.evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)))
+    const r = await box.boundingBox()
+    assert.ok(r.x >= -1 && r.x + r.width <= w + 1 && r.y >= -1 && r.y + r.height <= h + 1, `more menu ${w}×${h}: inside the screen (${JSON.stringify(r)})`)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('[popover]:popover-open'))
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(150)
   await buttons('first start')
 
   // 2. A new chart through the sheet and the place picker.

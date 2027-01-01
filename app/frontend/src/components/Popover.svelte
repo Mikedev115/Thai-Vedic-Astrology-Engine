@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { tick, type Snippet } from 'svelte'
 
   // Something that opens under its button. A click elsewhere or Esc closes it. The
   // browser keeps it on top of everything and gives the focus back.
@@ -15,6 +15,17 @@
   let timer: ReturnType<typeof setTimeout> | undefined
   let place = $state('')
 
+  /** Under its button, and never past the edge of the window: a button at the right opens to the left. */
+  function placeBox() {
+    const r = trigger.getBoundingClientRect()
+    const w = box.offsetWidth
+    const h = r.bottom > innerHeight * 0.7
+      ? `bottom:${innerHeight - r.top + 6}px;max-height:${r.top - 14}px;`
+      : `top:${r.bottom + 6}px;max-height:${innerHeight - r.bottom - 14}px;`
+    const at = align === 'end' ? r.right - w : align === 'middle' ? (r.left + r.right - w) / 2 : r.left
+    place = `${h}left:${Math.max(8, Math.min(at, innerWidth - 8 - w))}px;`
+  }
+
   function before(e: ToggleEvent) {
     open = e.newState === 'open'
     clearTimeout(timer)
@@ -24,17 +35,17 @@
     }
     onopen?.()
     filled = true
-    const r = trigger.getBoundingClientRect()
-    const low = r.bottom > innerHeight * 0.7
-    place = (low ? `bottom:${innerHeight - r.top + 6}px;max-height:${r.top - 14}px;` : `top:${r.bottom + 6}px;max-height:${innerHeight - r.bottom - 14}px;`) +
-      (align === 'end' ? `right:${Math.max(8, innerWidth - r.right)}px` : align === 'middle'
-        ? `left:${(r.left + r.right) / 2}px;transform:translateX(-50%)` : `left:${Math.max(8, r.left)}px`)
+  }
+
+  /** Shown, the box has its width: it goes beside its button and no further than the window's edge. */
+  function shown(e: ToggleEvent) {
+    if (e.newState === 'open') void tick().then(() => { if (open) placeBox() })
   }
   const close = () => box.hidePopover()
 </script>
 
 <button type="button" class={kind} bind:this={trigger} popovertarget={id} {disabled} {title} aria-label={name} aria-expanded={open}>{@render button()}</button>
-<div {id} popover class="scroll" bind:this={box} style={place} onbeforetoggle={before} role="group" aria-label={name ?? title}>
+<div {id} popover class="scroll" bind:this={box} style={place} onbeforetoggle={before} ontoggle={shown} role="group" aria-label={name ?? title}>
   {#if filled}{@render children(close)}{/if}
 </div>
 

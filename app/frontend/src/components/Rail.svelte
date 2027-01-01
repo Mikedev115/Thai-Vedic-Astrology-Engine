@@ -70,4 +70,13 @@
     nav button, .foot :global(.low) { min-height: 44px; }
     .version { min-height: 44px; display: grid; place-items: center; }
   }
+  /* A phone is too narrow for six names: the three pages keep theirs, over the icon; the rest are icons alone, and the version waits in the menu. */
+  @media (max-width: 600px) {
+    header { gap: 6px; padding-inline: 6px; }
+    nav button { grid-auto-flow: row; align-content: center; gap: 1px; min-width: 44px; padding: 2px 6px; white-space: nowrap; }
+    nav svg { width: 18px; height: 18px; }
+    .foot :global(.low) { justify-content: center; width: 44px; padding: 0; }
+    .foot :global(.low > span) { display: none; }
+    .version { display: none; }
+  }
 </style>
