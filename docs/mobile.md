@@ -10,7 +10,7 @@ Astro บน Android เป็นโปรแกรมชุดเดียว�
 | --- | --- |
 | `app/build/bin/Astro-<รุ่น>-android.apk` | ตัวติดตั้งของแอป เลขรุ่นตรงกับ `app/wails.json` |
 
-เช่น รุ่น 2.3.0 คือ `app/build/bin/Astro-2.3.0-android.apk`
+เช่น รุ่น 2.4.0 คือ `app/build/bin/Astro-2.4.0-android.apk`
 
 ## ติดตั้ง
 
@@ -21,7 +21,7 @@ Astro บน Android เป็นโปรแกรมชุดเดียว�
 ถ้ามีคอมพิวเตอร์ต่อสายกับมือถือ จะใช้ adb ติดตั้งแทนก็ได้ (adb อยู่ในโปรเจกต์นี้)
 
 ```powershell
-app\build\android-sdk\platform-tools\adb.exe install -r app\build\bin\Astro-2.3.0-android.apk
+app\build\android-sdk\platform-tools\adb.exe install -r app\build\bin\Astro-2.4.0-android.apk
 ```
 
 ## สิ่งแรกที่ควรลอง
