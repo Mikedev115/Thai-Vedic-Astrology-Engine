@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Astro แกะรหัสชีวิตผ่านดวงดาว</title>
-    <meta name="description" content="Astro คือโปรแกรมโหราศาสตร์ไทยสำหรับ Windows ใช้ดูการเคลื่อนที่ของดวงดาวและอ่านดวงชะตา ทั้งตามคัมภีร์สุริยยาตร์และตามตำแหน่งจริงบนท้องฟ้า" />
+    <meta name="description" content="Astro คือโปรแกรมโหราศาสตร์ไทยสำหรับ Windows และ Android ใช้ดูการเคลื่อนที่ของดวงดาวและอ่านดวงชะตา ทั้งตามคัมภีร์สุริยยาตร์และตามตำแหน่งจริงบนท้องฟ้า" />
     <meta name="author" content="Chayapol Promsavana" />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
@@ -19,9 +19,9 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="./icon.png" />
-    <link rel="preload" as="font" type="font/woff2" href="./assets/trirong-thai-300-normal-CvSJQz_Y.woff2" crossorigin />
-    <script type="module" crossorigin src="./assets/index-D8wxuGXf.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cml6ncz7.css">
+    <link rel="preload" as="font" type="font/woff2" href="./assets/trirong-thai-300-normal-CvSJQz_Y.woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/index-ZOlCjimY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BOcnlJ6i.css">
   </head>
   <body>
     <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -53,7 +53,7 @@
           <div class="words">
             <h1>แกะรหัสชีวิต<br />ผ่านดวงดาว</h1>
             <p class="lead">ชีวิตเหมือนเดินอยู่ในหมอกขาว เราไม่รู้ว่าข้างหน้าจะเจออะไร แต่ดวงดาวช่วยให้มองเห็นทางได้</p>
-            <p>Astro คือโปรแกรมโหราศาสตร์สำหรับ Windows ใช้ดูการเคลื่อนที่ของดวงดาวที่มีผลต่อดวงชะตาของคน ภาพนี้คือตำแหน่งจริงของดาวในนาทีนี้</p>
+            <p>Astro คือโปรแกรมโหราศาสตร์สำหรับ Windows และ Android ใช้ดูการเคลื่อนที่ของดวงดาวที่มีผลต่อดวงชะตาของคน ภาพนี้คือตำแหน่งจริงของดาวในนาทีนี้</p>
             <p class="row">
               <a class="button" href="#download">ดาวน์โหลด Astro</a>
               <a class="button line" href="#birth">ดูท้องฟ้าวันที่คุณเกิด</a>
@@ -173,12 +173,19 @@
         <div class="pin">
           <div class="words">
             <h2>เปิดดูดาวของคุณ</h2>
-            <p>ไฟล์ .exe ไฟล์เดียว ไม่ต้องติดตั้ง ใช้ได้ฟรีสำหรับการใช้งานส่วนตัว บน Windows 10 ขึ้นไป แบบ 64 บิต</p>
-            <p class="row">
-              <a class="button" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest">ดาวน์โหลดจาก GitHub</a>
-              <a class="button line" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/docs/guide.md">คู่มือการใช้งาน</a>
-            </p>
-            <p class="note">ไฟล์ยังไม่ได้ลงลายเซ็นดิจิทัล Windows SmartScreen จึงอาจเตือนตอนเปิดครั้งแรก</p>
+            <p>ใช้ได้ฟรีสำหรับการใช้งานส่วนตัว เลือกไฟล์ติดตั้งของเครื่องคุณได้จากที่นี่เลย</p>
+            <div class="install" aria-label="ดาวน์โหลดโปรแกรม">
+              <a class="os" id="dl-android" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest" download>
+                <span><b>Android</b><small>Android 8.0 ขึ้นไป · <span class="size"></span></small></span>
+                <span class="get">ดาวน์โหลด</span>
+              </a>
+              <a class="os" id="dl-windows" href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest" download>
+                <span><b>Windows</b><small>Windows 10 (64 บิต) · <span class="size"></span></small></span>
+                <span class="get">ดาวน์โหลด</span>
+              </a>
+            </div>
+            <p class="note">Android: เปิดไฟล์แล้วกดติดตั้ง ต้องอนุญาต “ติดตั้งแอปจากแหล่งนี้” ครั้งแรก · Windows: SmartScreen อาจเตือนตอนเปิดครั้งแรก กด More info แล้ว Run anyway</p>
+            <p class="more"><span id="download-version"></span> · <a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest">ทุกรุ่นบน GitHub</a> · <a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/docs/guide.md">คู่มือการใช้งาน</a></p>
           </div>
           <footer>
             <p>© 2026 Chayapol Promsavana สงวนลิขสิทธิ์ ห้ามคัดลอก ดัดแปลง หรือนำโค้ดไปใช้โดยไม่ได้รับอนุญาต ดู<a href="https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/blob/main/LICENSE">สัญญาอนุญาต</a></p>
