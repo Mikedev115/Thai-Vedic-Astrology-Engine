@@ -44,6 +44,10 @@ Astro คือโปรแกรมโหราศาสตร์ไทยส�
 
 คนในภาพเป็นคนสมมติ
 
+## Astro บน Android
+
+มีแอป Android เป็นไฟล์ APK ไฟล์เดียว `Astro-<รุ่น>-android.apk` หน้าจอและฟีเจอร์ชุดเดียวกับเดสก์ท็อป ทำงานออฟไลน์ ใช้เน็ตเฉพาะตอนกดค้นหาสถานที่ออนไลน์ ติดตั้งจากไฟล์ APK ได้เลย ไม่ผ่าน Play Store ดาวน์โหลดได้ที่[หน้าเว็บ](https://mikedev115.github.io/Thai-Vedic-Astrology-Engine/#download) (ไฟล์เดียวกับใน `app/build/bin`) รายละเอียดอยู่ใน [docs/mobile.md](docs/mobile.md)
+
 ## ดาวน์โหลดและเปิดครั้งแรก
 
 1. เปิด[หน้า Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest) แล้วดาวน์โหลด `AetoxAstro.exe` ส่วน `astro.exe` เป็นแบบคำสั่ง ไม่ต้องโหลดถ้าไม่ใช้
@@ -127,10 +131,11 @@ powershell -ExecutionPolicy Bypass -File app\build.ps1
 | `app/internal/chart`, `taksa`, `scan` | กฎของดวง ทักษา และการค้นหาดาวจร |
 | `app/internal/store`, `places`, `export`, `update` | คลังดวง รายชื่อสถานที่ การส่งออก และการอัปเดต |
 | `app/frontend/` | หน้าจอ |
+| `app/wasm/`, `app/internal/webapi`, `app/internal/apicore` | โค้ดคำนวณที่คอมไพล์เป็น WebAssembly สำหรับ Android |
 | `app/frontend/site` | หน้าเว็บของโปรเจกต์ |
 | `docs/` | เอกสาร |
 
-เอกสารสำหรับนักพัฒนา: [ROADMAP](docs/ROADMAP.md), [ui-contract](docs/ui-contract.md), [export](docs/export.md)
+เอกสารสำหรับนักพัฒนา: [ROADMAP](docs/ROADMAP.md), [ui-contract](docs/ui-contract.md), [export](docs/export.md), [mobile](docs/mobile.md)
 
 ## ข้อมูลและฟอนต์จากที่อื่น
 
@@ -169,6 +174,7 @@ Astro is a Thai astrology program for Windows: one `.exe`, no installer. The int
 - **Features:** natal chart (D1, D3, D9), compatibility of two charts, transits with a search for sign changes and retrograde stations, Taksa, and a library of saved charts. Export to PDF, Markdown and JSON, and to ICS for the transit search.
 - **Command line:** `astro.exe` does all of this from a shell or a script, as text or JSON. See [docs/cli.md](docs/cli.md).
 - **Download:** `AetoxAstro.exe` from [Releases](https://github.com/Mikedev115/Thai-Vedic-Astrology-Engine/releases/latest). The file is not code-signed, so Windows SmartScreen may warn at the first start.
+- **Android:** an APK (`Astro-<version>-android.apk`) with the same screens and features, fully offline; install it from the file, not from Play Store. See [docs/mobile.md](docs/mobile.md).
 - **Needs:** 64-bit Windows 10 or later with Microsoft WebView2 (part of Windows 11). PDF export needs Microsoft Edge or Google Chrome.
 - **Updates:** the program checks GitHub at start, at most once in 24 hours. It downloads a new version only when you ask, and checks its SHA-256 before replacing itself. See [docs/updating.md](docs/updating.md).
 - **Privacy:** saved charts stay in `%APPDATA%\Aetox Astro`, not encrypted. Names and birth data are never sent. The internet is used for the online place search (sends the text you typed, only when you ask), for updates (sends the program version), and to get WebView2 when it is missing and you agree.

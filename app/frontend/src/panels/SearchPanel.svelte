@@ -134,4 +134,7 @@
   .found > .under { grid-column: 3; gap: 0 8px; }
   .found > :global(.num) { grid-row: auto !important; }
   .more { width: 100%; margin-top: 10px; }
+  @media (max-width: 760px) {
+    .bodies span { height: 44px; }
+  }
 </style>

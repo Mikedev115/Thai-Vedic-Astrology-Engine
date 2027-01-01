@@ -45,7 +45,7 @@
 </header>
 
 <style>
-  header { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 10px 6px; background: var(--panel); border-right: 1px solid var(--line); overflow: hidden auto; scrollbar-width: none; }
+  header { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 6px 10px; background: var(--panel); border-right: 1px solid var(--line); overflow: hidden auto; scrollbar-width: none; }
   nav, .foot { display: grid; gap: 4px; }
   nav button, .foot :global(.low) {
     display: grid; justify-items: center; gap: 4px; padding: 9px 0 7px; border-radius: 12px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--mute);
@@ -61,9 +61,13 @@
 
   /* Above the page instead of beside it. */
   @media (max-width: 900px) {
-    header { grid-column: 1 / -1; position: sticky; z-index: 6; top: 0; flex-direction: row; align-items: center; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--line); }
+    header { grid-column: 1 / -1; position: sticky; z-index: 6; top: 0; flex-direction: row; align-items: center; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; border: 0; border-bottom: 1px solid var(--line); }
     nav, .foot { grid-auto-flow: column; align-items: center; }
     nav button, .foot :global(.low) { grid-auto-flow: column; align-items: center; gap: 7px; min-height: 32px; padding: 4px 10px; }
     nav svg { width: 20px; height: 20px; }
+  }
+  @media (max-width: 760px) {
+    nav button, .foot :global(.low) { min-height: 44px; }
+    .version { min-height: 44px; display: grid; place-items: center; }
   }
 </style>

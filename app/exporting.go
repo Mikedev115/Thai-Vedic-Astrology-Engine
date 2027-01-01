@@ -8,39 +8,20 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
-	"aetoxastro/internal/chart"
-	"aetoxastro/internal/engine"
+	"aetoxastro/internal/apicore"
 	"aetoxastro/internal/export"
-	"aetoxastro/internal/model"
-	"aetoxastro/internal/reading"
 )
 
 // ExportOptions chooses what PDF and Markdown show, with the names of
-// internal/export. A missing list means everything. (The type has to be here:
-// the generated TypeScript cannot have a namespace called export.)
-type ExportOptions struct {
-	Sections []string `json:"sections"`
-	Columns  []string `json:"columns"`
-}
+// internal/export. A missing list means everything.
+type ExportOptions = apicore.ExportOptions
 
 // ExportRequest says what to export.
-type ExportRequest struct {
-	Report  string            `json:"report"` // natal, compare, transit or scan
-	Format  string            `json:"format"` // pdf, md, json or ics (scan only)
-	A       model.BirthData   `json:"a"`
-	B       *model.BirthData  `json:"b"`       // compare
-	At      *time.Time        `json:"at"`      // transit
-	Scan    *model.ScanResult `json:"scan"`    // scan
-	Options ExportOptions     `json:"options"` // sections and planet columns
-}
+type ExportRequest = apicore.ExportRequest
 
 // ExportResult says where the file is.
-type ExportResult struct {
-	Path      string `json:"path"`
-	Cancelled bool   `json:"cancelled"` // the user closed the save dialog
-}
+type ExportResult = apicore.ExportResult
 
 var fileFilters = map[export.Format]fileFilter{
 	export.FormatPDF:      {"เอกสาร PDF (*.pdf)", "*.pdf"},
@@ -56,32 +37,9 @@ func (a *App) ExportOptions() (ExportOptions, error) {
 	})
 }
 
-func textsOf[T ~string](list []T) []string {
-	out := make([]string, len(list))
-	for i, x := range list {
-		out[i] = string(x)
-	}
-	return out
-}
+func textsOf[T ~string](list []T) []string { return apicore.TextsOf(list) }
 
-func namesOf[T ~string](list []string) []T {
-	if list == nil {
-		return nil // everything, while an empty list means nothing
-	}
-	out := make([]T, len(list))
-	for i, x := range list {
-		out[i] = T(x)
-	}
-	return out
-}
-
-func formatOf(req ExportRequest) (export.Format, error) {
-	format := export.Format(req.Format)
-	if _, ok := fileFilters[format]; !ok || format == export.FormatICS && req.Report != "scan" {
-		return "", say("ส่งออกเป็นไฟล์ชนิดนี้ไม่ได้")
-	}
-	return format, nil
-}
+func formatOf(req ExportRequest) (export.Format, error) { return apicore.FormatOf(req) }
 
 // ExportPreview returns what Export would write, without a file: the page a PDF
 // is printed from, or the text of any other format.
@@ -173,78 +131,7 @@ func (a *App) setCancelExport(cancel context.CancelFunc) {
 	a.cancelExport = cancel
 }
 
-func reportOf(req ExportRequest) (export.Report, error) {
-	o := export.Options{
-		Sections: namesOf[export.Section](req.Options.Sections),
-		Columns:  namesOf[export.Column](req.Options.Columns),
-	}
-	missing := &export.Error{Kind: export.BadInput, Err: errors.New("part of the request is missing")}
-	if req.Report == "scan" {
-		if req.Scan == nil {
-			return nil, missing
-		}
-		return export.Scan{Result: *req.Scan, Options: o}, nil
-	}
-
-	if err := checkText(req.A.Name, req.A.Place); err != nil {
-		return nil, err
-	}
-	first, err := reading.Of(req.A)
-	if err != nil {
-		if req.Report == "compare" {
-			err = about("ดวงที่หนึ่ง", err)
-		}
-		return nil, err
-	}
-	switch req.Report {
-	case "natal":
-		return export.Natal{Chart: first, Options: o}, nil
-	case "compare":
-		if req.B == nil {
-			return nil, missing
-		}
-		if err := checkText(req.B.Name, req.B.Place); err != nil {
-			return nil, err
-		}
-		second, err := reading.Of(*req.B)
-		if err != nil {
-			return nil, about("ดวงที่สอง", err)
-		}
-		return export.NewCompatibility(first, second, o)
-	case "transit":
-		if req.At == nil {
-			return nil, missing
-		}
-		sky, err := skyOf(req.A, *req.At)
-		if err != nil {
-			return nil, err
-		}
-		return export.NewTransit(first, sky, 0, o) // 0 is the orb of scan.At too
-	}
-	return nil, say("ไม่รู้จักรายงานชนิดนี้")
-}
-
-// skyOf is the chart of a moment in the birth timezone. It does not go through
-// the clock time, which is ambiguous in the hour when clocks go back.
-func skyOf(natal model.BirthData, at time.Time) (model.Chart, error) {
-	loc, err := time.LoadLocation(natal.Timezone)
-	if err != nil {
-		return model.Chart{}, err
-	}
-	pos, err := engine.Positions(at)
-	if err != nil {
-		return model.Chart{}, err
-	}
-	lagna, err := engine.Lagna(at, natal.Lat, natal.Lon)
-	if err != nil {
-		return model.Chart{}, err
-	}
-	local := at.In(loc)
-	return chart.Build(model.BirthData{
-		Year: local.Year(), Month: int(local.Month()), Day: local.Day(), Hour: local.Hour(), Minute: local.Minute(),
-		Lat: natal.Lat, Lon: natal.Lon, Timezone: natal.Timezone,
-	}, at.UTC(), lagna, pos)
-}
+func reportOf(req ExportRequest) (export.Report, error) { return apicore.ReportOf(req) }
 
 // OpenFile opens a file exported in this session with its usual program.
 func (a *App) OpenFile(path string) error {

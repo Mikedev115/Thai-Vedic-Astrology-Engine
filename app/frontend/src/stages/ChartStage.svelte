@@ -277,5 +277,10 @@
     .controls { grid-template-columns: auto auto; justify-content: center; gap: 4px 12px; }
     .controls :global(.when) { grid-area: 1 / 1 / 2 / -1; }
   }
+  @media (max-width: 760px) {
+    .now { width: 44px; }
+    .thumbs button { min-height: 44px; }
+    .controls :global(.when) { min-height: 44px; }
+  }
   @media (prefers-reduced-motion: reduce) { .dial { transition: none; } .dial svg :global(.badge text) { transition: none; } }
 </style>

@@ -4,3 +4,11 @@ frontend/dist/*
 !frontend/dist/.gitkeep
 *.test
 frontend/package.json.md5
+frontend/tests/screens/
+
+# Android: the SDK, Gradle's home and the release key stay on this computer only.
+build/android-sdk/
+build/gradle-home/
+build/node24/
+frontend/android/keystore.properties
+frontend/android/astro-release.jks

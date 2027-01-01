@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"aetoxastro/internal/apicore"
 	"aetoxastro/internal/export"
 	"aetoxastro/internal/update"
 )
@@ -56,13 +57,7 @@ func newUpdater() *updater {
 }
 
 // UpdateInfo is the answer of CheckUpdate.
-type UpdateInfo struct {
-	Current string `json:"current"`
-	Version string `json:"version"` // the newer version, "" when there is none
-	Notes   string `json:"notes"`   // plain text
-	Size    int64  `json:"size"`    // bytes, 0 when not known
-	Manual  string `json:"manual"`  // why only the download page helps, "" when DownloadUpdate works
-}
+type UpdateInfo = apicore.UpdateInfo
 
 // AppVersion returns the version of this program, such as 2.0.0.
 func (a *App) AppVersion() string { return version.String() }

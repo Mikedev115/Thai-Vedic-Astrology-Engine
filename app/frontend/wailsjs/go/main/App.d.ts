@@ -3,6 +3,7 @@
 import {main} from '../models';
 import {model} from '../models';
 import {taksa} from '../models';
+import {apicore} from '../models';
 import {store} from '../models';
 import {view} from '../models';
 import {time} from '../models';
@@ -20,19 +21,19 @@ export function CancelUpdate():Promise<void>;
 
 export function CheckName(arg1:string,arg2:model.BirthData):Promise<taksa.NameCheck>;
 
-export function CheckUpdate():Promise<main.UpdateInfo>;
+export function CheckUpdate():Promise<apicore.UpdateInfo>;
 
-export function Compare(arg1:model.BirthData,arg2:model.BirthData):Promise<main.CompareView>;
+export function Compare(arg1:model.BirthData,arg2:model.BirthData):Promise<apicore.CompareView>;
 
 export function DeletePerson(arg1:number):Promise<void>;
 
 export function DownloadUpdate():Promise<void>;
 
-export function Export(arg1:main.ExportRequest):Promise<main.ExportResult>;
+export function Export(arg1:apicore.ExportRequest):Promise<apicore.ExportResult>;
 
-export function ExportOptions():Promise<main.ExportOptions>;
+export function ExportOptions():Promise<apicore.ExportOptions>;
 
-export function ExportPreview(arg1:main.ExportRequest):Promise<string>;
+export function ExportPreview(arg1:apicore.ExportRequest):Promise<string>;
 
 export function ImportOld(arg1:string):Promise<store.ImportResult>;
 
@@ -40,9 +41,9 @@ export function InstallUpdate():Promise<void>;
 
 export function KnownUpdate():Promise<string>;
 
-export function LibraryStatus():Promise<main.LibraryStatus>;
+export function LibraryStatus():Promise<apicore.LibraryStatus>;
 
-export function Names():Promise<main.Names>;
+export function Names():Promise<apicore.Names>;
 
 export function OldDatabases():Promise<Array<string>>;
 
@@ -58,7 +59,7 @@ export function PlacesOnline(arg1:string):Promise<Array<main.Place>>;
 
 export function Read(arg1:model.BirthData):Promise<view.View>;
 
-export function ResetLibrary():Promise<main.LibraryStatus>;
+export function ResetLibrary():Promise<apicore.LibraryStatus>;
 
 export function SavePerson(arg1:model.BirthData):Promise<model.BirthData>;
 

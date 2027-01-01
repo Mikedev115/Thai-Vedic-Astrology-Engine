@@ -58,4 +58,7 @@
   .menu [aria-checked='true'] { background: var(--raise); font-weight: 600; }
   .menu .small { font-weight: 400; }
   @container stage (max-width: 700px) { .label { display: none; } }
+  @media (max-width: 760px) {
+    .menu button { min-height: 44px; }
+  }
 </style>

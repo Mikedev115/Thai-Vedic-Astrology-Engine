@@ -31,4 +31,7 @@
   div.line { padding-right: 2px; }
   .percent { width: 46px; text-align: center; }
   hr { height: 1px; margin: 5px 10px; border: 0; background: var(--line); }
+  @media (max-width: 760px) {
+    .line { min-height: 44px; }
+  }
 </style>

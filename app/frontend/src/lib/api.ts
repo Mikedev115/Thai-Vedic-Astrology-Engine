@@ -64,6 +64,15 @@ const wails = globalThis as unknown as WailsWindow
 let service: Api | undefined
 let listen: (event: Progress, back: (done: number) => void) => () => void = () => () => {}
 
+/** True when the page runs on Android over the wasm engine, not the desktop bridge. */
+export let android = false
+
+/** Lets the mobile service take the place of the bridge; not for the desktop or the mock. */
+export function useService(next: Api, on: (event: Progress, back: (done: number) => void) => () => void): void {
+  service = next
+  listen = on
+}
+
 /**
  * Finds the Go service. In a normal browser under `npm run dev` the mock takes
  * its place. A built app never contains the mock: without Go it says so.
@@ -72,6 +81,12 @@ export async function connect(): Promise<void> {
   service = wails.go?.main?.App
   if (service) {
     listen = (event, back) => wails.runtime?.EventsOn(event, (done) => back(Number(done))) ?? (() => {})
+    return
+  }
+  if (import.meta.env.VITE_TARGET === 'mobile') {
+    const mobile = await import('./mobile/service')
+    android = true
+    await mobile.connectMobile()
     return
   }
   if (!import.meta.env.DEV) throw new Error('หน้าจอนี้ต้องเปิดจากโปรแกรม Astro')

@@ -4,16 +4,13 @@ import (
 	"errors"
 	"path/filepath"
 
+	"aetoxastro/internal/apicore"
 	"aetoxastro/internal/engine"
 	"aetoxastro/internal/store"
 )
 
 // LibraryStatus says whether the saved charts can be used.
-type LibraryStatus struct {
-	State string `json:"state"` // ok, damaged, locked, readonly, newer or other
-	Path  string `json:"path"`  // the chart file
-	Kept  string `json:"kept"`  // after ResetLibrary: where the damaged file is now
-}
+type LibraryStatus = apicore.LibraryStatus
 
 func (a *App) chartPath() string { return filepath.Join(a.dir, "charts.db") }
 
@@ -130,6 +127,9 @@ func (a *App) ResetLibrary() (LibraryStatus, error) {
 }
 
 // ZoneOffset is a distance from UTC and the moment from which it holds.
+//
+// Kept as a local type: the existing tests build it with unkeyed fields and
+// go vet flags unkeyed literals of a type aliased from another package.
 type ZoneOffset struct {
 	From    int64 `json:"from"`    // Unix seconds
 	Seconds int   `json:"seconds"` // east of UTC

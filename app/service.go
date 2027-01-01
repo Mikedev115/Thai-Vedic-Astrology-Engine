@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
+	"aetoxastro/internal/apicore"
 	"aetoxastro/internal/export"
 	"aetoxastro/internal/model"
 	"aetoxastro/internal/places"
@@ -207,16 +207,9 @@ func do(a *App, method string, body func() error) error {
 	return err
 }
 
-const maxText = 200 // characters of a name, a place or a search
+const maxText = apicore.MaxText // characters of a name, a place or a search
 
-func checkText(texts ...string) error {
-	for _, s := range texts {
-		if utf8.RuneCountInString(s) > maxText {
-			return say("ข้อความยาวเกินไป ใส่ได้ไม่เกิน 200 ตัวอักษร")
-		}
-	}
-	return nil
-}
+func checkText(texts ...string) error { return apicore.CheckText(texts...) }
 
 // Names returns the Thai names, for the UI to read once at the start.
 func (a *App) Names() (Names, error) {
@@ -464,6 +457,9 @@ func (a *App) ImportOld(path string) (store.ImportResult, error) {
 const maxPlaces = 20
 
 // Place is a place of birth to choose from.
+//
+// Kept as a local type: the existing tests build it with unkeyed fields and
+// go vet flags unkeyed literals of a type aliased from another package.
 type Place struct {
 	Name     string  `json:"name"`     // เมืองเชียงใหม่
 	Province string  `json:"province"` // เชียงใหม่

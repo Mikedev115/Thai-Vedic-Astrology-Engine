@@ -8,7 +8,7 @@
 
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { api, messageOf } from '../lib/api'
+  import { android, api, messageOf } from '../lib/api'
   import { app } from '../lib/app.svelte'
   import type { Exportable } from '../lib/exporter.svelte'
   import Dialog from './Dialog.svelte'
@@ -138,18 +138,27 @@
       {/if}
       {#if empty}<p class="wrong" role="alert">เลือกอย่างน้อยหนึ่งส่วน</p>{/if}
     {/if}
+    {#if android && format === 'pdf'}
+      <p class="mute">ไฟล์ PDF จะเปิดหน้าพิมพ์ของ Android เลือก “บันทึกเป็น PDF” แล้วไฟล์จะอยู่ใน Downloads</p>
+    {/if}
 
     <div class="outcome" bind:this={area} tabindex="-1" role="status">
       {#if job.busy}
-        <p>กำลังส่งออก… เลือกที่เก็บไฟล์ในหน้าต่างที่เปิดขึ้น{format === 'pdf' ? ' ไฟล์ PDF ที่ยาวมากอาจใช้เวลาเกือบหนึ่งนาที' : ''}</p>
+        {#if android}
+          <p>{format === 'pdf' ? 'กำลังเปิดหน้าพิมพ์ของ Android… เลือก “บันทึกเป็น PDF”' : 'กำลังบันทึกไฟล์ลงใน Documents…'}</p>
+        {:else}
+          <p>กำลังส่งออก… เลือกที่เก็บไฟล์ในหน้าต่างที่เปิดขึ้น{format === 'pdf' ? ' ไฟล์ PDF ที่ยาวมากอาจใช้เวลาเกือบหนึ่งนาที' : ''}</p>
+        {/if}
       {:else if path}
         <div class="done">
           <p><b>ส่งออกเรียบร้อย</b></p>
           <p class="path">{path}</p>
-          <div class="row">
-            <button type="button" class="pill" onclick={() => show(() => api.OpenFile(path))}>เปิดไฟล์</button>
-            <button type="button" class="pill" onclick={() => show(() => api.ShowInFolder(path))}>แสดงในโฟลเดอร์</button>
-          </div>
+          {#if !(android && /\.pdf$/i.test(path))}
+            <div class="row">
+              <button type="button" class="pill" onclick={() => show(() => api.OpenFile(path))}>{android ? 'แชร์/เปิดไฟล์' : 'เปิดไฟล์'}</button>
+              {#if !android}<button type="button" class="pill" onclick={() => show(() => api.ShowInFolder(path))}>แสดงในโฟลเดอร์</button>{/if}
+            </div>
+          {/if}
           {#if opening}<p class="wrong">{opening}</p>{/if}
         </div>
       {:else if job.cancelled}
@@ -185,13 +194,14 @@
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer; }
   .checks input { width: 16px; height: 16px; margin: 0; flex: none; }
   .done { padding: 12px 14px; border-radius: 12px; background: var(--bg); }
-  .outcome { scroll-margin-bottom: 96px; } /* the height of the buttons that stay below */
+  .outcome { scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom)); } /* the height of the buttons that stay below */
   .path { margin: 4px 0 10px; overflow-wrap: anywhere; }
   .done .pill { background: var(--panel); }
   /* Always in reach, also when a low window makes the dialog scroll. */
-  .end { position: sticky; bottom: 0; justify-content: flex-end; margin: auto -8px 0; padding: 10px 8px 18px; background: var(--panel); }
+  .end { position: sticky; bottom: 0; justify-content: flex-end; margin: auto -8px 0; padding: 10px 8px calc(18px + env(safe-area-inset-bottom)); background: var(--panel); }
   @media (max-width: 760px) {
     .left { margin: 0; overflow: visible; }
     .left, .right { grid-area: auto; }
+    .checks label { min-height: 44px; }
   }
 </style>

@@ -76,7 +76,7 @@
 </div>
 
 <style>
-  .topbar { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; gap: 2px; height: 60px; padding: 0 14px 0 8px; }
+  .topbar { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; gap: 2px; height: 60px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); }
   .topbar.night { background: none; }
   h1 { display: flex; flex: 0 1 auto; font-size: inherit; }
   .who { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; max-width: min(100%, 380px); padding: 5px 10px; border-radius: 11px; text-align: start; transition: background 0.15s; }
@@ -94,4 +94,9 @@
   @container stage (max-width: 860px) { .long { display: none; } .short { display: inline; } }
   @container stage (max-width: 520px) { .plus { display: none; } } /* the library has one too */
   @container stage (max-width: 700px) { .word { display: none; } .pill { width: 32px; padding: 0; } }
+  @media (max-width: 760px) {
+    .tool { width: 44px; height: 44px; }
+    .pill { width: 44px; min-height: 44px; padding: 0; }
+    .who { min-height: 44px; }
+  }
 </style>

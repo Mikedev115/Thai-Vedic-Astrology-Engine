@@ -45,5 +45,9 @@
   input:checked + span { color: var(--ink); font-weight: 600; }
   input:focus-visible + span { outline: 2px solid var(--ink); }
   fieldset:disabled { opacity: 0.6; }
+  @media (max-width: 760px) {
+    i { height: 44px; }
+    span { height: 44px; }
+  }
   @media (prefers-reduced-motion: reduce) { i { transition: none; } }
 </style>

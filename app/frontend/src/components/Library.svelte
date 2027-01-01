@@ -142,5 +142,15 @@
   .foot { padding: 9px 16px; border-top: 1px solid var(--line); }
   .gone { margin: 12px 0; }
   .end { justify-content: flex-end; margin-top: 16px; }
+  @media (hover: none), (max-width: 760px) {
+    .tool { position: static; opacity: 1; width: 44px; height: 44px; background: none; }
+    .open { min-height: 44px; }
+    .find .fld { height: 44px; }
+    .find :global(svg) { top: 14px; }
+  }
+  @media (max-width: 760px) {
+    aside { left: max(8px, env(safe-area-inset-left)) !important; right: max(8px, env(safe-area-inset-right)); width: auto !important; padding-bottom: env(safe-area-inset-bottom); }
+    .top { padding-top: 12px; }
+  }
   @media (prefers-reduced-motion: reduce) { aside, aside.drawn { transition: none; } }
 </style>

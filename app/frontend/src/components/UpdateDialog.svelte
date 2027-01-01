@@ -131,5 +131,5 @@
   .look:not(:has(p)) { margin-bottom: -14px; } /* empty, but always there for screen readers */
   .outcome { scroll-margin-bottom: 96px; } /* the height of the buttons that stay below */
   /* Always in reach, as in the export dialog. */
-  .end { position: sticky; bottom: -20px; justify-content: flex-end; margin: 0 -8px -20px; padding: 10px 8px 20px; background: var(--panel); }
+  .end { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); justify-content: flex-end; margin: 0 -8px -20px; padding: 10px 8px calc(20px + env(safe-area-inset-bottom)); background: var(--panel); }
 </style>

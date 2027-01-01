@@ -216,6 +216,8 @@
     .picker { position: static; width: auto; padding: 0 20px 18px; border-radius: 0; }
     .columns { grid-template: 260px / 1fr 1fr; }
     .list { max-height: 260px; }
+    .option { min-height: 44px; }
+    .regions button { height: 44px; }
     :global(.map) { display: none; }
   }
 </style>

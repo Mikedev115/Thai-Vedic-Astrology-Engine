@@ -156,7 +156,7 @@
 
 <style>
   .broken { display: grid; place-content: center; gap: 12px; height: 100%; padding: 16px; }
-  .app { display: grid; grid-template-columns: 76px minmax(0, 1fr) 336px; height: 100%; }
+  .app { display: grid; grid-template-columns: 76px minmax(0, 1fr) 336px; height: 100%; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .app.wide { grid-template-columns: 76px minmax(0, 1fr); }
 
   main { container: stage / size; position: relative; overflow: clip; } /* not hidden: a hidden view waits 10px lower, and focus could scroll to it */

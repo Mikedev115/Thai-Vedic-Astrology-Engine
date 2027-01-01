@@ -53,7 +53,7 @@
 
 <style>
   dialog {
-    width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 20px; border: 0; border-radius: 20px;
+    width: min(560px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-width: none; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 20px; border: 0; border-radius: 20px;
     color: var(--ink); background: var(--panel); box-shadow: var(--shadow); opacity: 1;
     transition: opacity 0.24s var(--out), translate 0.24s var(--out);
   }
@@ -66,12 +66,13 @@
   .wide {
     --left: 388px; --right: 416px; /* what the cards cover, with their margins */
     display: grid; grid-template: auto minmax(0, 1fr) / var(--left) minmax(0, 1fr); width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
-    padding: 0; border-radius: 0; overflow: hidden; background: var(--bg); box-shadow: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-radius: 0; overflow: hidden; background: var(--bg); box-shadow: none;
   }
   .wide h2 { z-index: 1; margin: 16px 0 0 16px; padding: 18px 20px 12px; border-radius: 20px 20px 0 0; background: var(--panel); }
   @media (max-width: 1150px) { .wide { --left: 340px; --right: 340px; } }
   @media (max-width: 760px) {
-    .wide { grid-template: auto / minmax(0, 1fr); overflow-y: auto; background: var(--panel); }
+    dialog { scroll-padding-bottom: 24px; }
+    .wide { display: block; overflow-y: auto; background: var(--panel); }
     .wide h2 { margin: 0; }
   }
   @media (prefers-reduced-motion: reduce) { dialog { transition-duration: 0.1s; } @starting-style { dialog { translate: none; } } }

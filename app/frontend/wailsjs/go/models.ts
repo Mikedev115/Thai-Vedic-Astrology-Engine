@@ -1,65 +1,4 @@
-export namespace chart {
-	
-	export class Rule {
-	    key: string;
-	    name: string;
-	    division: string;
-	    a: string;
-	    b: string;
-	    relation: string;
-	    met: boolean;
-	    text: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new Rule(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.key = source["key"];
-	        this.name = source["name"];
-	        this.division = source["division"];
-	        this.a = source["a"];
-	        this.b = source["b"];
-	        this.relation = source["relation"];
-	        this.met = source["met"];
-	        this.text = source["text"];
-	    }
-	}
-	export class TanuSet {
-	    body: string;
-	    lagnaSign: number;
-	    lagnaLord: string;
-	    lagnaLordSign: number;
-	    firstCount: number;
-	    host: string;
-	    hostSign: number;
-	    secondCount: number;
-	    product: number;
-	    remainder: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new TanuSet(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.body = source["body"];
-	        this.lagnaSign = source["lagnaSign"];
-	        this.lagnaLord = source["lagnaLord"];
-	        this.lagnaLordSign = source["lagnaLordSign"];
-	        this.firstCount = source["firstCount"];
-	        this.host = source["host"];
-	        this.hostSign = source["hostSign"];
-	        this.secondCount = source["secondCount"];
-	        this.product = source["product"];
-	        this.remainder = source["remainder"];
-	    }
-	}
-
-}
-
-export namespace main {
+export namespace apicore {
 	
 	export class CompareView {
 	    a: view.View;
@@ -205,26 +144,6 @@ export namespace main {
 	        this.numerals = source["numerals"];
 	    }
 	}
-	export class Place {
-	    name: string;
-	    province: string;
-	    lat: number;
-	    lon: number;
-	    timezone: string;
-	
-	    static createFrom(source: any = {}) {
-	        return new Place(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.name = source["name"];
-	        this.province = source["province"];
-	        this.lat = source["lat"];
-	        this.lon = source["lon"];
-	        this.timezone = source["timezone"];
-	    }
-	}
 	export class UpdateInfo {
 	    current: string;
 	    version: string;
@@ -243,6 +162,92 @@ export namespace main {
 	        this.notes = source["notes"];
 	        this.size = source["size"];
 	        this.manual = source["manual"];
+	    }
+	}
+
+}
+
+export namespace chart {
+	
+	export class Rule {
+	    key: string;
+	    name: string;
+	    division: string;
+	    a: string;
+	    b: string;
+	    relation: string;
+	    met: boolean;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Rule(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.name = source["name"];
+	        this.division = source["division"];
+	        this.a = source["a"];
+	        this.b = source["b"];
+	        this.relation = source["relation"];
+	        this.met = source["met"];
+	        this.text = source["text"];
+	    }
+	}
+	export class TanuSet {
+	    body: string;
+	    lagnaSign: number;
+	    lagnaLord: string;
+	    lagnaLordSign: number;
+	    firstCount: number;
+	    host: string;
+	    hostSign: number;
+	    secondCount: number;
+	    product: number;
+	    remainder: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new TanuSet(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.body = source["body"];
+	        this.lagnaSign = source["lagnaSign"];
+	        this.lagnaLord = source["lagnaLord"];
+	        this.lagnaLordSign = source["lagnaLordSign"];
+	        this.firstCount = source["firstCount"];
+	        this.host = source["host"];
+	        this.hostSign = source["hostSign"];
+	        this.secondCount = source["secondCount"];
+	        this.product = source["product"];
+	        this.remainder = source["remainder"];
+	    }
+	}
+
+}
+
+export namespace main {
+	
+	export class Place {
+	    name: string;
+	    province: string;
+	    lat: number;
+	    lon: number;
+	    timezone: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Place(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.province = source["province"];
+	        this.lat = source["lat"];
+	        this.lon = source["lon"];
+	        this.timezone = source["timezone"];
 	    }
 	}
 	export class ZoneOffset {
