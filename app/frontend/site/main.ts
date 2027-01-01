@@ -276,3 +276,18 @@ new IntersectionObserver(([x]) => {
   else { label(); enter(scene) }
 }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }).observe($('solid'))
 requestAnimationFrame(frame)
+
+/* The installers: vite.site.config.ts copies them to download/ beside the page and defines __DOWNLOADS__. */
+
+declare const __DOWNLOADS__: { version: string; files: { key: string; file: string; bytes: number; sha256: string }[] }
+
+for (const file of __DOWNLOADS__.files) {
+  const link = document.getElementById(`dl-${file.key}`) as HTMLAnchorElement | null
+  if (!link) continue
+  link.href = `./download/${file.file}`
+  link.title = `${file.file} · SHA-256 ${file.sha256}`
+  const size = link.querySelector('.size')
+  if (size) size.textContent = `${(file.bytes / 2 ** 20).toFixed(1)} MB`
+}
+const downloadVersion = document.getElementById('download-version')
+if (downloadVersion) downloadVersion.textContent = `รุ่น ${__DOWNLOADS__.version}`
